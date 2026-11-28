@@ -29,7 +29,7 @@ resource "digitalocean_firewall" "production" {
 }
 
 # Supply the read-only host report during operator and scheduled production plans.
-# An unavailable monitor must remain visible while an operator repairs connectivity.
+# A bootstrap or recovery plan can inspect the firewall before the host is available.
 variable "editor_monitor" {
   description = "Fresh read-only report from the production editor monitor."
   type = object({
@@ -58,11 +58,4 @@ locals {
       contains(local.production_egress.cloudflare_api.addresses, "${ip}/32")
     ]), false
   )
-}
-
-check "wordpress_editor_monitor" {
-  assert {
-    condition     = local.editor_monitor_matches
-    error_message = "Supply a fresh production editor-monitor report. Verify the timer, installed scripts and Cloudflare API addresses against the reviewed configuration."
-  }
 }

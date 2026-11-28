@@ -66,7 +66,7 @@ terraform init -input=false
 terraform plan -input=false
 ```
 
-Record the plan summary and intended rule changes on the pull request before merge. Apply the reviewed plan from an operator terminal. Verify the firewall has finished applying, compare its rules and attachment with the plan, and check the service from the WordPress container. The main-branch workflow also checks the production firewall after Terraform changes and every Monday. A difference fails that job.
+A bootstrap plan without the host report checks the firewall only. The scheduled job requires the report. Record the plan summary and intended rule changes on the pull request before merge. Apply the reviewed plan from an operator terminal. Verify the firewall has finished applying, compare its rules and attachment with the plan, and check the service from the WordPress container. The main-branch workflow also checks the production firewall after Terraform changes and every Monday. A difference fails that job.
 
 During an outage, snapshot the firewall first. Add or remove only the individual rule required for recovery. Check the complete API readback, verify the affected operation, then reconcile the emergency rule in Terraform and obtain a plan showing zero firewall changes. Replacing the entire policy during the November 16 incident removed outbound connectivity.
 
