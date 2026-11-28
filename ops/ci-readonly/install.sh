@@ -5,7 +5,7 @@ set -eu
 pubkey="$1"
 id github-deploy >/dev/null 2>&1 || useradd --system --create-home --shell /bin/sh github-deploy
 passwd -l github-deploy >/dev/null
-install -o root -g root -m 0755 pausatf-ci-readonly pausatf-wp-versions /usr/local/sbin/
+install -o root -g root -m 0755 pausatf-ci-readonly pausatf-wp-versions pausatf-editor-monitor-status /usr/local/sbin/
 install -o root -g root -m 0755 -d /usr/local/lib/pausatf-ci
 install -o root -g root -m 0644 wp-versions.php /usr/local/lib/pausatf-ci/
 visudo -cf sudoers-pausatf-ci >/dev/null

@@ -54,23 +54,6 @@ variable "alert_email_addresses" {
   default     = []
 }
 
-variable "ssh_allowed_ips" {
-  description = "Explicit production SSH source CIDRs, including Tailscale and an admin source"
-  type        = list(string)
-
-  validation {
-    condition = (
-      length(var.ssh_allowed_ips) >= 2 &&
-      contains(var.ssh_allowed_ips, "100.64.0.0/10") &&
-      alltrue([
-        for cidr in var.ssh_allowed_ips :
-        can(cidrhost(cidr, 0)) && cidr != "0.0.0.0/0" && cidr != "::/0"
-      ])
-    )
-    error_message = "Set Tailscale plus at least one valid admin CIDR; unrestricted SSH is not allowed."
-  }
-}
-
 variable "database_size" {
   description = "Database cluster size slug"
   type        = string

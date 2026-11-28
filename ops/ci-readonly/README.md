@@ -3,14 +3,15 @@
 GitHub Actions reaches prod (`pausatf-prod-v2`) through the
 `ssh-v2.pausatf.org` Cloudflare Access app with a service token, as the
 `github-deploy` user. That user's only key is forced to
-`pausatf-ci-readonly`, which accepts one subcommand:
+`pausatf-ci-readonly`, which accepts the following subcommands:
 
 | Subcommand | Runs | Used by |
 | --- | --- | --- |
 | `wp-versions` | `wp-versions.php` in the `pausatf-wordpress` container as `www-data` | `wordpress-update-check.yml` |
+| `editor-monitor` | Reads service state, installed monitor hashes and container DNS | Production firewall plan |
 
 The key has `restrict` set, so there is no shell, PTY or port forwarding.
-`github-deploy` may run only `/usr/local/sbin/pausatf-wp-versions`, with no
+`github-deploy` may run the two fixed report helpers with no
 arguments, through sudo. Prod has no outbound access to wordpress.org, so
 `compare-wp-versions.sh` looks up the latest versions on the runner.
 
@@ -20,7 +21,7 @@ From this directory, with a new ed25519 key pair:
 
 ```bash
 ssh-keygen -t ed25519 -N '' -C pausatf-ci-readonly -f ./cikey
-tar -cf - pausatf-ci-readonly pausatf-wp-versions sudoers-pausatf-ci install.sh wp-versions.php |
+tar -cf - pausatf-ci-readonly pausatf-wp-versions pausatf-editor-monitor-status sudoers-pausatf-ci install.sh wp-versions.php |
   ssh pausatf-prod-v2 'd=$(mktemp -d) && tar -xf - -C "$d" && cd "$d" && sudo sh install.sh "'"$(cat cikey.pub)"'"'
 gh secret set PROD_CI_SSH_KEY --repo pausatf/pausatf < cikey
 ```

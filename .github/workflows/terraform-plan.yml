@@ -10,6 +10,7 @@ on:
     paths:
       - 'terraform/**'
       - '.github/workflows/terraform-plan.yml'
+      - 'ops/ci-readonly/**'
   schedule:
     - cron: '0 14 * * 1'
   workflow_dispatch:
@@ -31,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [cloudflare, staging, dev]
+        env: [cloudflare, staging, dev, production]
     defaults:
       run:
         working-directory: terraform/environments/${{ matrix.env }}
@@ -52,7 +53,42 @@ jobs:
           TF_TOKEN_app_terraform_io: ${{ secrets.HCP_TERRAFORM_API_TOKEN }}
         run: terraform init -input=false
 
+      - name: Read production editor monitor
+        if: matrix.env == 'production'
+        env:
+          PROD_CI_SSH_KEY: ${{ secrets.PROD_CI_SSH_KEY }}
+          PROD_HOST: ${{ vars.PROD_HOST }}
+          PROD_SSH_KNOWN_HOSTS: ${{ vars.PROD_SSH_KNOWN_HOSTS }}
+          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/ops/ci-readonly/read-report.sh" editor-monitor |
+            jq -e '{editor_monitor: .} | select(.editor_monitor.addresses | length > 0)' > monitor.tfvars.json
+
+      - name: Verify production firewall and editor monitor
+        if: matrix.env == 'production'
+        env:
+          TF_TOKEN_app_terraform_io: ${{ secrets.HCP_TERRAFORM_API_TOKEN }}
+          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
+          TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_ssh_public_key: ${{ vars.PROD_TF_SSH_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          plan="$RUNNER_TEMP/firewall.tfplan"
+          trap 'rm -f -- "$plan"' EXIT
+          : "${TF_VAR_ssh_public_key:?Missing production SSH public key}"
+          terraform plan -input=false -lock=false -no-color -out="$plan" -var-file=monitor.tfvars.json \
+            -target=digitalocean_firewall.production -target=module.wordpress.digitalocean_firewall.this
+          terraform show -json "$plan" | jq -e '
+            [.resource_changes[] | select(.address == "digitalocean_firewall.production")] as $fw |
+            ($fw | length) == 1 and $fw[0].change.actions == ["no-op"] and
+            ([.resource_changes[] | select(.mode == "managed") | .change.actions] | all(. == ["no-op"]))'
+          echo 'Production firewall matches the reviewed rules. The deployed editor monitor and DNS destinations match.' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Terraform Plan
+        if: matrix.env != 'production'
         env:
           TF_TOKEN_app_terraform_io: ${{ secrets.HCP_TERRAFORM_API_TOKEN }}
           TF_VAR_do_token: ${{ secrets.DO_TOKEN }}

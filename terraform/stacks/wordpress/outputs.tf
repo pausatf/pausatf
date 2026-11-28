@@ -75,5 +75,5 @@ output "vpc_id" {
 
 output "firewall_id" {
   description = "Firewall ID"
-  value       = digitalocean_firewall.this.id
+  value       = one(digitalocean_firewall.this[*].id)
 }

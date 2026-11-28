@@ -55,7 +55,7 @@ Terraform checks use Terraform 1.10.3. The `hcp` root is not in the validate mat
 | `deploy-staging.yml` | Push to `staging`; manual | `pausatf-stage`, environment `staging` | Calls `deploy.yml`. |
 | `deploy-prod.yml` | Push to `main`; manual. **Disabled in repository settings.** | `pausatf-prod`, environment `production` | A `staging-validate` job runs the playbook against staging, then `deploy` calls `deploy.yml`. The `healthcheck_host` it passes is a placeholder address, so the post-deploy health check would not reach a real host. |
 | `infra-staging.yml` | Manual | `terraform/environments/staging` | Plan only: `terraform init` and `terraform plan -input=false -out=tfplan`. It never applies. Runs in environment `terraform-plan`. |
-| `terraform-plan.yml` | Push to `main` touching `terraform/**`; Mondays 14:00 UTC; manual | `cloudflare`, `staging` and `dev` | Plan only, with `-lock=false -detailed-exitcode`; the job summary says whether each workspace has drift. Runs in environment `terraform-plan`, whose branch policy allows only `main`, so it cannot run on pull requests. |
+| `terraform-plan.yml` | Push to `main` touching `terraform/**`; Mondays 14:00 UTC; manual | Production firewall, `cloudflare`, `staging` and `dev` | The production job uses a read-only SSH report and fails on firewall or monitor drift. Other jobs are plan only, with `-lock=false -detailed-exitcode`; the job summary says whether each workspace has drift. Runs in environment `terraform-plan`, whose branch policy allows only `main`, so it cannot run on pull requests. |
 
 All deploy workflows serialize on a concurrency group and do not cancel an in-progress run. The `deploy.yml` job
 removes the vault file, vault password and SSH key at the end, even on failure.
@@ -74,9 +74,9 @@ These playbook runs configure the host web stack. The Docker stack that runs on 
 | `wordpress-update-check.yml` | Daily 09:17 UTC; manual | Reads installed WordPress core and plugin versions from production and compares them with wordpress.org on the runner. Opens, refreshes or closes one tracking issue labelled `wordpress`, `dependencies` and `ops`. It applies no updates. |
 | `integration-tests.yml` | Mondays 07:00 UTC; manual (input `environment`) | Runs the HTTP and DNS classes of `docs/tests/integration/test_infrastructure.py` against `www.pausatf.org`. It needs no secrets and has no SSH access. |
 
-`wordpress-update-check` is the only workflow with shell access to production. It connects through the Cloudflare Access
+`wordpress-update-check` and the production firewall plan use restricted reports from production. Each connects through the Cloudflare Access
 SSH application with a service token, pins the host key from `PROD_SSH_KNOWN_HOSTS`, and logs in with a key the server
-forces to one read-only command. The server side is in [`ops/ci-readonly`](../../ops/ci-readonly/README.md). For other
+restricts to two read-only reports. The server side is in [`ops/ci-readonly`](../../ops/ci-readonly/README.md). For other
 production diagnostics or an inventory capture, run the playbooks from an operator machine.
 
 ### Composite action
@@ -98,6 +98,7 @@ Names only. Where the value lives is noted under [Where values are stored](#wher
 | `deploy-prod.yml` | `PROD_SSH_PRIVATE_KEY`, `PROD_SERVER_IP`, `STAGING_SSH_PRIVATE_KEY`, `STAGE_SERVER_IP`, `ANSIBLE_VAULT_PASSWORD`, `ANSIBLE_VAULT_FILE` | none |
 | `deploy.yml` | Receives `SSH_PRIVATE_KEY`, `TARGET_SERVER_IP`, `ANSIBLE_VAULT_PASSWORD`, `ANSIBLE_VAULT_FILE` from the caller | none |
 | `infra-staging.yml`, `terraform-plan.yml` | `HCP_TERRAFORM_API_TOKEN`, `DO_TOKEN`, `CLOUDFLARE_API_TOKEN`, `TF_VAR_SSH_ALLOWED_IPS` | none |
+| `terraform-plan.yml` production job also uses | `PROD_CI_SSH_KEY`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | `PROD_HOST`, `PROD_SSH_KNOWN_HOSTS`, `PROD_TF_SSH_PUBLIC_KEY` |
 | `do-nightly-snapshot.yml` | `DO_TOKEN`; `DO_PROD_DROPLET_ID` optional | none |
 | `do-weekly-stage-snapshot.yml` | `DO_TOKEN`; `DO_STAGE_DROPLET_ID` optional | none |
 | `sync-jetpack-ips.yml` | built-in `GITHUB_TOKEN` | none |
@@ -113,7 +114,7 @@ fails when its key, token, host or known_hosts value is missing.
   `ANSIBLE_VAULT_PASSWORD`, `DEV_SSH_PRIVATE_KEY`, `DO_PROD_DROPLET_ID`, `DO_TOKEN`, `PROD_SSH_PRIVATE_KEY`,
   `STAGING_SSH_PRIVATE_KEY`, `PROD_CI_SSH_KEY`, `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` as secrets, and
   `PROD_HOST` and `PROD_SSH_KNOWN_HOSTS` as variables. `PROD_CI_SSH_KEY` and the two `CF_ACCESS_*` secrets are read only
-  by `wordpress-update-check`.
+  by `wordpress-update-check` and the production firewall plan.
 - **Environment level.** Environment `production` holds `ANSIBLE_VAULT_FILE` and `PROD_SSH_PRIVATE_KEY` and has required
   reviewers. Environment `terraform-plan` holds `CLOUDFLARE_API_TOKEN`, `HCP_TERRAFORM_API_TOKEN` and
   `TF_VAR_SSH_ALLOWED_IPS`. Environments `development` and `staging` have a branch policy. Environments `production_new`
