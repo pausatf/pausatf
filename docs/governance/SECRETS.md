@@ -11,8 +11,8 @@ line. The workflow-by-workflow mapping is in [GITHUB-ACTIONS.md](GITHUB-ACTIONS.
 | `ANSIBLE_VAULT_PASSWORD` | Deploy workflows | Password for the Ansible vault. |
 | `ANSIBLE_VAULT_FILE` | Deploy workflows | The encrypted `ansible/group_vars/vault.yml`, base64 encoded. The workflow decodes it to disk for the run and deletes it afterwards. |
 | `PROD_SSH_PRIVATE_KEY` | `deploy-prod` | SSH key for the production `github-deploy` user. |
-| `PROD_CI_SSH_KEY` | `wordpress-update-check` | Read-only CI key. The server forces it to one command; see [ops/ci-readonly](../../ops/ci-readonly/README.md). |
-| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | `wordpress-update-check` | Cloudflare Access service token allowed only on the production SSH application. It expires 2027-11-20. |
+| `PROD_CI_SSH_KEY` | `wordpress-update-check`, production firewall plan | Read-only CI key. The server forces it to one command; see [ops/ci-readonly](../../ops/ci-readonly/README.md). |
+| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | `wordpress-update-check`, production firewall plan | Cloudflare Access service token allowed only on the production SSH application. It expires 2027-11-20. |
 | `STAGING_SSH_PRIVATE_KEY` | `deploy-staging`, `deploy-prod` (staging validation) | SSH key for staging. |
 | `DEV_SSH_PRIVATE_KEY` | `deploy-dev` | SSH key for dev. |
 | `PROD_SERVER_IP`, `STAGE_SERVER_IP`, `DEV_SERVER_IP` | Matching deploy workflows | Target address. The deploy job exports it under the inventory variable named by the caller's `host_env_name`. |

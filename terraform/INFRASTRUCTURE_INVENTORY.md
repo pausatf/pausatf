@@ -33,7 +33,7 @@ The three current droplets, their firewalls, the production database, project, S
 
 Staging and dev have no managed database. Each runs MySQL in a `pausatf-db` container, upgraded in place from 8.0.46 to 8.4.13 on 2026-11-10 (backups and rehearsal recorded in pausatf/pausatf-deployment#21). Their compose files, previously kept only on the droplets, are added to `pausatf/pausatf-deployment` by that PR.
 
-Custom snapshot workflows are active: production nightly with seven retained snapshots and staging weekly with two. Native DigitalOcean droplet backup policies are not enabled. This is separate from the managed database's daily backups.
+Custom snapshot workflows are active: production nightly with seven retained snapshots and staging weekly with two. Native DigitalOcean backups are also enabled on the production droplet. This is separate from the managed database's daily backups.
 
 The `PAUSATF` DigitalOcean project also lists a `trading-dashboard-backup` Space and a GLMR trading-data volume snapshot. They appear unrelated and are intentionally excluded from PAUSATF Terraform ownership pending ownership confirmation. Other account droplets are also outside this inventory.
 

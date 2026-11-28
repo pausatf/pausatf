@@ -70,7 +70,7 @@ resource "digitalocean_droplet" "this" {
 
   vpc_uuid = local.vpc_id
 
-  tags = concat(["pausatf", local.environment_tag, "web", "wordpress"], var.additional_tags)
+  tags = concat(["pausatf", local.environment_tag, "web", "wordpress"], var.additional_tags, var.common_tags)
 
   monitoring = var.enable_monitoring
   ipv6       = false
@@ -113,7 +113,7 @@ module "database" {
   databases      = var.databases
   database_users = var.database_users
 
-  tags = ["pausatf", local.environment_tag]
+  tags = concat(["pausatf", local.environment_tag], var.common_tags)
 }
 
 moved {
@@ -127,7 +127,8 @@ moved {
 #trivy:ignore:DIG-0001
 #trivy:ignore:DIG-0003
 resource "digitalocean_firewall" "this" {
-  name = coalesce(var.firewall_name, "pausatf-${var.environment}-firewall")
+  count = var.create_firewall ? 1 : 0
+  name  = coalesce(var.firewall_name, "pausatf-${var.environment}-firewall")
 
   droplet_ids = [digitalocean_droplet.this.id]
 
@@ -179,13 +180,15 @@ resource "digitalocean_firewall" "this" {
     destination_addresses = ["0.0.0.0/0", "::/0"] #tfsec:ignore:AVD-DIG-0003
   }
 
-  # The rules above are only the starting point for a new firewall. Production's
-  # egress was narrowed to a per-destination allowlist on the live firewall
-  # (pausatf-prod-v2-fw) and is maintained there. Without this, an apply would
-  # replace that allowlist with the open rules above.
+  # Nonproduction firewalls retain their existing live outbound policy.
   lifecycle {
     ignore_changes = [outbound_rule]
   }
+}
+
+moved {
+  from = digitalocean_firewall.this
+  to   = digitalocean_firewall.this[0]
 }
 
 # Monitoring Alerts — disabled for non-production by default

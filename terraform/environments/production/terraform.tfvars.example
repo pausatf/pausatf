@@ -17,12 +17,6 @@ database_size = "db-s-1vcpu-1gb"
 # SSH Configuration
 ssh_public_key = "ssh-ed25519 AAAA... your-public-key-here"
 
-ssh_allowed_ips = [
-  "100.64.0.0/10", # Tailscale; keep this for admin access through the tailnet.
-  # Add the current administrator source CIDR from the production DO firewall.
-  # The production configuration rejects an empty list and unrestricted CIDRs.
-]
-
 # Monitoring alerts
 alert_email_addresses = [
   "ops@pausatf.org",

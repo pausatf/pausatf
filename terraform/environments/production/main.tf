@@ -59,25 +59,24 @@ resource "digitalocean_ssh_key" "m3_laptop" {
 module "wordpress" {
   source = "../../stacks/wordpress"
 
-  environment                 = "production"
-  region                      = var.region
-  droplet_size                = var.droplet_size
-  droplet_image               = var.droplet_image
-  database_size               = var.database_size
-  ssh_key_fingerprints        = [digitalocean_ssh_key.m3_laptop.id]
-  alert_emails                = var.alert_email_addresses
-  enable_backups              = false
-  enable_monitoring           = true
-  enable_monitoring_alerts    = length(var.alert_email_addresses) > 0
-  ssh_allowed_ips             = var.ssh_allowed_ips
-  droplet_name                = "pausatf-prod-v2"
-  database_cluster_name       = "pausatf-prod-db"
-  firewall_name               = "pausatf-prod-v2-fw"
-  environment_tag             = "production"
-  additional_tags             = ["migration-v2"]
-  icmp_source_addresses       = ["0.0.0.0/0"]
-  outbound_tcp_udp_port_range = "1-65535"
-  create_database             = true
+  environment              = "production"
+  region                   = var.region
+  droplet_size             = var.droplet_size
+  droplet_image            = var.droplet_image
+  database_size            = var.database_size
+  ssh_key_fingerprints     = [digitalocean_ssh_key.m3_laptop.id]
+  alert_emails             = var.alert_email_addresses
+  enable_backups           = true
+  enable_monitoring        = true
+  enable_monitoring_alerts = length(var.alert_email_addresses) > 0
+  ssh_allowed_ips          = []
+  droplet_name             = "pausatf-prod-v2"
+  database_cluster_name    = "pausatf-prod-db"
+  create_firewall          = false
+  environment_tag          = "production"
+  additional_tags          = ["migration-v2"]
+  common_tags              = ["env:prod", "managed:terraform", "project:pausatf"]
+  create_database          = true
 
   create_vpc        = false
   vpc_uuid_override = "4ee39499-dc85-11e8-9f23-3cfdfea9fff1"
@@ -107,8 +106,8 @@ moved {
 }
 
 moved {
-  from = digitalocean_firewall.production
-  to   = module.wordpress.digitalocean_firewall.this
+  from = module.wordpress.digitalocean_firewall.this[0]
+  to   = digitalocean_firewall.production
 }
 
 moved {

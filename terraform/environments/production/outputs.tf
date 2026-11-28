@@ -59,5 +59,5 @@ output "vpc_id" {
 
 output "firewall_id" {
   description = "Production firewall ID"
-  value       = module.wordpress.firewall_id
+  value       = digitalocean_firewall.production.id
 }

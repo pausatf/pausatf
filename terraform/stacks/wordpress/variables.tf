@@ -198,3 +198,15 @@ variable "database_users" {
   type        = list(string)
   default     = ["wordpress"]
 }
+
+variable "create_firewall" {
+  description = "Create the shared firewall unless the calling environment owns it."
+  type        = bool
+  default     = true
+}
+
+variable "common_tags" {
+  description = "Additional tags shared by the droplet and its managed database."
+  type        = list(string)
+  default     = []
+}

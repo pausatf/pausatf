@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Read-only evidence for the production Terraform plan."""
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+
+
+def run(*args):
+    return subprocess.check_output(args, text=True, timeout=20).strip()
+
+
+timer = 'pausatf-health.timer'
+addresses = run('docker', 'exec', '-u', 'www-data', 'pausatf-wordpress', 'getent',
+                'ahostsv4', 'api.cloudflare.com')
+interval = re.search(r'OnUnitActiveUSec=([^ ;}]+)', run('systemctl', 'show', '-p', 'TimersMonotonic', '--value', timer))
+print(json.dumps({
+    'timer_enabled': run('systemctl', 'is-enabled', timer),
+    'timer_active': run('systemctl', 'is-active', timer),
+    'interval': interval.group(1) if interval else 'unknown',
+    'addresses': sorted({line.split()[0] for line in addresses.splitlines()}),
+    'health_sha256': hashlib.sha256(Path('/usr/local/sbin/pausatf-health').read_bytes()).hexdigest(),
+    'probe_sha256': hashlib.sha256(Path('/usr/local/sbin/pausatf-cloudflare-probe.php').read_bytes()).hexdigest(),
+}))
