@@ -28,6 +28,29 @@
       "104.19.193.29/32"
     ]
   },
+  "wordpress_updates": {
+    "protocol": "tcp",
+    "ports": "443",
+    "addresses": [
+      "66.6.42.251/32"
+    ]
+  },
+  "tablepress_updates": {
+    "protocol": "tcp",
+    "ports": "443",
+    "addresses": [
+      "34.208.21.32/32",
+      "34.215.154.41/32"
+    ]
+  },
+  "jetpack_api": {
+    "protocol": "tcp",
+    "ports": "443",
+    "addresses": [
+      "192.0.78.22/32",
+      "192.0.78.23/32"
+    ]
+  },
   "public_site_probe": {
     "protocol": "tcp",
     "ports": "443",
