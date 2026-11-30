@@ -202,7 +202,7 @@ h2 {
 <a name="requirements"></a>
 <h2>System Requirements</h2>
  <ul>
-  <li>PHP 4 (PHP 5 not yet tested) with <tt>magic_quotes_gpc</tt> enabled</li>
+  <li>PHP 4 (PHP 5 not yet tested) with <span style="font-family: monospace">magic_quotes_gpc</span> enabled</li>
   <li>Database (see <a href="#database">below</a>)</li>
   <li>CSS-enabled browser</li>
   <li>JavaScript-enabled browser</li>
@@ -228,19 +228,19 @@ h2 {
   See the PHP pages (<a href="http://www.php.net">www.php.net</a>&nbsp;<a href="http://www.php.net" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a>)
   for more information on setting up PHP.</p>
  <p>No optional PHP packages (other than MySQL) are required for this
-  application.  However, PHP shoud be compiled with <tt>--enable-track-vars</tt>
+  application.  However, PHP shoud be compiled with <span style="font-family: monospace">--enable-track-vars</span>
   on some systems.</p>
- <p>Make sure that <tt>magic_quotes_gpc</tt> in <tt>php.ini</tt>
+ <p>Make sure that <span style="font-family: monospace">magic_quotes_gpc</span> in <span style="font-family: monospace">php.ini</span>
   is turned on (otherwise, you will get an error message when you try to access WebCalendar.)</p>
  <p><span class="tip">TIP</span> If you are using Apache
   as your web server and if you cannot or do not want to enable
-  <tt>magic_quotes_gpc</tt> for your entire site, you can enable
+  <span style="font-family: monospace">magic_quotes_gpc</span> for your entire site, you can enable
   it just for WebCalendar.
-  Create a <tt>.htaccess</tt> file in the toplevel WebCalendar
+  Create a <span style="font-family: monospace">.htaccess</span> file in the toplevel WebCalendar
   directory that contains a single line:</p>
   <pre>php_value magic_quotes_gpc 1</pre>
   <p>(For this to work with Apache, you must have the Apache
-  <tt>AllowOverride All</tt> directive enabled for the directory
+  <span style="font-family: monospace">AllowOverride All</span> directive enabled for the directory
   where WebCalendar is installed.
   Additionally, PHP must be running as an Apache module, not
   a CGI.)</p>
@@ -253,12 +253,12 @@ h2 {
   For traditional HTTP authentication, PHP must be built as an Apache
   module.</p>
  <p>If you are planning on using email reminders, you will need to build
-  PHP as a CGI in order to run the <tt>send_reminders.php</tt> script.  I would
+  PHP as a CGI in order to run the <span style="font-family: monospace">send_reminders.php</span> script.  I would
   strongly recommend building a module-based PHP for your web server
   and then a second PHP build to create the CGI version.</p>
  <p><span class="tip">TIP</span> Some Linux distributions come with both a module-based PHP
   with Apache and a standalone PHP binary.
-  Check for <tt>/usr/bin/php</tt> to see if you already have the
+  Check for <span style="font-family: monospace">/usr/bin/php</span> to see if you already have the
   PHP standalone executable.  If it's there, you can use
   the following command to see what version of PHP you have:</p>
  <pre>/usr/bin/php -v</pre>
@@ -271,9 +271,9 @@ h2 {
   your web server will find it.  (See your web server docs for info.)</p>
  <p>By default, WebCalendar should create its own directory
   when you unpack it.  The new directory name will typically
-  contain the version name (such as <tt>WebCalendar-0.9.41</tt>).
+  contain the version name (such as <span style="font-family: monospace">WebCalendar-0.9.41</span>).
   You can rename this directory after unpacking the files if you
-  prefer a directory name like <tt>calendar</tt> or <tt>webcalendar</tt>.
+  prefer a directory name like <span style="font-family: monospace">calendar</span> or <span style="font-family: monospace">webcalendar</span>.
   Keep in mind that unless you remap the directory (via your web server's
   configuration settings), it will be part of the URL for the calendar.</p>
 <div class="top"><a href="#" target="_top">↑&nbsp;top</a></div>
@@ -308,7 +308,7 @@ mysql> <strong>QUIT</strong></pre>
  <p>If you will be accessing MySQL from a different machine than
   the one running the web server, repeat the command above
   and replace 'localhost' with the hostname of the other machine.</p>
- <p>Create the calendar tables using the supplied <tt>tables-mysql.sql</tt> file:</p>
+ <p>Create the calendar tables using the supplied <span style="font-family: monospace">tables-mysql.sql</span> file:</p>
  <pre><strong>mysql intranet &lt; tables-mysql.sql</strong></pre>
  <p>In the above example, "intranet" is the name of your database.</p>
 
@@ -332,7 +332,7 @@ SQL&gt; <strong>CREATE USER webcalendar IDENTIFIED BY webcal01
 DEFAULT TABLESPACE webcalendar;</strong>
 SQL&gt; <strong>GRANT dba TO webcalendar;</strong>
 SQL&gt; <strong>quit</strong></pre>
- <p>Create the calendar tables using the supplied <tt>tables-oracle.sql</tt> file:</p>
+ <p>Create the calendar tables using the supplied <span style="font-family: monospace">tables-oracle.sql</span> file:</p>
  <pre><strong>sqlplus webcalendar/webcal01</strong>
 SQL&gt; <strong>@tables-oracle;</strong>
 SQL&gt; <strong>quit</strong></pre>
@@ -352,7 +352,7 @@ SQL&gt; <strong>quit</strong></pre>
   issue the following command:</p>
  <pre><strong>CREATE DATABASE 'WEBCAL.gdb';</strong></pre>
 
- <p>Create the calendar tables using the supplied <tt>tables-ibase.sql</tt> file:</p>
+ <p>Create the calendar tables using the supplied <span style="font-family: monospace">tables-ibase.sql</span> file:</p>
  <pre><strong>isql
 connect /path/WEBCAL.gdb;
 input path/table-ibase.sql;</strong></pre>
@@ -360,12 +360,12 @@ input path/table-ibase.sql;</strong></pre>
  <h3 class="colorheader">ODBC</h3>
  <p>Setup will depend on which database you are using.
   When it comes time to create the tables,
-  the <tt>tables-postgres.sql</tt> file should work for most
+  the <span style="font-family: monospace">tables-postgres.sql</span> file should work for most
   databases.</p>
    <h3 class="colorheader">MSSQL</h3>
  <p>Create a database, <strong>intranet,</strong>  and add a user, <strong>webcalendar</strong>, to access this database. The user should be granted public, db_datareader,
    and db_datawriter privileges. Open SQL Query Analyzer then open
-   the file <tt>tables-postgres.sql</tt>. Make sure you have identified <strong>intranet</strong> as the target database and Execute the contents of the sql file.</p>
+   the file <span style="font-family: monospace">tables-postgres.sql</span>. Make sure you have identified <strong>intranet</strong> as the target database and Execute the contents of the sql file.</p>
           <div class="top"><a href="#" target="_top">↑&nbsp;top</a></div>
 <hr />
 
@@ -373,28 +373,28 @@ input path/table-ibase.sql;</strong></pre>
  <h2>Application Setup</h2>
  <p>Next, you will need to run the web-based database setup script
  (simply direct your browser to your new WebCalendar location).
- You will need to modify the permissions of the <tt>includes</tt>
+ You will need to modify the permissions of the <span style="font-family: monospace">includes</span>
  directory.  On Linux/UNIX, you should change this directory
- to be read/write for all users (<tt>chmod 777 includes</tt>).
+ to be read/write for all users (<span style="font-family: monospace">chmod 777 includes</span>).
  On Windows, change this directory to have full access for all users
  using Windows Explorer. Changing the write permissions will allow the web-based
- database configuration tool to create the <tt>settings.php</tt> file.</p>
+ database configuration tool to create the <span style="font-family: monospace">settings.php</span> file.</p>
  
  <p><span class="tip">TIP</span> After you have created the
- <tt>settings.php</tt> file (with the "Save Settings" button),
+ <span style="font-family: monospace">settings.php</span> file (with the "Save Settings" button),
  you can change the permissions back to a more restrictive setting.</p>
  
  <p>After you test and save your database settings, you
  will be prompted to enter an installation password.
  <b>Write this password down somewhere.</b> There is no way to reset 
  this password. If you forget this password and need to change your database settings, 
- you will need to manually edit the <tt>settings.php</tt> file with a text editor.</p>
+ you will need to manually edit the <span style="font-family: monospace">settings.php</span> file with a text editor.</p>
  
  <p>If you choose not to use the web-based database configuration
- tool, you can manually edit the <tt>settings.php</tt> file.
- There is an example file <tt>settings.php.orig</tt> that you
- can use as a starting point. Simply rename this file to <tt>settings.php</tt>. 
- You will need to set the values as follows in <tt>settings.php</tt>:</p>
+ tool, you can manually edit the <span style="font-family: monospace">settings.php</span> file.
+ There is an example file <span style="font-family: monospace">settings.php.orig</span> that you
+ can use as a starting point. Simply rename this file to <span style="font-family: monospace">settings.php</span>. 
+ You will need to set the values as follows in <span style="font-family: monospace">settings.php</span>:</p>
  <p>To configure your database access. Set the values for:</p>
  <table class="distinguish">
   <tr><td>
@@ -435,49 +435,49 @@ input path/table-ibase.sql;</strong></pre>
  <p>You can configure the calendar to run in single-user<a href="#g_singleuser">*</a> mode or 
  multi-user<a href="#g_multiuser">*</a> mode. If this is your first time using the 
  calendar, it's easier to try single-user. You can always switch to multi-user 
- later. Leave <tt>single_user</tt> set to "N" (the default) for multi-user or set 
- it to "Y" and set the value of <tt>single_user_login</tt> to a login name of your liking 
+ later. Leave <span style="font-family: monospace">single_user</span> set to "N" (the default) for multi-user or set 
+ it to "Y" and set the value of <span style="font-family: monospace">single_user_login</span> to a login name of your liking 
  to set the system to single-user mode. (And be sure to set the value of 
- <tt>single_user_login</tt> to the login that you would choose if you decide to switch 
+ <span style="font-family: monospace">single_user_login</span> to the login that you would choose if you decide to switch 
  to multi-user mode some day.)</p>
  <p><span class="note">Note:</span> If you do decide to switch from single-user mode to multi-user mode,
   make sure you add in a user to the system for the login you set the
-  <tt>single_user_login</tt> variable to.  You will need to do this via the
-  database (mysql, sqlplus, etc.)  Look in the <tt>tables-mysql.sql</tt>
-  (or <tt>tables-oracle.sql</tt>, etc.) to see the example of adding in the "admin" user.</p>
+  <span style="font-family: monospace">single_user_login</span> variable to.  You will need to do this via the
+  database (mysql, sqlplus, etc.)  Look in the <span style="font-family: monospace">tables-mysql.sql</span>
+  (or <span style="font-family: monospace">tables-oracle.sql</span>, etc.) to see the example of adding in the "admin" user.</p>
  <p>If you are setting up a multi-user calendar, you will need to choose
   how your users are authenticated. You must change the settings of 
-  <tt>use_http_auth</tt> and <tt>user_inc</tt>
+  <span style="font-family: monospace">use_http_auth</span> and <span style="font-family: monospace">user_inc</span>
   to setup which authentication method to use.</p>
  <p>You currently have four choices:</p>
  <ol>
   <li>Web-based authentication (login/passwords verified in the WebCalendar database):<br />
-   <tt>use_http_auth = false</tt><br />
-   <tt>user_inc = user.php</tt>
+   <span style="font-family: monospace">use_http_auth = false</span><br />
+   <span style="font-family: monospace">user_inc = user.php</span>
   </li>
   <li>HTTP-based authentication (login/passwords verified by the web server):<br />
-   <tt>use_http_auth = true</tt><br />
-   <tt>user_inc = user.php</tt><br />
+   <span style="font-family: monospace">use_http_auth = true</span><br />
+   <span style="font-family: monospace">user_inc = user.php</span><br />
    ... and don't forget to setup your web server to handle user
    authentication.<br />
           <span class="note">Note:</span> In order to use HTTP-based authentication,
     PHP must be setup as a module for your server rather than a CGI.
   </li>
   <li>NIS-based authentication (login/passwords verified by NIS):<br />
-   <tt>use_http_auth = false</tt><br />
-   <tt>user_inc = user-nis.php</tt><br />
+   <span style="font-family: monospace">use_http_auth = false</span><br />
+   <span style="font-family: monospace">user_inc = user-nis.php</span><br />
    Additional configuration settings will need to be set
-   in <tt>includes/user-nis.php</tt>.
+   in <span style="font-family: monospace">includes/user-nis.php</span>.
   </li>
   <li>LDAP-based authentication (login/passwords verified by LDAP server):<br />
-   <tt>use_http_auth = false</tt><br />
-   <tt>user_inc = user-ldap.php</tt><br />
+   <span style="font-family: monospace">use_http_auth = false</span><br />
+   <span style="font-family: monospace">user_inc = user-ldap.php</span><br />
    Additional configuration settings will need to be set
-   in <tt>includes/user-ldap.php</tt>.
+   in <span style="font-family: monospace">includes/user-ldap.php</span>.
   </li>
  </ol>
     <p>Keep in mind that if you want to use reminders, you will need to
-  setup the <tt>send_reminders.php</tt> script (see below) and keep your admin
+  setup the <span style="font-family: monospace">send_reminders.php</span> script (see below) and keep your admin
   setting for "Email enabled" set to "Yes" on the admin settings page.</p>
     <p>At this point, your WebCalendar installation should be up and running.
   To access WebCalendar open up your favorite web browser and
@@ -485,21 +485,21 @@ input path/table-ibase.sql;</strong></pre>
   WebCalendar.</p>
     <p>When you unpacked/unzipped the WebCalendar distribution, it typically
   creates a directory that includes the version number.
-  For example, if the zip file was named <tt>WebCalendar-0.9.99.zip</tt>
-  (or <tt>WebCalendar-0.9.99.tar.gz</tt>), then there
-  should be a <tt>WebCalendar-0.9.99</tt> directory.  For convenience, you
+  For example, if the zip file was named <span style="font-family: monospace">WebCalendar-0.9.99.zip</span>
+  (or <span style="font-family: monospace">WebCalendar-0.9.99.tar.gz</span>), then there
+  should be a <span style="font-family: monospace">WebCalendar-0.9.99</span> directory.  For convenience, you
   can rename this directory so that the URL does not include the version
   number.  On Windows, you can do this from the Windows Explorer.
-  On Linux/UNIX, you can use the <tt>mv</tt> command to rename the directory.
-  Supposing you renamed the <tt>WebCalendar-0.9.99</tt> directory to just
-  be <tt>calendar</tt>, and you unpacked/unzipped the files into your toplevel
+  On Linux/UNIX, you can use the <span style="font-family: monospace">mv</span> command to rename the directory.
+  Supposing you renamed the <span style="font-family: monospace">WebCalendar-0.9.99</span> directory to just
+  be <span style="font-family: monospace">calendar</span>, and you unpacked/unzipped the files into your toplevel
   web server directory, the URL would be:</p>
     <pre>http://yourserverhere/calendar/index.php</pre>
  <p>If you have not previously configured your database settings,
   you will be automatically redirected to a web page for
   configuring your database settings. After you have configured the database, 
   use the URL again to access WebCalendar.</p>
-    <p>If you have configured your web server to use <tt>index.php</tt> as the
+    <p>If you have configured your web server to use <span style="font-family: monospace">index.php</span> as the
   default index page for a directory, you can omit that from the URL.
   On a single-user system, your browser should be redirected to week.php
   initially. On a multi-user system, your browser should be redirected to login.php
@@ -541,7 +541,7 @@ input path/table-ibase.sql;</strong></pre>
     <span class="note">Note:</span> Many Linux distributions and some Windows LAMP packages
     come with the PHP built for CGI.</li>
   <li>You must setup cron (on Linux/UNIX) or something like cron for Windows
-  to run the <tt>send_reminders.php</tt> script periodically.</li>
+  to run the <span style="font-family: monospace">send_reminders.php</span> script periodically.</li>
  </ol>
  <p>Building PHP as a CGI is outside the scope of these instructions.  But,
   if you read the PHP instructions, you'll see that the default build
@@ -552,20 +552,20 @@ input path/table-ibase.sql;</strong></pre>
  <p>For Linux/UNIX users, add the following line to the crontab entry of
   a user.  (This would be the same user that the web server
   process runs as.)</p>
- <pre><tt>1 * * * * cd /some/directory/webcalendar/tools; ./send_reminders.php</tt></pre>
+ <pre><span style="font-family: monospace">1 * * * * cd /some/directory/webcalendar/tools; ./send_reminders.php</span></pre>
     <p>Of course, replace the directory location to wherever the
-  <tt>send_reminders.php</tt> file can be found.  If you moved this out of the
+  <span style="font-family: monospace">send_reminders.php</span> file can be found.  If you moved this out of the
   tools directory (which is recommended for security reasons),
-  be sure to update <tt>send_reminders.php</tt> since it needs
+  be sure to update <span style="font-family: monospace">send_reminders.php</span> since it needs
   to know where to find other WebCalendar files.</p>
     <p>If you cannot setup PHP as a CGI or have no idea how, you can leave
-  <tt>send_reminders.php</tt> in its current location and access it via a URL.
+  <span style="font-family: monospace">send_reminders.php</span> in its current location and access it via a URL.
   IMHO, this is not the best choice, but it still works.  Setup a cron
   job to access the URL.  For Linux/UNIX users, add the following line to
   the crontab entry of a user.</p>
- <pre><tt>1 * * * * wget http://yourserverhere/webcalendardirectoryhere/tools/send_reminders.php &gt; /dev/null</tt></pre>
+ <pre><span style="font-family: monospace">1 * * * * wget http://yourserverhere/webcalendardirectoryhere/tools/send_reminders.php &gt; /dev/null</span></pre>
   <p>You should test this from the command line first to make sure your setup is 
-  correct. If you do not have <tt>wget</tt> installed on your system, you can use 
+  correct. If you do not have <span style="font-family: monospace">wget</span> installed on your system, you can use 
   any tool (lynx, perl script, etc.) that is capable of making an HTTP request for this.</p>
 <div class="top"><a href="#" target="_top">↑&nbsp;top</a></div>
 <hr />
@@ -725,7 +725,7 @@ input path/table-ibase.sql;</strong></pre>
 <a name="siteextras"></a>
  <h2>Custom Event Fields</h2>
  <p>You may want to customize the event-specific fields found in
-  the <tt>includes/site_extras.php</tt> field.
+  the <span style="font-family: monospace">includes/site_extras.php</span> field.
   If this is your first time using the calendar, you can skip
   this step and come back later since this step
   is <i>optional</i>.</p>
@@ -740,7 +740,7 @@ input path/table-ibase.sql;</strong></pre>
  <p>When defining a new custom field, the following types listed below
   are available. "Arg 1" and "Arg 2" have different meaning depending on the type
   of field.  In some cases, "Arg 1" and "Arg 2" are not used.</p>
- <center>
+ <div style="text-align: center; text-align: -moz-center; text-align: -webkit-center">
   <table style="width: 100%;">
    <tr><th>
     Type</th><th>
@@ -749,61 +749,61 @@ input path/table-ibase.sql;</strong></pre>
     Arg 2
    </th></tr>
    <tr><td>
-    <tt>EXTRA_TEXT</tt></td><td>
+    <span style="font-family: monospace">EXTRA_TEXT</span></td><td>
     Allows the user to enter a single line of text</td><td>
     Specifies the size of the text form element as it would appear in the 
     following ("NN" would be replaced with Arg 1):<br />
-    &nbsp;&nbsp; <tt>&lt;input&nbsp;size="NN"&nbsp;...</tt></td><td>
+    &nbsp;&nbsp; <span style="font-family: monospace">&lt;input&nbsp;size="NN"&nbsp;...</span></td><td>
     N/A
    </td></tr>
    <tr><td>
-    <tt>EXTRA_MULTILINETEXT</tt></td><td>
+    <span style="font-family: monospace">EXTRA_MULTILINETEXT</span></td><td>
     Allows the user to enter multiple lines of text</td><td>
     Specifies how many characters wide the textform element should be as it 
     would appear in the following ("NN" would be replaced with Arg 1):<br />
-    &nbsp;&nbsp; <tt>&lt;textarea&nbsp;cols="NN"&nbsp;...</tt></td><td>
+    &nbsp;&nbsp; <span style="font-family: monospace">&lt;textarea&nbsp;cols="NN"&nbsp;...</span></td><td>
     Specifies how many lines long the textform element should be as it would 
     appear in the following ("NN" would be replaced with Arg 1):<br />
-    &nbsp;&nbsp; <tt>&lt;textarea&nbsp;rows="NN"&nbsp;...</tt>
+    &nbsp;&nbsp; <span style="font-family: monospace">&lt;textarea&nbsp;rows="NN"&nbsp;...</span>
    </td></tr>
    <tr><td>
-    <tt>EXTRA_URL</tt></td><td>
+    <span style="font-family: monospace">EXTRA_URL</span></td><td>
     Allows the user to enter a single line of text and will be displayed as a 
     link when viewed</td><td>
     N/A</td><td>
     N/A
    </td></tr>
    <tr><td>
-    <tt>EXTRA_DATE</tt></td><td>
+    <span style="font-family: monospace">EXTRA_DATE</span></td><td>
     Allows the user to select a date using the standard date selection form 
     elements</td><td>
     N/A</td><td>
     N/A
    </td></tr>
    <tr><td>
-    <tt>EXTRA_EMAIL</tt></td><td>
+    <span style="font-family: monospace">EXTRA_EMAIL</span></td><td>
     Allows the user to enter a single line of text and will be displayed as 
     a mailto URL link</td><td>
     N/A</td><td>
     N/A
    </td></tr>
    <tr><td>
-    <tt>EXTRA_REMINDER</tt></td><td>
+    <span style="font-family: monospace">EXTRA_REMINDER</span></td><td>
     Allows the user to specify if a reminder should be sent out for 
     the event</td><td>
     Specifies how many minutes before the event that the reminder 
     should be sent. </td><td>
     Specifies other reminder-specific options. The following options are available:
      <ul>
-      <li><tt>$EXTRA_REMINDER_WITH_DATE</tt></li>
-      <li><tt>$EXTRA_REMINDER_WITH_OFFSET</tt></li>
-      <li><tt>$EXTRA_REMINDER_DEFAULT_YES</tt></li>
+      <li><span style="font-family: monospace">$EXTRA_REMINDER_WITH_DATE</span></li>
+      <li><span style="font-family: monospace">$EXTRA_REMINDER_WITH_OFFSET</span></li>
+      <li><span style="font-family: monospace">$EXTRA_REMINDER_DEFAULT_YES</span></li>
      </ul>
     If more than one option is needed, they should be or-ed together with 
-    the <tt>|</tt> character.
+    the <span style="font-family: monospace">|</span> character.
    </td></tr>
    <tr><td>
-    <tt>EXTRA_REMINDER_DATE</tt></td><td>
+    <span style="font-family: monospace">EXTRA_REMINDER_DATE</span></td><td>
     Allows the user to specify if a reminder should be sent out for the event 
     and and what time it should be sent</td><td>
     Specifies the default for how many minutes before the event that the 
@@ -811,22 +811,22 @@ input path/table-ibase.sql;</strong></pre>
     the event.</td><td>
     Specifies other reminder-specific options. The following options are available:
      <ul>
-      <li><tt>$EXTRA_REMINDER_WITH_DATE</tt></li>
-      <li><tt>$EXTRA_REMINDER_WITH_OFFSET</tt></li>
-      <li><tt>$EXTRA_REMINDER_DEFAULT_YES</tt></li>
+      <li><span style="font-family: monospace">$EXTRA_REMINDER_WITH_DATE</span></li>
+      <li><span style="font-family: monospace">$EXTRA_REMINDER_WITH_OFFSET</span></li>
+      <li><span style="font-family: monospace">$EXTRA_REMINDER_DEFAULT_YES</span></li>
         </ul>
     If more than one option is needed, they should be or-ed together with 
-    the <tt>|</tt> character.
+    the <span style="font-family: monospace">|</span> character.
    </td></tr>
    <tr><td>
-    <tt>EXTRA_SELECTION_LIST</tt></td><td>
+    <span style="font-family: monospace">EXTRA_SELECTION_LIST</span></td><td>
     Presents the user with a selection list (single selection) to choose from</td><td>
-    Specifies the list of available options using the PHP <tt>array</tt> 
+    Specifies the list of available options using the PHP <span style="font-family: monospace">array</span> 
     function</td><td>
     N/A
    </td></tr>
   </table>
- </center>
+ </div>
 <div class="top"><a href="#" target="_top">↑&nbsp;top</a></div>
 <hr />
 
@@ -861,7 +861,7 @@ input path/table-ibase.sql;</strong></pre>
     my organization.  How do I set it up to do this?</a></dt>
   <dd>You will want to setup WebCalendar to use public access.
     <ol>
-    <li>Setup your <tt>settings.php</tt> file as a multi-user
+    <li>Setup your <span style="font-family: monospace">settings.php</span> file as a multi-user
       system (see <a href="#appsetup">instructions</a>).</li>
     <li>In System Settings, set "Allow public access" to "Yes."</li>
     <li>If you want people to be able to submit new events
@@ -931,7 +931,7 @@ input path/table-ibase.sql;</strong></pre>
     </dd>
  <dt>How do I change the title "Public Access" at the top of
  the calendar?</dt>
-  <dd>In the file <tt>translations/English-US.txt</tt>,
+  <dd>In the file <span style="font-family: monospace">translations/English-US.txt</span>,
   change the line that says "Public Access" to what you want
   it to say on the right side.<br/><br/>Example: 
   <pre>Public Access: Foobar Event Calendar</pre>
@@ -945,17 +945,17 @@ input path/table-ibase.sql;</strong></pre>
     header and trailer content.
     <br />
     If you are looking to just include a list of upcoming events in one
-    of your web pages, you can use the <tt>upcoming.php</tt> page in
+    of your web pages, you can use the <span style="font-family: monospace">upcoming.php</span> page in
     WebCalendar to do this.  Edit the top of this file to configure options.
     (These settings will likely move into System Settings in subsequent release.)
-    You can then use an <tt>iframe</tt> elsewhere on your web site as
+    You can then use an <span style="font-family: monospace">iframe</span> elsewhere on your web site as
     in the example below:
     <pre>&lt;iframe height="250" width="300" scrolling="yes" src="upcoming.php">&lt;/iframe></pre>
     Include this HTML anywhere on any of your pages.
     By default, the events from the public calendar will be loaded (so
     you must have "Public Access" enabled in System Settings).
     You can override this with another user's calendar.
-    (See <tt>upcoming.php</tt> for instructions on this.)
+    (See <span style="font-family: monospace">upcoming.php</span> for instructions on this.)
   </dd>
  <dt>How do I add a new translation?</dt>
   <dd>
@@ -964,22 +964,22 @@ input path/table-ibase.sql;</strong></pre>
      support was based on GNU's <a href="http://www.gnu.org/software/gettext/gettext.html">gettext</a>&nbsp;<a href="http://www.gnu.org/software/gettext/gettext.html" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a>.  Here's what you need to do.
      <ol>
      <li>look in the "translations" directory</li>
-     <li>copy the <tt>English-US.txt</tt> file into what you'd like to call your
-       language data file.  (e.g. <tt>cp English-US.txt French.txt</tt>)</li>
+     <li>copy the <span style="font-family: monospace">English-US.txt</span> file into what you'd like to call your
+       language data file.  (e.g. <span style="font-family: monospace">cp English-US.txt French.txt</span>)</li>
      <li>Now translate all the text to the _right_ of the ":" into the
        new language.  Do <i>not</i> alter the text to the left of the ":".</li>
      <li>When you're done making changes, move into the "tools" directory.
-       Run the <tt>check_translation.pl</tt> script on your new data file to make
+       Run the <span style="font-family: monospace">check_translation.pl</span> script on your new data file to make
        sure you have all the needed translations.
-       (e.g. <tt>perl check_translation.pl French</tt>)</li>
+       (e.g. <span style="font-family: monospace">perl check_translation.pl French</span>)</li>
      <li>Add the new language to both the $languages array and the
-       $browser_languages arrays defined in <tt>includes/config.php</tt>.</li>
+       $browser_languages arrays defined in <span style="font-family: monospace">includes/config.php</span>.</li>
      <li>Test it out... </li>
-  <li>Post a copy of your translation (along with your changes to <tt>includes/config.php</tt>) to the <a href="http://sourceforge.net/tracker/?group_id=3870&amp;atid=303870">SourceForge Patches</a>&nbsp;<a href="http://sourceforge.net/tracker/?group_id=3870&amp;atid=303870" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> for WebCalendar.</li>
+  <li>Post a copy of your translation (along with your changes to <span style="font-family: monospace">includes/config.php</span>) to the <a href="http://sourceforge.net/tracker/?group_id=3870&amp;atid=303870">SourceForge Patches</a>&nbsp;<a href="http://sourceforge.net/tracker/?group_id=3870&amp;atid=303870" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> for WebCalendar.</li>
      </ol>
   </dd>
  <dt>How do I update an existing translation?</dt>
-  <dd>Just open up the translation file in the <tt>translations</tt> directory
+  <dd>Just open up the translation file in the <span style="font-family: monospace">translations</span> directory
      with your favorite text editor (like vi, vim, emacs, pico, Notepad, etc.).
      In particular look for places where missing translations are indicated.
      All missing translations should be marked with a
@@ -995,10 +995,10 @@ input path/table-ibase.sql;</strong></pre>
 # English text: Allows entry of custom Javascript or stylesheet text that
 # will be inserted into the HTML "head" section of every page.
 #</pre><br />
-     When you're done making changes, move into the <tt>tools</tt> directory.
-       Run the <tt>check_translation.pl</tt> script on your new data file to make
+     When you're done making changes, move into the <span style="font-family: monospace">tools</span> directory.
+       Run the <span style="font-family: monospace">check_translation.pl</span> script on your new data file to make
        sure you have all the needed translations:
-  <pre><tt>perl check_translation.pl French</tt></pre>
+  <pre><span style="font-family: monospace">perl check_translation.pl French</span></pre>
      Post a copy of your translation to the 
   <a href="http://sourceforge.net/tracker/?group_id=3870&amp;atid=303870">SourceForge Patches</a>&nbsp;<a href="http://sourceforge.net/tracker/?group_id=3870&amp;atid=303870" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> for WebCalendar.</dd>
 
@@ -1015,36 +1015,36 @@ input path/table-ibase.sql;</strong></pre>
  <dt>I get error messages about undefined variables when I try to view any page.</dt>
   <dd>On newer versions of PHP, the default setting of PHP is to display
     messages when an undefined variable is referenced.  To prevent
-    these messages from being displayed, change the setting of <tt>error_reporting</tt>
-    in your <tt>php.ini</tt> file to be:
+    these messages from being displayed, change the setting of <span style="font-family: monospace">error_reporting</span>
+    in your <span style="font-family: monospace">php.ini</span> file to be:
     <pre>error_reporting = E_ALL &amp; ~E_NOTICE</pre>
     Alternately, you can disable any error messages from being displayed
     in the browser and have them logged to a file.  (See the comments
-    included in the <tt>php.ini</tt> file for instructions on how to do this.)</dd>
+    included in the <span style="font-family: monospace">php.ini</span> file for instructions on how to do this.)</dd>
  <dt>I get errors when trying to add an event that contains a single quotation.</dt>
   <dd>WebCalendar is designed to work with PHP's
-  <tt>magic_quotes_gpc</tt> feature (configured in <tt>php.ini</tt>).
-  If you do not have this enabled (<tt>On</tt> in <tt>php.ini</tt>),
+  <span style="font-family: monospace">magic_quotes_gpc</span> feature (configured in <span style="font-family: monospace">php.ini</span>).
+  If you do not have this enabled (<span style="font-family: monospace">On</span> in <span style="font-family: monospace">php.ini</span>),
   you may get errors when adding events.
   In WebCalendar version 0.9.43 or later, you will always get an error
-  message telling you to update <tt>php.ini</tt> if <tt>magic_quotes_gpc</tt>
-  is set to <tt>Off</tt>.
+  message telling you to update <span style="font-family: monospace">php.ini</span> if <span style="font-family: monospace">magic_quotes_gpc</span>
+  is set to <span style="font-family: monospace">Off</span>.
   <br/><br/>
   <span class="tip">TIP</span> If you are using Apache
   as your web server and if you cannot or do not want to enable
-  <tt>magic_quotes_gpc</tt> for your entire site, you can enable
+  <span style="font-family: monospace">magic_quotes_gpc</span> for your entire site, you can enable
   it just for WebCalendar.
-  Create a <tt>.htaccess</tt> file in the toplevel WebCalendar
+  Create a <span style="font-family: monospace">.htaccess</span> file in the toplevel WebCalendar
   directory that contains a single line:
   <pre>php_value magic_quotes_gpc 1</pre>
   <p>(For this to work with Apache, you must have the Apache
-  <tt>AllowOverride All</tt> directive enabled for the directory
+  <span style="font-family: monospace">AllowOverride All</span> directive enabled for the directory
   where WebCalendar is installed.
   Additionally, PHP must be running as an Apache module, not
   a CGI.)</p>
   <br />
   <span class="note">Note for Oracle and PostgreSQL:</span> You must also change the value of
-  <tt>magic_quotes_sybase</tt> to <tt>On</tt> within the <tt>php.ini</tt>
+  <span style="font-family: monospace">magic_quotes_sybase</span> to <span style="font-family: monospace">On</span> within the <span style="font-family: monospace">php.ini</span>
   settings.</dd>
  <dt>I get an error message from PHP saying "Call to undefined function: ..."</dt>
   <dd>This tells you that your version of PHP is missing something that
@@ -1062,19 +1062,19 @@ input path/table-ibase.sql;</strong></pre>
     out of 30 seconds and will interrupt any request that takes longer than
     that.  This is most likely to happen on the year-long custom report or
     on the month view when layers are being used.  If you have access,
-    you can increase the time-out value for PHP in the <tt>php.ini</tt>
-    file by changing the setting of the <tt>max_execution_time</tt> setting.</dd>
+    you can increase the time-out value for PHP in the <span style="font-family: monospace">php.ini</span>
+    file by changing the setting of the <span style="font-family: monospace">max_execution_time</span> setting.</dd>
  <dt>I get an error message that says "Can't connect to local MySQL server through socket '/tmp/mysql.sock'."</dt>
-  <dd>This is a PHP/MySQL configuration issue. The value of <tt>mysql.default_socket</tt>
-  in your <tt>php.ini</tt> file must match the value of <tt>socket</tt> in your 
-  <tt>my.cnf</tt> file. Edit the <tt>php.ini</tt> file to fix this problem.</dd>
+  <dd>This is a PHP/MySQL configuration issue. The value of <span style="font-family: monospace">mysql.default_socket</span>
+  in your <span style="font-family: monospace">php.ini</span> file must match the value of <span style="font-family: monospace">socket</span> in your 
+  <span style="font-family: monospace">my.cnf</span> file. Edit the <span style="font-family: monospace">php.ini</span> file to fix this problem.</dd>
  <dt>I am not receiving any email messages from WebCalendar.</dt>
   <dd>WebCalendar sends two types of email messages:
     Notifications<a href="#g_notification">*</a> and Reminders<a href="#g_reminder">*</a>. 
   Check the following if you are not receiving any email:
     <ol>
    <li>You have defined a valid SMTP server in your PHP configuration file 
-    <tt>php.ini</tt>.  (The setting is "SMTP" in the "mail_function" section.)</li>
+    <span style="font-family: monospace">php.ini</span>.  (The setting is "SMTP" in the "mail_function" section.)</li>
    <li>In WebCalendar's System Settings, you have set the "Email Enabled" setting to "Yes".</li>
    <li>In WebCalendar's System Settings, make sure you have the "Default sender address" 
    to something.
@@ -1089,7 +1089,7 @@ input path/table-ibase.sql;</strong></pre>
     <ul>
             <li>Make sure you have "Event reminders" set to "Yes" in the user's Preferences.</li>
      <li>Make sure you have <a href="#reminders">setup a cron job</a> to periodically 
-      run the <tt>send_reminders.php</tt> script.</li>
+      run the <span style="font-family: monospace">send_reminders.php</span> script.</li>
     </ul>
    </li>
     </ol>
@@ -1109,7 +1109,7 @@ input path/table-ibase.sql;</strong></pre>
   the <a href="http://sourceforge.net/cvs/?group_id=3870">instructions provided by SourceForge</a>&nbsp;<a href="http://sourceforge.net/cvs/?group_id=3870" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a>.  (You will need a CVS client to do this.)</dd>
  <dt>How do I install a patch file listed on SourceForge's
     <a href="http://sourceforge.net/tracker?group_id=3870&amp;atid=303870">list of WebCalendar patches</a>&nbsp;<a href="http://sourceforge.net/tracker?group_id=3870&amp;atid=303870" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a>?</dt>
-  <dd>Most patches are distributed as context diffs.  That means they were produced using the UNIX <tt>diff</tt> command with the <tt>-C</tt> option.  The patches are intended to be used with the <a href="http://www.fsf.org/software/patch/patch.html">GNU patch</a>&nbsp;<a href="http://www.fsf.org/software/patch/patch.html" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> program. This program is standard on most Linux systems and can be obtained as part of the <a href="http://www.cygwin.com">Cygwin</a>&nbsp;<a href="http://www.cygwin.com" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> package for Windows. Mac OS X will have the patch program installed if they install the developer tools CD.</dd>
+  <dd>Most patches are distributed as context diffs.  That means they were produced using the UNIX <span style="font-family: monospace">diff</span> command with the <span style="font-family: monospace">-C</span> option.  The patches are intended to be used with the <a href="http://www.fsf.org/software/patch/patch.html">GNU patch</a>&nbsp;<a href="http://www.fsf.org/software/patch/patch.html" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> program. This program is standard on most Linux systems and can be obtained as part of the <a href="http://www.cygwin.com">Cygwin</a>&nbsp;<a href="http://www.cygwin.com" title="Open in new window" target="_new"><img src="newwin.gif" alt="new" class="newwin" /></a> package for Windows. Mac OS X will have the patch program installed if they install the developer tools CD.</dd>
  <dt>I forgot/lost my admin password.  How can I reset it?</dt>
   <dd>The easiest way is to admin a new admin user and then use that
     new user to reset the password for your old admin account.
@@ -1123,13 +1123,13 @@ cal_firstname, cal_is_admin ) VALUES
     If you still have a user named 'admin', then replace 'admin' in the above
     SQL with a different username.
   </dd>
- <dt>I get a database error indicating table <tt>webcal_config</tt> does not exist.</dt>
+ <dt>I get a database error indicating table <span style="font-family: monospace">webcal_config</span> does not exist.</dt>
   <dd>This is the first table that WebCalendar tries to access, so it 
    typically means one of the following:
    <ul>
     <li>You have not created the database tables as described in the instructions</li>
     <li>You have the wrong database name specified in your 
-    <tt>includes/settings.php</tt> file</li>
+    <span style="font-family: monospace">includes/settings.php</span> file</li>
    </ul>
   </dd>
 <!-- END FAQ -->
@@ -1265,7 +1265,7 @@ following steps to setup WebCalendar.
     of the database that you created.</li>
 <li>Click on the "SQL" tab at the top of the page.</li>
 <li>At the bottom of the page, there is an area to upload a SQL file.
-    Click on the "Browse" button and select the <tt>tables-mysql.sql</tt>
+    Click on the "Browse" button and select the <span style="font-family: monospace">tables-mysql.sql</span>
     file in the WebCalendar toplevel directory.
     Then, press the "Go" button.</li>
 <li>The top of the page should say "Your SQL-query has been executed
@@ -1294,17 +1294,17 @@ to setup a cron job.
 from every minute to once a year.)
 </p>
 <p>
-First, you should create a <tt>sendreminders.bat</tt> file
+First, you should create a <span style="font-family: monospace">sendreminders.bat</span> file
 that contains a single line:
 </p>
 <pre>C:\your\path\to\php.exe C:\your\path\to\webcalendar\tools\send_reminders.php</pre>
-<p>You can place this <tt>sendreminders.bat</tt> file anywhere on your
+<p>You can place this <span style="font-family: monospace">sendreminders.bat</span> file anywhere on your
 file system.
 </p>
 <p>Next, you need to setup the cron job.
 The crontab entry should look like
 the following (replace with the correct path to your
-newly created <tt>sendreminders.bat</tt> file):
+newly created <span style="font-family: monospace">sendreminders.bat</span> file):
 </p>
 
 <pre>1 * * * * C:\your\path\to\sendreminders.bat</pre>
@@ -1353,7 +1353,7 @@ view the UNIX man page for crontab
 
 <ol>
 
-<li>Create a new batch file called <tt>sendreminders.bat</tt>.
+<li>Create a new batch file called <span style="font-family: monospace">sendreminders.bat</span>.
     The contents of this file should be a single line:
     <pre>C:\your\path\to\php.exe C:\your\path\to\webcalendar\tools\send_reminders.php</pre>
   </li>
@@ -1365,7 +1365,7 @@ view the UNIX man page for crontab
 <li>Click on "Browse..." </li>
  
 <li>Select the location of your newly created
-    <tt>sendreminders.bat</tt> file.</li>
+    <span style="font-family: monospace">sendreminders.bat</span> file.</li>
 <li>Click on "Open" </li>
  
 <li>Change the name of the task. "WebCalendar Reminders" is a good name.
@@ -1402,12 +1402,12 @@ view the UNIX man page for crontab
 <p>
 If you would like to list upcoming events somewhere on a page on your site
 (someplace other than the WebCalendar pages),
-you can use the <tt>upcoming.php</tt> page to do this.
+you can use the <span style="font-family: monospace">upcoming.php</span> page to do this.
 This page is intended to be included in other pages using the
-<tt>iframe</tt> tag.
+<span style="font-family: monospace">iframe</span> tag.
 </p>
 <p>You may need to modify some of the variables near the top of
-<tt>upcoming.php</tt> with a text editor:
+<span style="font-family: monospace">upcoming.php</span> with a text editor:
 </p>
 <table border="0" style="margin-left: 20px; margin-right: 20px;">
 
@@ -1479,7 +1479,7 @@ This page is intended to be included in other pages using the
 
 </table>
 
-<p>Below is an example of how you would include <tt>upcoming.php</tt>
+<p>Below is an example of how you would include <span style="font-family: monospace">upcoming.php</span>
    in a simple HTML page.</p>
 <pre>
 &lt;html&gt;&lt;head&gt;&lt;title&gt;ACME Home Page&lt;/title&gt;&lt;/head&gt;
@@ -1498,7 +1498,7 @@ p&gt;No news....&lt;/p&gt;
   The <a href="http://www.w3schools.com/tags/tag_iframe.asp"
   target="_blank">W3 Schools</a> site provides documentation
   about the different options that you can use
-  with the <tt>iframe</tt> tag.
+  with the <span style="font-family: monospace">iframe</span> tag.
 </p>
 
 
@@ -1516,20 +1516,20 @@ If you use LDAP, the group functionailty of WebCalendar does not yet work.
 
 <p>To configure WebCalendar to use LDAP, do the following:</p>
 <ol>
- <li>Configure <tt>settings.php</tt></li>
- <li>Configure <tt>includes/user-ldap.php</tt></li>
+ <li>Configure <span style="font-family: monospace">settings.php</span></li>
+ <li>Configure <span style="font-family: monospace">includes/user-ldap.php</span></li>
 </ol>
 
 <p>The first step is to set WebCalendar to use LDAP authentication in 
-<tt>settings.php</tt>.  Instructions on to do this can be found in the
+<span style="font-family: monospace">settings.php</span>.  Instructions on to do this can be found in the
 <a href="#appsetup">Application Setup</a> section above.
 In summary, the following should be set:<br />
-<tt>use_http_auth = false</tt><br />
-<tt>user_inc = user-ldap.php</tt><br />
+<span style="font-family: monospace">use_http_auth = false</span><br />
+<span style="font-family: monospace">user_inc = user-ldap.php</span><br />
 </p>
 
 <p>The next step is a little more work and involves editing the 
-<tt>includes/user-ldap.php</tt> file with a text editor.  You will have
+<span style="font-family: monospace">includes/user-ldap.php</span> file with a text editor.  You will have
 to set several configuration variables.  If you don't know what to set 
 the variables to, consult your LDAP system administrator.  Documentation 
 exists for all variables in the file.  Finally, users have gotten LDAP 
@@ -1561,11 +1561,11 @@ following:</p>
 
 <h3>Using SSL with LDAP</h3>
 <p>If the LDAP server will accept connections over SSL, simply add 'ldaps://'
-to the beginning of <tt>$ldap_server</tt>.  <br />Example: ldaps://ldapserver.company.com
+to the beginning of <span style="font-family: monospace">$ldap_server</span>.  <br />Example: ldaps://ldapserver.company.com
 </p>
 
 <h3>Using TLS with LDAP</h3>
-<p>If the LDAP server is set up to use TLS, just set <tt>$ldap_start_tls = true</tt>.
+<p>If the LDAP server is set up to use TLS, just set <span style="font-family: monospace">$ldap_start_tls = true</span>.
 </p>
 
 
