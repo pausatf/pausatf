@@ -7,7 +7,7 @@
 <title>WebCalendar Upgrading Notes</title>
 <style type="text/css">
 	body {
-		font-family: arial, verdana;
+		font-family: arial, verdana, sans-serif;
 		background-color: #FFFFFF;
 	}
 	a {
@@ -404,7 +404,7 @@ On very old MySQL installations (not sure which version), if you get
 a parse error, you can try the following instead:</p>
 <pre>ALTER TABLE webcal_user CHANGE cal_passwd cal_passwd VARCHAR(32) NULL;</pre>
 
-<p>Next, you will need to run the script found in the <tt>tools</tt> 
+<p>Next, you will need to run the script found in the <span style="font-family: monospace">tools</span> 
 subdirectory.  This will convert all your passwords from plain text 
 to md5.  You can either run this from the command line (if you have 
 a standalone version of PHP compiled):</p>
@@ -416,7 +416,7 @@ php convert_passwords.php
 <p>If you do not have a standalone version of PHP, you can just type in 
 the URL to access the script in your browser:
 </p><p>
-<tt>http://yourcalendarurl/tools/convert_passwords.php</tt><br /></p>
+<span style="font-family: monospace">http://yourcalendarurl/tools/convert_passwords.php</span><br /></p>
 
 <p>Delete all webcalendar_login browser cookies. Details should be available on 
 your local browser help section.
@@ -432,12 +432,12 @@ your local browser help section.
 
 <h4><a id="dot945">To upgrade from v0.9.44 to v0.9.45:</a></h4>
 <p>There are no database changes from 0.9.44 to 0.9.45.
-However, the database settings were moved from <tt>includes/config.php</tt>
-to a new file <tt>includes/settings.php</tt>.
+However, the database settings were moved from <span style="font-family: monospace">includes/config.php</span>
+to a new file <span style="font-family: monospace">includes/settings.php</span>.
 This new file does not exist until you create it.</p>
 <p>The first time you attempt to access WebCalendar with the new 0.9.45 files,
 your browser will be redirected to a web-based admin page for configuring
-the database settings.  You will need to make sure the <tt>includes</tt>
+the database settings.  You will need to make sure the <span style="font-family: monospace">includes</span>
 directory is writable by the web server user.
 The simplest solution is to make it writable by all users until you
 have correctly setup your database connection.  Then, you can change it
@@ -456,7 +456,7 @@ your database settings.</p>
 <hr />
 
 <h4><a id="1dot0RC3">To upgrade from v1.0RC2 to v1.0RC3 or 1.0.0:</a></h4>
-<p>The <tt>webcal_view</tt> table was modified.
+<p>The <span style="font-family: monospace">webcal_view</span> table was modified.
 Execute the following SQL to update your database:
 </p>
 <pre>

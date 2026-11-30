@@ -120,7 +120,7 @@ h2 {
       <a href="http://www.cygwin.com">cygwin</a> package.
       </li>
   <li>make: The "make" command is used when generating WebCalendar
-      documentation in the <tt>docs</tt> directory.
+      documentation in the <span style="font-family: monospace">docs</span> directory.
       The "make" command is standard on Linux if you install
       certain development packages.
       If you are using Windows, make is included as part of the
@@ -168,11 +168,11 @@ CVS:
 cvs -d:pserver:anonymous@cvs.sourceforge.net:/cvsroot/webcalendar login 
 cvs -z3 -d:pserver:anonymous@cvs.sourceforge.net:/cvsroot/webcalendar co webcalendar
 </pre>
-<p>This will create a <tt>webcalendar</tt> directory.
+<p>This will create a <span style="font-family: monospace">webcalendar</span> directory.
 You should run these commands from one of the directories that
 your web server is configured to use.
 For example, on some Linux systems, the Apache document root is
-configured to be <tt>/var/www/html</tt>.  So,
+configured to be <span style="font-family: monospace">/var/www/html</span>.  So,
 you would change directories to that directories before
 checking the code out of CVS.
 </p>
@@ -188,11 +188,11 @@ CVS will attempt to merge your changes with any changes to the
 same file in the new code from CVS.
 </p>
 <p>
-For example, if you modified the <tt>includes/functions.php</tt> file
+For example, if you modified the <span style="font-family: monospace">includes/functions.php</span> file
 on your system and a WebCalendar developer also modified this file
 in CVS, then when you perform the CVS update, the changes will be
-merged.  If the merge fails, you will see a file with a <tt>.rej</tt>
-extension and another with <tt>.orig</tt>.
+merged.  If the merge fails, you will see a file with a <span style="font-family: monospace">.rej</span>
+extension and another with <span style="font-family: monospace">.orig</span>.
 </p>
 
 <div class="top"><a href="#" target="_top">↑&nbsp;top</a></div>
@@ -215,7 +215,7 @@ they have not been 100% enforced, so you will see exceptions):
     Each function should be preceded by a DocBlock.  See the phpDocumentor website for
     <a href="http://manual.phpdoc.org/HTMLSmartyConverter/HandS/phpDocumentor/tutorial_phpDocumentor.howto.pkg.html#basics.docblock"
       title="DocBlocks">information about DocBlocks and DocBlock syntax</a>, and see
-    <a href="http://cvs.sourceforge.net/viewcvs.py/webcalendar/webcalendar/includes/functions.php?view=markup"><tt>includes/functions.php</tt></a>
+    <a href="http://cvs.sourceforge.net/viewcvs.py/webcalendar/webcalendar/includes/functions.php?view=markup"><span style="font-family: monospace">includes/functions.php</span></a>
     for examples.
     </li>
 <li>ChangeLog: if you have access to commit your changes to CVS, please
@@ -244,7 +244,7 @@ they have not been 100% implemented).
     </li>
 <li>PHP file comments: Each file should have a file header.
     <br/>
-    See <a href="http://cvs.sourceforge.net/viewcvs.py/webcalendar/webcalendar/report.php?view=markup"><tt>report.php</tt></a> as an example.
+    See <a href="http://cvs.sourceforge.net/viewcvs.py/webcalendar/webcalendar/report.php?view=markup"><span style="font-family: monospace">report.php</span></a> as an example.
     </li>
 <li>Use double quotes around html attributes
     </li>
@@ -308,7 +308,7 @@ http://us3.php.net/manual/en/function.htmlentities.php</a>
 <!-- START FAQ: Developing -->
   <dt>Why aren't you using PHP sessions?</dt>
   <dd>We are still considering using PHP4 sessions.
-      In fact, the <tt>install/index.php</tt> page <i>does</i>
+      In fact, the <span style="font-family: monospace">install/index.php</span> page <i>does</i>
       use PHP sessions.
       The cookie-based solution that WebCalendar uses is simple,
       and it will work with all versions of PHP.
@@ -332,8 +332,8 @@ http://us3.php.net/manual/en/function.htmlentities.php</a>
       In that case, you should be able to use replace the old file
       with the new (assuming the new file and your install are based
       on the same version of WebCalendar). <br/><br/>
-      Others are patch files, which usually have a <tt>.diff</tt>
-      or <tt>.patch</tt> file extension.
+      Others are patch files, which usually have a <span style="font-family: monospace">.diff</span>
+      or <span style="font-family: monospace">.patch</span> file extension.
       In order to use one of these files, you need the
       <a href="http://www.gnu.org/software/patch/patch.html">GNU patch</a>
       program.
@@ -341,9 +341,9 @@ http://us3.php.net/manual/en/function.htmlentities.php</a>
       version for Windows. I use the patch program that comes with
       <a href="http://www.cygwin.com">cygwin</a> on windows.)
       I would recommend testing the patch on your install first using the
-      <tt>--dry-run</tt> option. 
+      <span style="font-family: monospace">--dry-run</span> option. 
       <br/><br/>
-      For example, if the patch file is called <tt>calmods.diff</tt>,
+      For example, if the patch file is called <span style="font-family: monospace">calmods.diff</span>,
       then you would use:
       <pre>patch --dry-run < calmods.diff</pre>
       If the program says it cannot determine which file to patch,
@@ -351,7 +351,7 @@ http://us3.php.net/manual/en/function.htmlentities.php</a>
       <pre>patch --dry-run -p1 < calmods.diff </pre>
       <br/><br/>
       If it goes through all the changes successfully, do the same
-      command without the <tt>--dry-run</tt> option to install the patch.
+      command without the <span style="font-family: monospace">--dry-run</span> option to install the patch.
       If it says "hunk failed", then the patch cannot be applied without
       hand-merging files. This essentially means that the patch was
       based on a version of WebCalendar that is too different than
