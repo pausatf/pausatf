@@ -20,6 +20,7 @@ print(json.dumps({
     'timer_active': run('systemctl', 'is-active', timer),
     'interval': interval.group(1) if interval else 'unknown',
     'addresses': sorted({line.split()[0] for line in addresses.splitlines()}),
+    'policy_sha256': hashlib.sha256(Path('/etc/pausatf/firewall-egress.json').read_bytes()).hexdigest(),
     'health_sha256': hashlib.sha256(Path('/usr/local/sbin/pausatf-health').read_bytes()).hexdigest(),
     'probe_sha256': hashlib.sha256(Path('/usr/local/sbin/pausatf-cloudflare-probe.php').read_bytes()).hexdigest(),
 }))
