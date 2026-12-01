@@ -72,6 +72,10 @@ During an outage, snapshot the firewall first. Add or remove only the individual
 
 The five-minute health timer tests each IPv4 address returned for `api.cloudflare.com` inside WordPress. It retries a failed address once and reports persistent failures through the existing operations email. To review a DNS change, compare production answers with the `cloudflare_api` entry. The Terraform plan also checks the timer and the deployed monitor hashes. When updating the monitor in `pausatf-deployment`, review its hashes here and verify the deployed readback.
 
+The maintenance monitor reads a copy of the reviewed production `firewall-egress.json` at `/etc/pausatf/firewall-egress.json`. Install the matching policy with the deployment repository’s `scripts/install-health-monitor.sh /path/to/firewall-egress.json` after a firewall change. The production CI report compares the installed policy digest with the repository copy.
+
+Every five minutes, the monitor checks each maintenance hostname’s IPv4 addresses with TLS hostname verification. It logs uncovered DNS answers to the health service journal. The weekly crawler fetch uses the reviewed Google, Bing, and Apple addresses and keeps the previous cache when a feed fails. An eight-day-old cache or loss of all reviewed addresses for any feed triggers the health alert. Inspect the service journal before updating the Terraform destinations.
+
 ## Historical December 2025 operations reference
 
 **Everything below this heading is an inherited December 28, 2025 reference,
