@@ -17,7 +17,7 @@ terraform-compliance>=1.17.2
 # Utilities
 jinja2>=3.1.6
 requests>=2.34.2
-pyyaml>=6.0.3
+pyyaml>=6.0.4
 
 # Security scanning
 safety>=3.8.1
