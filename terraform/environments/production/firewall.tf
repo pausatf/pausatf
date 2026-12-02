@@ -49,8 +49,8 @@ locals {
     var.editor_monitor.timer_enabled == "enabled" &&
     var.editor_monitor.timer_active == "active" &&
     var.editor_monitor.interval == "5min" &&
-    var.editor_monitor.health_sha256 == "2ac894b657ac1bd197b5770b619b54623b6f96a6a3e1339cd4687110bb53fb75" && # pragma: allowlist secret (deployed script SHA-256)
-    var.editor_monitor.probe_sha256 == "009966dbc97074806ac0039a727f52db5ba03c4ddeeb8a4d968805c71c328ad6" &&  # pragma: allowlist secret (deployed script SHA-256)
+    var.editor_monitor.health_sha256 == "2e5e3b224f3117ddff0542a42b3b8699a563059006854dd43545bcdb1761b1d3" && # pragma: allowlist secret (deployed script SHA-256)
+    var.editor_monitor.probe_sha256 == "0ef8a6068f24ddbddcc3e3717203eb469aabaa9d007bcc1430dffbcaa831669b" &&  # pragma: allowlist secret (deployed script SHA-256)
     local.production_egress.cloudflare_api.protocol == "tcp" &&
     local.production_egress.cloudflare_api.ports == "443" &&
     length(var.editor_monitor.addresses) > 0 &&
