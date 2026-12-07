@@ -331,11 +331,11 @@ Installs the `pausatf-results-manager` plugin on the production host. It clones
 `/var/www/html/wp-content/plugins/pausatf-results-manager`, updates it to the
 requested ref if the checkout exists, sets ownership, and activates it through
 WP-CLI if it is not active. Per its defaults the plugin tree is owned by
-`root:root`, so the web server can read but not modify it.
+`root:www-data`. The web-server group can read the plugin. Other accounts have no access.
 
 - Variables: `pausatf_plugin_repo`, `pausatf_plugin_version` (`main`),
-  `pausatf_plugin_path`, `pausatf_plugin_owner` and `pausatf_plugin_group`
-  (`root`), `pausatf_wp_docroot` (`/var/www/html`).
+  `pausatf_plugin_path`, `pausatf_plugin_owner` (`root`), `pausatf_plugin_group`
+  (the web-server group, default `www-data`), `pausatf_wp_docroot` (`/var/www/html`).
 - Used by: `site.yml` only, and only when `pausatf_plugin_enabled` is true. No
   inventory file sets it, so the role is off unless a run passes it.
 - Tags: `pausatf_plugin`.
