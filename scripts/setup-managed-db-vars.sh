@@ -99,7 +99,7 @@ if [[ -f "$VAULT_FILE" ]]; then
   echo "Decrypting to check for existing managed_db vars..."
 
   EXISTING=$(ansible-vault view "$VAULT_FILE" 2>/dev/null || true)
-  if echo "$EXISTING" | grep -q "vault_managed_db_host"; then
+  if [[ "$EXISTING" == *vault_managed_db_host* ]]; then
     echo "WARNING: vault_managed_db_* vars already exist. Overwrite? [y/N]"
     read -r CONFIRM
     if [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]]; then
