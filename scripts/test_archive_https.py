@@ -153,8 +153,18 @@ class ArchiveHttpsTests(unittest.TestCase):
         references = []
         legacy = []
         retained = set()
+        tracked = set(paths)
         for path in sorted(paths):
-            if not path.is_file() or path.is_symlink():
+            if path.is_symlink():
+                if path.suffix.lower() not in {'.htm', '.html'}:
+                    continue
+                link = path.readlink()
+                self.assertFalse(link.is_absolute(), path)
+                target = Path(os.path.normpath(path.parent / link))
+                self.assertIn(target, tracked, path)
+                self.assertTrue(target.resolve(strict=True).is_relative_to(ROOT / 'content'), path)
+                self.assertTrue(target.is_file(), path)
+            if not path.is_file():
                 continue
             data = path.read_bytes()
             relative = str(path.relative_to(ROOT))
@@ -170,8 +180,8 @@ class ArchiveHttpsTests(unittest.TestCase):
         self.assertEqual(retained, LEGACY_PATHS)
         counts = collections.Counter(item['provider'] for item in references)
         # Characterized from the original SDK calls, including load-only and no-init variants.
-        self.assertEqual(counts, {'google': 2558, 'google-pageview': 80, 'google-library': 4,
-                                  'quantcast': 2519, 'quantcast-options': 64})
+        self.assertEqual(counts, {'google': 2557, 'google-pageview': 80, 'google-library': 4,
+                                  'quantcast': 2518, 'quantcast-options': 64})
         self.assertEqual(len(legacy), 19)
         dynamic_source = (ROOT / 'content/indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')

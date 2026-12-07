@@ -15,6 +15,10 @@ This directory of the `pausatf/pausatf` repository contains the legacy static co
 
 This repository contains static files from `/var/www/legacy/public_html/` on the production server.
 
+Identical results pages under `data/2004/2005/` use relative symbolic links to the
+corresponding documents under `data/2005/`. Serve these links in place so both
+public URLs keep their original base URL for images, stylesheets and links.
+
 ### Main Directories
 
 - **`data/`** - Historical race results, event schedules, and meet information organized by year (2006-2025)
