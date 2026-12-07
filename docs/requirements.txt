@@ -3,7 +3,7 @@
 
 # Ansible and related tools
 ansible>=15.0.0,<16.0.0
-ansible-lint>=26.11.0
+ansible-lint>=26.11.1
 ansible-core>=2.22.0,<2.23.0
 
 # Pre-commit and linting
