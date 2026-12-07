@@ -9,6 +9,9 @@ Only the paths named in `tasks/` are deployed; this README is not.
   Its PHP matches the live capture in `pausatf/pausatf-wordpress` (2026-07-21) apart from comments.
 - `mu-plugins/`, `cf-auto-purge.php`, `wp-cron-if-active.sh`: must-use plugins and cron helper.
 
+The child theme uses WordPress for the document title. Its first keyboard link skips
+to the main content, and visually hidden page titles remain available to screen readers.
+
 The `copy` tasks add and overwrite files but never remove them, so deleting a file here does not
 delete it from a host.
 
