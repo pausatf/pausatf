@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from archive_newsletter import render_newsletter
+from archive_youth_typography import YouthTypography
 from archive_youth_editions import render_youth_edition
 from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
@@ -89,6 +90,7 @@ def build_archive(destination):
         raise FileExistsError(f"Output already exists: {destination}")
     head = (SOURCES / "document-head.html").read_bytes().removesuffix(b"\n")
     normalized = set(json.loads((SOURCES / "normalize-paths.json").read_text(encoding="utf-8")))
+    typography_pages = set(json.loads((SOURCES / "youth-typography.json").read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".archive-build-") as temporary:
         stage = Path(temporary) / "site"
         stage.mkdir()
@@ -111,6 +113,8 @@ def build_archive(destination):
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
             if b"<!-- archive:youth-newsletter" in data:
                 data = render_newsletter(data, SOURCES)
+            if relative.as_posix() in typography_pages:
+                data = YouthTypography(data.decode("utf-8")).render().encode("utf-8")
             page.write_bytes(data)
             shutil.copystat(CONTENT / relative, page)
         if normalized:
