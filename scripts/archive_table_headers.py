@@ -16,9 +16,49 @@ class Table:
     heading_style: str = ""
 
 
-class TableHeaders(HTMLParser):
-    def __init__(self, source):
+CROSS_COUNTRY_HEAT_SHEETS = {
+    "data/2003/YXCResultsNov16.htm",
+    "data/2006/YXCNov04Results.html",
+}
+
+
+class HeatSheetRows(HTMLParser):
+    """Locate the repeated finish-list headings in the two cross-country meet sheets."""
+
+    def __init__(self):
         super().__init__()
+        self.headings = []
+        self.cells = []
+        self.reading_cell = False
+        self.row = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.row = self.getpos()
+            self.cells = []
+            self.reading_cell = False
+        elif self.row and tag == "td":
+            self.cells.append("")
+            self.reading_cell = True
+
+    def handle_data(self, text):
+        if self.reading_cell:
+            self.cells[-1] += text
+
+    def handle_endtag(self, tag):
+        if tag == "td":
+            self.reading_cell = False
+        elif tag == "tr" and self.row:
+            if [label.strip() for label in self.cells] == ["Place", "Name", "Team", "Time"]:
+                self.headings.append(self.row)
+            self.row = None
+            self.reading_cell = False
+
+
+class TableHeaders(HTMLParser):
+    def __init__(self, source, heat_headings):
+        super().__init__()
+        self.heat_headings = heat_headings
         self.lines = [0, *(match.end() for match in re.finditer("\n", source))]
         self.tables = []
         self.cell = None
@@ -48,7 +88,7 @@ class TableHeaders(HTMLParser):
     def table_tag(self, tag, table):
         if tag == "tr":
             table.column = 0
-            table.heading_style = self.annotation(HEADER_ROW)
+            table.heading_style = "native" if self.getpos() in self.heat_headings else self.annotation(HEADER_ROW)
         elif tag in {"td", "th"}:
             table.column += 1
             if tag == "td" and (table.heading_style or table.column == table.label_column):
@@ -73,8 +113,16 @@ class TableHeaders(HTMLParser):
             self.tables.pop()
 
 
-def render_table_headers(source):
-    parser = TableHeaders(source)
+def render_table_headers(source, page=""):
+    headings = set()
+    if page in CROSS_COUNTRY_HEAT_SHEETS:
+        sheet = HeatSheetRows()
+        sheet.feed(source)
+        sheet.close()
+        if len(sheet.headings) != 10:
+            raise ValueError(f"Expected ten heat headings in {page}")
+        headings.update(sheet.headings)
+    parser = TableHeaders(source, headings)
     parser.feed(source)
     parser.close()
     parts = []

@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 from archive_normalize import normalize_page
-from archive_table_headers import render_table_headers
+from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers
 from archive_tables import render_tables
 
 
@@ -101,8 +101,9 @@ def build_archive(destination):
                 normalized.remove(relative.as_posix())
             elif HEAD_MARKER in data:
                 data = data.replace(HEAD_MARKER, head)
-            if b' data-archive-row-header="' in data or b' data-archive-header-row="' in data:
-                data = render_table_headers(data.decode("utf-8")).encode("utf-8")
+            if (relative.as_posix() in CROSS_COUNTRY_HEAT_SHEETS
+                    or b' data-archive-row-header="' in data or b' data-archive-header-row="' in data):
+                data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
             page.write_bytes(data)

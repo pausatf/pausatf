@@ -89,6 +89,27 @@ class ArchiveNormalizationTests(unittest.TestCase):
                 self.assertIn('<td style="width:40pt"><a href="/data/2009/meet.htm">'
                               'October 3, 2009</a></td>', published)
 
+    def test_mshtml_generator_applies_editor_style_cleanup(self):
+        source = (
+            '<html><head><meta content="MSHTML 6.00" name=GENERATOR></head>'
+            '<body><td id="time"\n style="color:blue;mso-width-source:auto">29:15</td></body></html>'
+        ).encode()
+        self.assertIn('<td id="time" style="color:blue">29:15</td>', normalize_page('race.htm', source))
+
+    def test_reviewed_inline_css_preserves_strings_and_only_changes_real_style_attributes(self):
+        unchanged = '<style>.note {font-family:Times}</style><!-- text-align: general; -->'
+        source = (
+            '<html><head>' + unchanged + '</head><body>'
+            '<td title="font-family:Times"  STYLE="text-align: general; font-family:Times">12:04</td>'
+            """<td style='content:"x;text-align: general;y"; font-family:Arial Narrow'>Veteran</td>"""
+            '</body></html>'
+        ).encode()
+        result = normalize_page('data/XCREBEL2011.html', source)
+        self.assertIn(unchanged, result)
+        self.assertIn('<td title="font-family:Times"  STYLE=" font-family:Times, serif">12:04</td>', result)
+        self.assertIn('content:"x;text-align: general;y"; font-family:Arial Narrow, sans-serif', result)
+        self.assertIn('STYLE="text-align: general; font-family:Times"', normalize_page('other.htm', source))
+
     def test_unknown_source_encoding_reports_public_path(self):
         with self.assertRaisesRegex(ValueError, 'meet.html'):
             normalize_page('2005/meet.html', b'<pre>\x81</pre>')

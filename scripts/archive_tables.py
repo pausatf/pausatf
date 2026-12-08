@@ -49,6 +49,74 @@ def _load_family(source):
     return records, expanded
 
 
+MILE_ROW_INDENTS = {
+    "row": "\n ",
+    "paragraph": "\n\n ",
+    "spreadsheet": "\n" + "\t" * 11,
+    "spreadsheet-nested": "\n" + "\t" * 12,
+    "document": "\n" + "\t" * 3,
+}
+
+
+def _render_record(row, templates):
+    def value(slot):
+        key = slot[1]
+        text = row[key]
+        if key == "website" and urlsplit(text).scheme not in {"http", "https"}:
+            raise ValueError("Invalid school website in archive directory")
+        return html.escape(text, quote=bool(slot[2]))
+
+    return FIELD.sub(value, templates[row["layout"]])
+
+
+def _mile_table_opening(table):
+    width, points = int(table["width"]), int(table["points"])
+    if table["layout"] == "document":
+        return (f"<table class=MsoNormalTable border=0 cellspacing=0 cellpadding=0 width={width} "
+                f"style='width:{points}.0pt;border-collapse:collapse'>")
+    if table["layout"] != "spreadsheet":
+        raise ValueError(f"Unknown Mile table layout: {table['layout']}")
+    parts = [f"<table x:str border=0 cellpadding=0 cellspacing=0 width={width} style='border-collapse:\n"
+             f" collapse;table-layout:fixed;width:{points}pt'>"]
+    for col in table["columns"]:
+        style = col.get("style")
+        if style is not None and not re.fullmatch(r"xl[0-9]+", style):
+            raise ValueError(f"Invalid spreadsheet column style: {style}")
+        attributes = f" class={style}" if style else ""
+        separator = "\n\n " if col.get("paragraph") else "\n "
+        parts.append(f"{separator}<col{attributes} width={int(col['pixels'])} style='width:{int(col['points'])}pt'>")
+    return "".join(parts)
+
+
+def _mile_row(row, division, records, templates):
+    if "results" in row:
+        entrants = records[row["results"]]["rows"]
+        return row.get("separator", "\n ").join(_render_record(entrant, templates) for entrant in entrants)
+    if "conditional" in row:
+        return {"columns": "<![if supportMisalignedColumns]>", "end": "<![endif]>"}[row["conditional"]]
+    text = _render_record({**division, **row}, templates)
+    # Word and Excel put additional blank lines at different positions in the same layout.
+    lines = text.split("\n")
+    for index in row.get("blank_lines", []):
+        lines.insert(index, "")
+    return "\n".join(lines)
+
+
+def _render_mile_section(section_path, records, templates):
+    section = json.loads(section_path.read_bytes())
+    tables = {}
+    for key, table in section["tables"].items():
+        parts = [_mile_table_opening(table)]
+        for division in table["divisions"]:
+            for row in division["rows"]:
+                parts.append(MILE_ROW_INDENTS[row.get("indent", "row")])
+                parts.append(_mile_row(row, division, records, templates))
+        tables[key] = "".join(parts) + "\n</table>"
+    # The original publication prints its women's masters results a second time.
+    first, *remaining = (tables[key] for key in section["order"])
+    return first + "\n" + "\n\n".join(remaining)
+
+
 def render_tables(relative_path, text, sources):
     """Expand result or directory groups in one page, preserving its export spacing."""
     if "<!-- archive-rows:" not in text:
@@ -68,14 +136,7 @@ def render_tables(relative_path, text, sources):
         records, templates = families[family]
         rows = []
         for row in records[name]["rows"]:
-            def value(slot):
-                key = slot[1]
-                text_value = row[key]
-                if key == "website" and urlsplit(text_value).scheme not in {"http", "https"}:
-                    raise ValueError(f"Invalid school website in {page}, group {name}")
-                return html.escape(text_value, quote=bool(slot[2]))
-
-            row_html = FIELD.sub(value, templates[row["layout"]])
+            row_html = _render_record(row, templates)
             repetitions = row.get("blank_rows", 1)
             if "blank_rows" in row and (
                 family != "road-comp" or not row["layout"].startswith("blank-")
@@ -91,6 +152,10 @@ def render_tables(relative_path, text, sources):
         family, name = marker.groups()
         if page not in FAMILY_PAGES.get(family, ()):
             raise ValueError(f"Unexpected archive table family {family} in {page}")
+        if family == "mile-2005":
+            if family not in families:
+                families[family] = _load_family(tables / family)
+            return _render_mile_section(tables / family / "sections" / (name + ".json"), *families[family])
         section_path = tables / family / "sections" / (name + ".html")
         section_text = section_path.read_bytes().decode("utf-8")
         section_text = MARKER.sub(group, _export_whitespace(section_text))
@@ -100,6 +165,8 @@ def render_tables(relative_path, text, sources):
             section_text = section_text.replace("{% school-column-cell %}", cell)
             if page == "data/coachlist2006.html":
                 section_text = section_text.replace("\n", "\n\n")
+        if family == "road-comp" and page == "data/2008/rrcomplist2008.html":
+            section_text = section_text.replace("\n", "\n" * 4)
         return section_text
 
     result = SECTION.sub(render_section, _export_whitespace(text))

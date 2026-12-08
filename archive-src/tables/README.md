@@ -9,16 +9,17 @@ comments.
 
 Mile records preserve place, athlete, city, state, age, split, finish, pace
 and heat when present. Fields ending in `_excel` hold the original spreadsheet
-values behind displayed times. The two editions of the results share their
-eight age-group tables. The links above the results remain in each edition.
+values behind displayed times. The Mile sections file lists the seven age-group tables and their publication
+order. The women’s masters table appears twice in each historical edition. The links above the results remain in each edition.
 
 Directory records preserve the coach, school and email, including a separate
 link target when it differs from the printed address. Numbered parts of a name
-or school preserve formatting boundaries. Three editions reuse five sections
-of the Bay Area and Central Valley directories. These sections also include
+or school preserve formatting boundaries. Three editions reuse the Bay Area sections and the directory of Central
+Valley, northern and central-coast coaches. These sections also include
 historical rows whose individual formatting or links need their original HTML.
 The `school-column-cell` directive preserves the edition-specific cell markup.
-Road list records follow the four short- and long-distance columns. A
+Road list records follow the four short- and long-distance columns. Both
+editions also use the same printed footer. A
 `blank_rows` count repeats the empty grid rows present in the original export.
 
 Each row’s `layout` selects a definition in the family’s `templates.html`.
@@ -35,6 +36,10 @@ cells with their corresponding header scope and leaves blank cells empty.
 Use `keep-cell-style` on a header row when its original alignment and weight
 are part of the printed form. The first labeled cell can be an explicit
 header in the editable source.
+
+The 2003 and 2006 cross-country meet exports share a four-column finish list.
+The publisher uses the headings Place, Name, Team and Time to identify each of
+the ten heats in each original sheet and marks those four cells as column headers.
 
 Build the site with `python3 scripts/build_archive.py OUTPUT_DIRECTORY` to
 preview the complete published pages.

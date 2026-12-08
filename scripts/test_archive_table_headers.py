@@ -1,6 +1,6 @@
 import unittest
 
-from archive_table_headers import render_table_headers
+from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers
 
 
 class PrintedFormHeadersTests(unittest.TestCase):
@@ -19,3 +19,15 @@ class PrintedFormHeadersTests(unittest.TestCase):
             row = f'<tr data-archive-header-row="{style}">{empty}{name}</tr>'
             self.assertEqual(render_table_headers('<table>' + row + '</table>'),
                              '<table><tr>' + empty + opening + 'Athlete</th></tr></table>')
+
+
+    def test_heat_sheets_require_all_ten_complete_headings(self):
+        heading = "<tr><td>Place</td><td>Name</td><td>Team</td><td>Time</td></tr>"
+        athlete = "<tr><td>1</td><td>Jane</td><td>Team</td><td>15:33</td></tr>"
+        page = sorted(CROSS_COUNTRY_HEAT_SHEETS)[0]
+        heat = "<table>" + heading + athlete + "</table>"
+        result = render_table_headers(heat * 10, page)
+        self.assertEqual(result.count('<th scope="col">'), 40)
+        self.assertEqual(result.count(athlete), 10)
+        with self.assertRaisesRegex(ValueError, "ten heat headings"):
+            render_table_headers(heat * 9, page)
