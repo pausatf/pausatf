@@ -11,8 +11,8 @@ from archive_youth_editions import render_youth_edition
 
 class YouthEditionTests(unittest.TestCase):
     def test_public_sources_keep_their_own_features(self):
-        page = (b"Lead<!-- archive:youth-region featured-player -->"
-                b"original video<!-- /archive:youth-region -->Footer")
+        page = (b"Lead<!-- archive:youth-region featured-player -->\n"
+                b"original video<!-- /archive:youth-region -->\nFooter")
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
             (directory / "meet.html").write_bytes(page)
@@ -26,11 +26,11 @@ class YouthEditionTests(unittest.TestCase):
     def test_missing_or_mismatched_region_rejects_incomplete_publications(self):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
-            (directory / "meet.html").write_bytes(b"<!-- archive:youth-region social-badge -->photo")
+            (directory / "meet.html").write_bytes(b"<!-- archive:youth-region social-badge -->\nphoto")
             with self.assertRaisesRegex(ValueError, "one complete named region"):
                 render_youth_edition(b"<!-- archive:youth-edition meet.html social-badge -->", directory)
-            (directory / "meet.html").write_bytes(b"<!-- archive:youth-region social-badge -->photo"
-                                                  b"<!-- /archive:youth-region -->")
+            (directory / "meet.html").write_bytes(b"<!-- archive:youth-region social-badge -->\nphoto"
+                                                  b"<!-- /archive:youth-region -->\n")
             with self.assertRaisesRegex(ValueError, "different regions"):
                 render_youth_edition(b"<!-- archive:youth-edition meet.html featured-player -->", directory)
 

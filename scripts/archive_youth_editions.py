@@ -4,8 +4,8 @@ import re
 
 
 EDITION = re.compile(rb"<!-- archive:youth-edition ([A-Za-z][A-Za-z0-9_.-]*\.html)(?: (featured-player|social-badge))? -->")
-REGION = re.compile(rb"<!-- archive:youth-region (featured-player|social-badge) -->")
-END = b"<!-- /archive:youth-region -->"
+REGION = re.compile(rb"<!-- archive:youth-region (featured-player|social-badge) -->\n")
+END = b"<!-- /archive:youth-region -->\n"
 
 
 def region_content(page, key=None, replacement=None):
