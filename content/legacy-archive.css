@@ -29,3 +29,16 @@ img {
 table {
   max-width: 100%;
 }
+
+/* Preserve the presentation of the original HTML font sizes and colors. */
+:where(.archive-font-small) {
+  font-size: small;
+}
+
+:where(.archive-font-white) {
+  color: white;
+}
+
+:where(.archive-font-black) {
+  color: black;
+}
