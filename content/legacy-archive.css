@@ -53,6 +53,7 @@ table {
 }
 
 /* Supply column names to assistive technology in legacy results without a heading row. */
+.archive-visually-hidden,
 .archive-table-labels {
   position: absolute;
   width: 1px;

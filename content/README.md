@@ -13,11 +13,12 @@ This directory of the `pausatf/pausatf` repository contains the legacy static co
 
 ## Content Overview
 
-This repository contains static files from `/var/www/legacy/public_html/` on the production server.
+This archive preserves material from the former production document root, `/var/www/legacy/public_html/`.
 
-Identical results pages under `data/2004/2005/` use relative symbolic links to the
-corresponding documents under `data/2005/`. Serve these links in place so both
-public URLs keep their original base URL for images, stylesheets and links.
+The build publishes identical bytes at each verified mirror and its canonical
+path. For example, results under `data/2004/2005/` also appear under
+`data/2005/`. Serving each URL directly preserves its original base URL
+for images, stylesheets and links.
 
 ### Main Directories
 
@@ -71,28 +72,65 @@ This content represents the pre-WordPress era of pausatf.org:
 
 ## Current Status
 
-### Production Deployment
+### Production paths
 
-This content is currently served from:
-- **Server:** pausatf-prod (REDACTED_PROD_NEW_IP)
-- **Path:** `/var/www/legacy/public_html/`
-- **Web Access:** Various legacy URLs on pausatf.org
-- **Status:** Read-only archive
+The production WordPress Compose project mounts the host directory
+`./legacy-data/` at `/var/www/legacy/public_html/data/`. Apache serves it at
+`/data/`. The shared stylesheet is requested at `/legacy-archive.css` in
+the site root. The portable archive also contains historical root-level pages. The production
+site serves the root-level paths configured for that environment.
 
-### Size Information
+[Production Compose configuration](https://github.com/pausatf/pausatf-deployment/blob/main/docker-compose.prod.yml)
+and [Apache configuration](https://github.com/pausatf/pausatf-deployment/blob/main/docker/pausatf-apache.conf)
+define the production mapping.
 
-- **Total Size:** ~286 MB (4,043 files)
-- **Largest Directory:** `data/` (historical race results)
-- **Second Largest:** `images/` (event photos)
+## Build and preview
 
-## Usage Guidelines
+Run the build from the repository root with Python 3. On a case-sensitive
+filesystem, mixed-case archive names retain their distinct public paths.
+Use a new output directory inside a temporary workspace.
 
-### Viewing Historical Content
+```bash
+workdir=$(mktemp -d)
+python3 scripts/build_archive.py "$workdir/site"
+python3 -m http.server --bind 127.0.0.1 --directory "$workdir/site" 8000
+```
 
-Files in this repository can be viewed:
-1. **On Production Server:** Via legacy URLs on pausatf.org
-2. **Locally:** Clone this repository and open HTML files in browser
-3. **Archive:** Download specific years or events as needed
+Open `http://127.0.0.1:8000/data/index.html`. The server root must be
+`site/` so root-relative stylesheets, images and links resolve. After
+rendering the pages and creating the aliases, the build generates
+`data/index.html` and `data/sitemap-data.xml` from the assembled tree.
+
+From another terminal, run the acceptance tests from the repository root.
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_archive_build.py'
+```
+
+The tests compare every declared mirror with its canonical file. They also
+request both URLs for the 2005 Helen Klein results and their root stylesheet,
+check the index and sitemap, and restore a sample package with an additional
+operator file into a separate directory.
+
+### Preparing a production update
+
+Prepare a copy of the current served tree from the matching recovery backup.
+Compare the release with that copy before applying any changes. For example,
+`rsync -ain "$workdir/site/data/" "$restored_data/"` previews an overlay
+against a restored copy. Inspect paths that would replace newer uploads,
+operator-maintained files, or files with different capitalization. Keep
+live-only files in the copy. Remove a path only when its prior release and
+the current change identify it as an intentional retirement.
+
+Invoke `scripts/generate_data_index.py "$restored_data"` after assembling an
+overlay that includes operator files. This builds the index and sitemap from
+the actual archive that will be served. In the release review, verify the
+two results URLs and their stylesheet against that assembled tree. Also
+verify any intentionally published root assets at their existing URLs.
+Synchronizing the contents of `site/data/` into the `legacy-data/` mount
+covers the `/data/` paths. Publishing the matching root stylesheet requires
+a separate mapping at `/legacy-archive.css`. Keep the portable root outside the
+WordPress document root to preserve WordPress-managed files.
 
 ### Making Changes
 
@@ -114,10 +152,10 @@ New content should generally go into the WordPress site, not here. However, if l
 
 ## Directory structure
 
-The tree below is the layout of `content/`; it may not list every file.
+The tree below illustrates the historical archive layout.
 
 ```
-content/
+site/
 ├── data/                   # Race results and event data by year
 │   ├── 2006/
 │   ├── 2007/
@@ -153,30 +191,44 @@ Links from WordPress to legacy content should use relative paths or proper URL s
 
 ## Backup & Recovery
 
-### Backups
+Production backs up the host's `legacy-data/` tree as an encrypted
+`prod-legacy-*.tar.gz.age` object. The recovery manifest identifies the
+matching database and legacy objects. Its deployment-code bundle excludes
+this separately backed-up directory. Follow the
+[encrypted backup instructions](../scripts/backup/README.md) and the
+[deployment recovery guide](https://github.com/pausatf/pausatf-deployment/blob/main/docs/BACKUP.md)
+to select and authenticate the recovery set.
 
-This content is backed up in multiple locations:
-1. **DigitalOcean Backups:** Daily automated snapshots
-2. **Server Backups:** `/root/pausatf-legacy-backup-*.tar.gz`
-3. **This GitHub Repository:** Complete version history
-4. **Local Clones:** Any checkouts of this repository
+### Isolated restore rehearsal
 
-### Recovery
+Use a private temporary directory on the recovery machine. Populate
+`LEGACY_OBJECT` with the local path of the manifest-referenced encrypted
+legacy object and `BACKUP_AGE_IDENTITY` with the authorized identity path.
+Check the encrypted object's checksum against the manifest before extracting it.
 
-To restore this content to the server:
-1. Clone this repository
-2. rsync to `/var/www/legacy/public_html/`
-3. Set proper permissions (www-data:www-data)
-4. Test legacy URLs
+```bash
+umask 077
+restore_work=$(mktemp -d)
+age -d -i "$BACKUP_AGE_IDENTITY" -o "$restore_work/legacy.tar.gz" "$LEGACY_OBJECT"
+tar -tzf "$restore_work/legacy.tar.gz" | less
+mkdir -p "$restore_work/site/data"
+tar -xzf "$restore_work/legacy.tar.gz" -C "$restore_work/site/data"
+```
+
+Inspect the listing for the expected data-relative paths before extraction.
+The backup's root corresponds to `data/`. For a full-site preview, copy the
+matching release's `legacy-archive.css` into `$restore_work/site/` and serve
+that directory on loopback as above. Check `/data/2005/HK05.html` and
+`/data/2004/2005/HK05.html` return identical bytes at both original URLs.
+Check the root stylesheet and a binary asset, then check both URLs appear in
+the restored index and sitemap. Compare any live-only files recorded at
+backup time before using the restored tree as the basis for a release.
 
 ## Known Issues
 
 ### Character Encoding
 
-Some legacy files may have character encoding issues:
-- Files with special characters in filenames
-- Non-UTF-8 encoded content
-- Legacy Latin-1 or ISO-8859-1 encoding
+The converted HTML is UTF-8. Historical filenames may retain unusual bytes or capitalization. Preserve their URL spelling when moving or restoring the archive.
 
 ### Deprecated Technology
 

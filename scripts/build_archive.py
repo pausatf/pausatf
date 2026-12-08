@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Build the legacy site's static document root in a new directory."""
+
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from archive_normalize import normalize_page
+from archive_tables import render_tables
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENT = ROOT / "content"
+SOURCES = ROOT / "archive-src"
+HEAD_MARKER = b"<!-- archive:document-head -->"
+
+
+def archive_path(root, relative):
+    path = Path(relative)
+    if not path.parts or path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"Expected an archive-relative path, got {relative!r}")
+    full = root / path
+    if not full.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f"Path leaves the archive: {relative}")
+    return full
+
+
+def materialize_aliases(output):
+    with (SOURCES / "aliases.csv").open(newline="", encoding="utf-8") as file:
+        aliases = csv.DictReader(file)
+        if aliases.fieldnames != ["public_path", "canonical_path"]:
+            raise ValueError("Expected public_path and canonical_path in aliases.csv")
+        for row in aliases:
+            target = archive_path(output, row["canonical_path"])
+            alias = archive_path(output, row["public_path"])
+            if target.is_symlink() or not target.is_file() or alias.exists() or alias.is_symlink():
+                raise ValueError(f"Invalid archive alias {alias} for {target}")
+            alias.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(target, alias)
+
+
+def copy_tracked_content(stage):
+    records = subprocess.check_output(["git", "ls-files", "--stage", "-z", "--", "content"], cwd=ROOT)
+    for record in records.split(b"\0"):
+        if not record:
+            continue
+        metadata, name = record.split(b"\t", 1)
+        mode, _, index_stage = metadata.split()
+        relative = Path(os.fsdecode(name)).relative_to("content")
+        if relative.as_posix() in {"README.md", ".gitignore", ".pre-commit-config.yaml"}:
+            continue
+        source = archive_path(CONTENT, relative)
+        target = archive_path(stage, relative)
+        if index_stage != b"0" or source.is_symlink() != (mode == b"120000"):
+            raise ValueError(f"Unresolved or unexpected source type: {relative}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_symlink():
+            link = source.readlink()
+            if link.is_absolute():
+                raise ValueError(f"Expected a relative archive link: {relative}")
+            target.symlink_to(link)
+        else:
+            shutil.copy2(source, target)
+
+    # The production /data mount does not include its parent directory.
+    for name in ("PAstylesheet.css", "PAstylesheet_green.css"):
+        alias = stage / "data" / name
+        if alias.is_symlink():
+            shared = alias.resolve(strict=True)
+            alias.unlink()
+            shutil.copy2(shared, alias)
+
+
+def build_archive(destination):
+    destination = Path(destination).absolute()
+    resolved = destination.resolve()
+    if resolved == ROOT or resolved.is_relative_to(CONTENT) or resolved.is_relative_to(SOURCES):
+        raise ValueError("The output directory must be separate from the archive sources")
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(f"Output already exists: {destination}")
+    head = (SOURCES / "document-head.html").read_bytes().removesuffix(b"\n")
+    normalized = set(json.loads((SOURCES / "normalize-paths.json").read_text(encoding="utf-8")))
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".archive-build-") as temporary:
+        stage = Path(temporary) / "site"
+        stage.mkdir()
+        copy_tracked_content(stage)
+        for page in stage.rglob("*"):
+            if page.is_symlink() or page.suffix.lower() not in {".html", ".htm"}:
+                continue
+            relative = page.relative_to(stage)
+            data = page.read_bytes()
+            if relative.as_posix() in normalized:
+                data = normalize_page(relative.as_posix(), data).encode("utf-8")
+                normalized.remove(relative.as_posix())
+            elif HEAD_MARKER in data:
+                data = data.replace(HEAD_MARKER, head)
+            if b"<!-- archive-rows:" in data:
+                data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
+            page.write_bytes(data)
+            shutil.copystat(CONTENT / relative, page)
+        if normalized:
+            raise ValueError(f"Missing source pages: {sorted(normalized)}")
+        materialize_aliases(stage)
+        subprocess.run([sys.executable, str(ROOT / "scripts/generate_data_index.py"), str(stage / "data"), "--omit-lastmod"], check=True)
+        # mkdir exclusively claims the destination, even if two builds finish together.
+        destination.mkdir()
+        try:
+            stage.replace(destination)
+        except OSError:
+            destination.rmdir()
+            raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="New static document root")
+    args = parser.parse_args()
+    try:
+        build_archive(args.output)
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"{error}\n")

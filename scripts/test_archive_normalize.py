@@ -1,0 +1,62 @@
+"""Regression coverage for the legacy HTML publisher."""
+
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from archive_normalize import HEAD, normalize_page
+
+
+class ArchiveNormalizationTests(unittest.TestCase):
+    def test_historical_results_keep_spacing_and_decode_before_publishing(self):
+        raw = (
+            '<!DOCTYPE HTML PUBLIC "old">\r\n<HTML>\r\n<BODY>\r\n'
+            '<pre>1    Jos\xe9     32:10\r\n2    Smith    32:10</pre>\r\n'
+            '<a href="http://www.pausatf.org/data/results.html">Results</a>\r\n'
+            '</BODY></HTML>'
+        ).encode('cp1252')
+        result = normalize_page('year/road.htm', raw)
+        self.assertIn('<HTML>\n<head>\n' + HEAD + '\n</head>\n<BODY>', result)
+        self.assertIn('<pre>1    José     32:10\n2    Smith    32:10</pre>', result)
+        self.assertIn('href="/data/results.html"', result)
+        self.assertNotIn('\r', result)
+        self.assertEqual(normalize_page('year/road.htm', result.encode()), result)
+
+    def test_word_export_removes_office_metadata_and_retains_race_records(self):
+        raw = (
+            '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head>\n'
+            '<meta name=Generator content="Microsoft Word 10">\n'
+            '<meta http-equiv=Content-Type content="text/html; charset=windows-1252">\n'
+            '<link rel=File-List href="results_files/filelist.xml">\n'
+            '<!--[if gte mso 9]><xml>editor metadata</xml><![endif]-->\n'
+            '<style>.start { color: blue; }</style></head><body>\n'
+            '<span\nstyle=\'font-size:12pt;mso-bidi-font-size:10pt;color:red\'>'
+            'A\xa0B’s 2:05.43<o:p></o:p></span><o:p><b>DQ</b></o:p>'
+            '</body></html>'
+        ).encode('cp1252')
+        result = normalize_page('year/meet.htm', raw)
+        self.assertIn("<span style='font-size:12pt;color:red'>A\xa0B’s 2:05.43</span><b>DQ</b>", result)
+        self.assertIn('<style>.start { color: blue; }</style>', result)
+        self.assertNotIn('editor metadata', result)
+        self.assertNotIn('filelist.xml', result)
+        self.assertNotIn('xmlns:o', result)
+        self.assertEqual(result.count('<meta charset='), 1)
+
+    def test_markup_examples_inside_scripts_comments_and_attributes_are_preserved(self):
+        script = '<script>const sample = "<head><meta charset=utf-16><o:p>demo</o:p>";</script>'
+        comment = '<!-- example <head><meta charset=utf-16> -->'
+        title = '''title="example style='mso-weight:500'"'''
+        raw = ('<html>' + script + comment + '<head><meta name=Generator content="Microsoft Word 9">'
+               '</head><body><p ' + title + '>Athletes</p></body></html>').encode()
+        result = normalize_page('meet.html', raw)
+        self.assertIn(script + comment + '<head>\n' + HEAD, result)
+        self.assertIn(title, result)
+
+    def test_unknown_source_encoding_reports_public_path(self):
+        with self.assertRaisesRegex(ValueError, 'meet.html'):
+            normalize_page('2005/meet.html', b'<pre>\x81</pre>')
+
+
+if __name__ == '__main__':
+    unittest.main()

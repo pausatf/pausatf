@@ -1,0 +1,139 @@
+"""Exercise the published archive as a standalone static site."""
+
+import csv
+from functools import partial
+from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+from threading import Thread
+import unittest
+from urllib.request import urlopen
+from xml.etree import ElementTree
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "scripts/build_archive.py"
+CANONICAL = "data/2005/HK05.html"
+MIRROR = "data/2004/2005/HK05.html"
+STYLESHEET = "legacy-archive.css"
+INDEX = "data/index.html"
+SITEMAP = "data/sitemap-data.xml"
+IMAGE = "data/1995/CIM95f1.gif"
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.anchors = set()
+        self.styles = set()
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "a" and values.get("href"):
+            self.anchors.add(values["href"])
+        if tag == "link" and "stylesheet" in (values.get("rel") or "").lower().split():
+            self.styles.add(values.get("href"))
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+class ArchiveBuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        work = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(work.cleanup)
+        cls.work = Path(work.name)
+        cls.site = cls.work / "published"
+        subprocess.run([sys.executable, BUILD, cls.site], cwd=cls.work, check=True)
+
+    def test_all_declared_mirrors_match_their_canonical_file(self):
+        with (ROOT / "archive-src/aliases.csv").open(encoding="utf-8", newline="") as source:
+            for row in csv.DictReader(source):
+                with self.subTest(path=row["public_path"]):
+                    mirror = self.site / row["public_path"]
+                    canonical = self.site / row["canonical_path"]
+                    self.assertEqual(mirror.read_bytes(), canonical.read_bytes())
+
+    def test_public_pages_and_stylesheet(self):
+        handler = partial(QuietHandler, directory=str(self.site))
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                origin = f"http://127.0.0.1:{server.server_port}"
+                pages = []
+                for path in (CANONICAL, MIRROR):
+                    url = f"{origin}/{path}"
+                    with urlopen(url, timeout=5) as response:
+                        self.assertEqual(response.geturl(), url)
+                        self.assertEqual(response.headers.get_content_type(), "text/html")
+                        pages.append(response.read())
+                self.assertEqual(pages[0], pages[1])
+                markup = pages[0].decode("utf-8")
+                self.assertIn("Helen Klein Results 2005", markup)
+                links = Links()
+                links.feed(markup)
+                self.assertIn(f"/{STYLESHEET}", links.styles)
+                with urlopen(f"{origin}/{STYLESHEET}", timeout=5) as response:
+                    self.assertEqual(response.headers.get_content_type(), "text/css")
+                    self.assertEqual(response.read(), (ROOT / "content" / STYLESHEET).read_bytes())
+            finally:
+                server.shutdown()
+                thread.join()
+
+    def test_index_and_sitemap_include_both_public_paths(self):
+        index = Links()
+        index.feed((self.site / INDEX).read_text(encoding="utf-8"))
+        locations = {
+            node.text for node in ElementTree.parse(self.site / SITEMAP).iterfind(
+                ".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+            )
+        }
+        for path in (CANONICAL, MIRROR):
+            self.assertIn(path.removeprefix("data/"), index.anchors)
+            self.assertIn(f"https://www.pausatf.org/{path}", locations)
+
+    def test_portable_package_restores_independently(self):
+        # Exercise the historical .tar layout with files, mirrors and generated outputs.
+        package = self.work / "portable.tar"
+        members = (CANONICAL, MIRROR, STYLESHEET, INDEX, SITEMAP, IMAGE, "indexcoach.html")
+        with tarfile.open(package, "w") as archive:
+            for name in members:
+                archive.add(self.site / name, arcname=name)
+        restored = self.work / "restored"
+        restored.mkdir()
+        with tarfile.open(package, "r") as archive:
+            archive.extractall(restored, filter="data")
+        for name in members:
+            with self.subTest(name=name):
+                self.assertEqual((restored / name).read_bytes(), (self.site / name).read_bytes())
+        mirror = restored / MIRROR
+        self.assertTrue(mirror.resolve(strict=True).is_relative_to(restored.resolve()))
+        self.assertEqual(mirror.read_bytes(), (restored / CANONICAL).read_bytes())
+        self.assertEqual((restored / IMAGE).read_bytes(), (ROOT / "content" / IMAGE).read_bytes())
+
+        upload = restored / "data/current-results.txt"
+        upload.write_bytes(b"Newer uploaded results")
+        subprocess.run([sys.executable, ROOT / "scripts/generate_data_index.py", restored / "data"],
+                       check=True, capture_output=True)
+        self.assertEqual(upload.read_bytes(), b"Newer uploaded results")
+        links = Links()
+        links.feed((restored / INDEX).read_text(encoding="utf-8"))
+        self.assertIn(upload.name, links.anchors)
+
+    def test_populated_destination_preserves_operator_files(self):
+        existing = self.work / "existing"
+        existing.mkdir()
+        note = existing / "current-results.txt"
+        note.write_bytes(b"Uploaded after the archive release\n")
+        result = subprocess.run([sys.executable, BUILD, existing], cwd=self.work, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(existing.iterdir()), [note])
+        self.assertEqual(note.read_bytes(), b"Uploaded after the archive release\n")
