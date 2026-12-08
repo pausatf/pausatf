@@ -70,14 +70,11 @@ wp_head();
 
 
 
+				<?php $logo = (get_option('thesource_logo') != '') ? get_option('thesource_logo') : get_template_directory_uri().'/images/'.$colorFolder.'logo.png'; ?>
 			<?php
-			$logo = get_option( 'thesource_logo' );
-			if ( ! $logo ) {
-				$logo = get_template_directory_uri() . '/images/' . $colorFolder . 'logo.png';
-			}
 			$regional_banner = 'HeaderV32-1024x96-2025.png' === wp_basename( (string) wp_parse_url( $logo, PHP_URL_PATH ) );
 			?>
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php if ( $regional_banner ) : ?> class="pausatf-regional-banner"<?php endif; ?>>
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="<?php echo $regional_banner ? 'pausatf-regional-banner' : ''; ?>">
 				<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" id="logo" width="1024" height="96" fetchpriority="high"/>
 				<?php if ( $regional_banner ) : ?>
 					<span class="pausatf-region"><?php esc_html_e( 'Northern California / Northern Nevada Association of USA Track & Field', 'TheSource' ); ?></span>
