@@ -48,7 +48,7 @@
     # A tree left www-data-owned by an earlier run may hold links the web
     # server planted; they must not redirect the change to files outside it.
     follow: false
-    mode: "u=rwX,go=rX"
+    mode: "u=rwX,g=rX,o="
     state: directory
   tags:
     - pausatf_plugin
