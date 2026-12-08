@@ -45,7 +45,7 @@ function thesource_child_enqueue_scripts() {
     wp_enqueue_style( 'red-style', get_stylesheet_directory_uri() . '/style-Red.css', array( 'child-dropdown' ), $version );
 
 	// Enqueue responsive mobile overrides.
-	wp_enqueue_style( 'thesource-child-mobile', get_stylesheet_directory_uri() . '/mobile.css', array( 'red-style' ), $version );
+	wp_enqueue_style( 'thesource-child-mobile', get_stylesheet_directory_uri() . '/mobile.css', array( 'red-style' ), (string) filemtime( get_stylesheet_directory() . '/mobile.css' ) );
 	wp_enqueue_script( 'thesource-child-mobile-nav', get_stylesheet_directory_uri() . '/mobile-nav.js', array(), $version, true );
 
     // Add browser-specific CSS
