@@ -1,3 +1,4 @@
 ---
 newrelic_enabled: false
 newrelic_license_key: ""
+newrelic_php_group: "www-data"

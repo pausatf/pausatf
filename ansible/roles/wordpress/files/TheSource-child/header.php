@@ -46,13 +46,17 @@ global $default_colorscheme, $shortname, $category_menu, $exclude_pages, $exclud
 
 
 
-<?php wp_head(); ?>
+<?php
+wp_enqueue_style( 'pausatf-content-accessibility', get_stylesheet_directory_uri() . '/content-accessibility.css', array(), '1.0.0' );
+wp_head();
+?>
 
 
 
 </head>
 
 <body<?php if (is_home()) echo(' id="home"'); ?> <?php body_class(); ?>>
+<a class="pausatf-skip-link" href="#main-content-area"><?php esc_html_e( 'Skip to content', 'TheSource' ); ?></a>
 
 	<div id="header-top" class="clearfix">
 
@@ -157,7 +161,7 @@ global $default_colorscheme, $shortname, $category_menu, $exclude_pages, $exclud
 
 
 
-	<main id="main-content-area">
+	<main id="main-content-area" tabindex="-1">
 	<div id="content">
 
 		<?php if (!is_home()) { ?>

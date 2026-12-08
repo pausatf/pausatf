@@ -1327,6 +1327,30 @@ class ET_Core_SupportCenter {
 	}
 
 	/**
+	 * Build a size check for the PHP directives that limit file uploads.
+	 *
+	 * @param string $directive  PHP configuration directive to read.
+	 * @param string $name       Translated name shown in the report.
+	 * @param string $help_text  Translated help with a placeholder for the manual URL.
+	 * @param string $manual_url PHP documentation for the directive.
+	 * @return array Settings and help text for the diagnostic report.
+	 */
+	private function upload_size_diagnostic( $directive, $name, $help_text, $manual_url ) {
+		return array(
+			'name'           => $name,
+			'environment'    => 'server',
+			'type'           => 'size',
+			'pass_minus_one' => false,
+			'pass_zero'      => true,
+			'minimum'        => null,
+			'recommended'    => '64M',
+			'actual'         => ini_get( $directive ),
+			'help_text'      => et_get_safe_localization( sprintf( $help_text, $manual_url ) ),
+			'learn_more'     => $manual_url,
+		);
+	}
+
+	/**
 	 * When a predefined system setting is passed to this function, it will return the observed value.
 	 *
 	 * @since 3.20
@@ -1361,7 +1385,7 @@ class ET_Core_SupportCenter {
 				'recommended'    => '7.2 or higher',
 				'actual'         => (float) phpversion(),
 				'help_text'      => et_core_intentionally_unescaped( __( 'We recommend using the latest stable version of PHP. This will not only ensure compatibility with Divi, but it will also greatly speed up your website leading to less memory and CPU related issues.', 'et-core' ), 'html' ),
-				'learn_more'     => 'http://php.net/releases/',
+				'learn_more'     => 'https://www.php.net/releases/',
 			),
 			array(
 				'name'           => esc_attr__( 'memory_limit', 'et-core' ),
@@ -1372,20 +1396,15 @@ class ET_Core_SupportCenter {
 				'minimum'        => null,
 				'recommended'    => '128M',
 				'actual'         => ini_get( 'memory_limit' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'By default, memory limits set by your host or by WordPress may be too low. This will lead to applications crashing as PHP reaches the artificial limit. You can adjust your memory limit within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance. You may also need to define a memory limited in <a href="%2$s" target=_blank">wp-config.php</a>.', 'et-core' ), 'http://php.net/manual/en/ini.core.php#ini.memory-limit', 'https://codex.wordpress.org/Editing_wp-config.php' ) ),
-				'learn_more'     => 'http://php.net/manual/en/ini.core.php#ini.memory-limit',
+				'help_text'      => et_get_safe_localization( sprintf( __( 'By default, memory limits set by your host or by WordPress may be too low. This will lead to applications crashing as PHP reaches the artificial limit. You can adjust your memory limit within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance. You may also need to define a memory limited in <a href="%2$s" target="_blank">wp-config.php</a>.', 'et-core' ), 'https://www.php.net/manual/en/ini.core.php#ini.memory-limit', 'https://codex.wordpress.org/Editing_wp-config.php' ) ),
+				'learn_more'     => 'https://www.php.net/manual/en/ini.core.php#ini.memory-limit',
 			),
-			array(
-				'name'           => esc_attr__( 'post_max_size', 'et-core' ),
-				'environment'    => 'server',
-				'type'           => 'size',
-				'pass_minus_one' => false,
-				'pass_zero'      => true,
-				'minimum'        => null,
-				'recommended'    => '64M',
-				'actual'         => ini_get( 'post_max_size' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'Post Max Size limits how large a page or file can be on your website. If your page is larger than the limit set in PHP, it will fail to load. Post sizes can become quite large when using the Divi Builder, so it is important to increase this limit. It also affects file size upload/download, which can prevent large layouts from being imported into the builder. You can adjust your max post size within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et_core' ), 'http://php.net/manual/en/ini.core.php#ini.post-max-size' ) ),
-				'learn_more'     => 'http://php.net/manual/en/ini.core.php#ini.post-max-size',
+			$this->upload_size_diagnostic(
+				'post_max_size',
+				esc_attr__( 'post_max_size', 'et-core' ),
+				/* translators: %1$s: PHP manual URL for this configuration directive. */
+				__( 'Post Max Size limits how large a page or file can be on your website. If your page is larger than the limit set in PHP, it will fail to load. Post sizes can become quite large when using the Divi Builder, so it is important to increase this limit. It also affects file size upload/download, which can prevent large layouts from being imported into the builder. You can adjust your max post size within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et_core' ),
+				'https://www.php.net/manual/en/ini.core.php#ini.post-max-size'
 			),
 			array(
 				'name'           => esc_attr__( 'max_execution_time', 'et-core' ),
@@ -1396,20 +1415,15 @@ class ET_Core_SupportCenter {
 				'minimum'        => null,
 				'recommended'    => '120',
 				'actual'         => ini_get( 'max_execution_time' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'Max Execution Time affects how long a page is allowed to load before it times out. If the limit is too low, you may not be able to import large layouts and files into the builder. You can adjust your max execution time within your <a href="%1$s">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'http://php.net/manual/en/info.configuration.php#ini.max-execution-time' ) ),
-				'learn_more'     => 'http://php.net/manual/en/info.configuration.php#ini.max-execution-time',
+				'help_text'      => et_get_safe_localization( sprintf( __( 'Max Execution Time affects how long a page is allowed to load before it times out. If the limit is too low, you may not be able to import large layouts and files into the builder. You can adjust your max execution time within your <a href="%1$s">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'https://www.php.net/manual/en/info.configuration.php#ini.max-execution-time' ) ),
+				'learn_more'     => 'https://www.php.net/manual/en/info.configuration.php#ini.max-execution-time',
 			),
-			array(
-				'name'           => esc_attr__( 'upload_max_filesize', 'et-core' ),
-				'environment'    => 'server',
-				'type'           => 'size',
-				'pass_minus_one' => false,
-				'pass_zero'      => true,
-				'minimum'        => null,
-				'recommended'    => '64M',
-				'actual'         => ini_get( 'upload_max_filesize' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'Upload Max File Size determines that maximum file size that you are allowed to upload to your server. If the limit is too low, you may not be able to import large collections of layouts into the Divi Library. You can adjust your max file size within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'http://php.net/manual/en/ini.core.php#ini.upload-max-filesize' ) ),
-				'learn_more'     => 'http://php.net/manual/en/ini.core.php#ini.upload-max-filesize',
+			$this->upload_size_diagnostic(
+				'upload_max_filesize',
+				esc_attr__( 'upload_max_filesize', 'et-core' ),
+				/* translators: %1$s: PHP manual URL for this configuration directive. */
+				__( 'Upload Max File Size determines that maximum file size that you are allowed to upload to your server. If the limit is too low, you may not be able to import large collections of layouts into the Divi Library. You can adjust your max file size within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ),
+				'https://www.php.net/manual/en/ini.core.php#ini.upload-max-filesize'
 			),
 			array(
 				'name'           => esc_attr__( 'max_input_time', 'et-core' ),
@@ -1420,8 +1434,8 @@ class ET_Core_SupportCenter {
 				'minimum'        => null,
 				'recommended'    => '60',
 				'actual'         => ini_get( 'max_input_time' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'This sets the maximum time in seconds a script is allowed to parse input data. If the limit is too low, the Divi Builder may time out before it is allowed to load. You can adjust your max input time within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'http://php.net/manual/en/info.configuration.php#ini.max-input-time' ) ),
-				'learn_more'     => 'http://php.net/manual/en/info.configuration.php#ini.max-input-time',
+				'help_text'      => et_get_safe_localization( sprintf( __( 'This sets the maximum time in seconds a script is allowed to parse input data. If the limit is too low, the Divi Builder may time out before it is allowed to load. You can adjust your max input time within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'https://www.php.net/manual/en/info.configuration.php#ini.max-input-time' ) ),
+				'learn_more'     => 'https://www.php.net/manual/en/info.configuration.php#ini.max-input-time',
 			),
 			array(
 				'name'           => esc_attr__( 'max_input_vars', 'et-core' ),
@@ -1432,8 +1446,8 @@ class ET_Core_SupportCenter {
 				'minimum'        => null,
 				'recommended'    => '1000',
 				'actual'         => ini_get( 'max_input_vars' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'This setting affects how many input variables may be accepted. If the limit is too low, it may prevent the Divi Builder from loading. You can adjust your max input variables within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'http://php.net/manual/en/info.configuration.php#ini.max-input-vars' ) ),
-				'learn_more'     => 'http://php.net/manual/en/info.configuration.php#ini.max-input-vars',
+				'help_text'      => et_get_safe_localization( sprintf( __( 'This setting affects how many input variables may be accepted. If the limit is too low, it may prevent the Divi Builder from loading. You can adjust your max input variables within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'https://www.php.net/manual/en/info.configuration.php#ini.max-input-vars' ) ),
+				'learn_more'     => 'https://www.php.net/manual/en/info.configuration.php#ini.max-input-vars',
 			),
 			array(
 				'name'           => esc_attr__( 'display_errors', 'et-core' ),
@@ -1445,8 +1459,8 @@ class ET_Core_SupportCenter {
 				'minimum'        => null,
 				'recommended'    => '0',
 				'actual'         => ! ini_get( 'display_errors' ) ? '0' : ini_get( 'display_errors' ),
-				'help_text'      => et_get_safe_localization( sprintf( __( 'This setting determines whether or not errors should be printed as part of the page output. This is a feature to support your site\'s development and should never be used on production sites. You can edit this setting within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'http://php.net/manual/en/errorfunc.configuration.php#ini.display-errors' ) ),
-				'learn_more'     => 'http://php.net/manual/en/errorfunc.configuration.php#ini.display-errors',
+				'help_text'      => et_get_safe_localization( sprintf( __( 'This setting determines whether or not errors should be printed as part of the page output. This is a feature to support your site\'s development and should never be used on production sites. You can edit this setting within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ), 'https://www.php.net/manual/en/errorfunc.configuration.php#ini.display-errors' ) ),
+				'learn_more'     => 'https://www.php.net/manual/en/errorfunc.configuration.php#ini.display-errors',
 			),
 		);
 
