@@ -33,7 +33,7 @@ add_action( 'wp_head', 'pausatf_resource_hints', 1 );
 function thesource_child_enqueue_scripts() {
     // Use static version for proper browser caching
     // Increment version when making changes to CSS/JS files
-    $version = '1.3.1';
+    $version = '1.3.2';
 
     // Enqueue parent theme's style.css
     wp_enqueue_style( 'parent-style', get_template_directory_uri() . '/style.css' );

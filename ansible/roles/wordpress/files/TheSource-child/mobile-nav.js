@@ -22,7 +22,7 @@
             btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
 
-        container.insertBefore(btn, nav);
+        nav.parentNode.insertBefore(btn, nav);
     }
 
     document.addEventListener('DOMContentLoaded', function () {
