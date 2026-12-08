@@ -69,8 +69,8 @@
 			return {
 				longname : "Elegant Themes " + et_quicktags_strings.shortcodes,
 				author : 'Elegant Themes',
-				authorurl : 'http://www.elegantthemes.com/',
-				infourl : 'http://www.elegantthemes.com/',
+				authorurl : 'https://www.elegantthemes.com/',
+				infourl : 'https://www.elegantthemes.com/',
 				version : "1.0"
 			};
 		}
