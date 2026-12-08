@@ -91,6 +91,17 @@ class ArchiveBuildTests(unittest.TestCase):
                         self.assertIn(b'<input id="newsletter-email" type="text" name="ea"', youth)
                         self.assertIn(b'name="m" value="1102742452830"', youth)
                         self.assertIn(b'name="p" value="oi"', youth)
+                for path, feature in (
+                    ("indexyouth.5.18.2011.html", b"YcO5Zjlnt3g"),
+                    ("indexyouth111.html", b"2011 bvals 095.mpg"),
+                    ("indexyouth_twitter.html", b"/images/FacebookButton.jpg"),
+                ):
+                    with self.subTest(path=path), urlopen(f"{origin}/{path}", timeout=5) as response:
+                        youth = response.read()
+                        self.assertIn(feature, youth)
+                        self.assertNotIn(b"<!-- archive:youth-", youth)
+                with urlopen(f"{origin}/indexyouth_DestroyEverything.html", timeout=5) as response:
+                    self.assertNotIn(b"/images/FacebookButton.jpg", response.read())
                 with urlopen(f"{origin}/{STYLESHEET}", timeout=5) as response:
                     self.assertEqual(response.headers.get_content_type(), "text/css")
                     self.assertEqual(response.read(), (ROOT / "content" / STYLESHEET).read_bytes())
@@ -103,6 +114,7 @@ class ArchiveBuildTests(unittest.TestCase):
             ("data/2003/YXCResultsNov16.htm", '<th scope="col"', 40),
             ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
             ("data/2005/RWteamresults2005.html", '<th data-archive-cell scope="row"', 64),
+            ("data/2006/YTFVolunteers2006.html", '<th data-archive-cell scope="row"', 221),
         ]
         for filename, header, count in cases:
             with self.subTest(filename=filename):

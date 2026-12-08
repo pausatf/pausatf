@@ -9,6 +9,18 @@ from archive_normalize import HEAD, normalize_page
 
 
 class ArchiveNormalizationTests(unittest.TestCase):
+    def test_meet_schedule_preserves_misnested_notices_and_literal_markup(self):
+        path = "data/2007/ytfschedule2007.html"
+        literal = "<!-- <font color='red'> -->" + '<script>const tag = "</font>";</script>'
+        notice = """<p><font color='red'><a href="results.pdf">CANCELLED</a></p></font>"""
+        year = '<font size="4">2006</font>'
+        example = (literal + notice + year).encode()
+        page = normalize_page(path, example)
+        self.assertIn(literal, page)
+        self.assertIn('<p><span style="color: red"><a href="results.pdf">CANCELLED</a></p></span>', page)
+        self.assertIn('<span style="font-size: large">2006</span>', page)
+        self.assertIn(notice + year, normalize_page("other.html", example))
+
     def test_historical_results_keep_spacing_and_decode_before_publishing(self):
         raw = (
             '<!DOCTYPE HTML PUBLIC "old">\r\n<HTML>\r\n<BODY>\r\n'

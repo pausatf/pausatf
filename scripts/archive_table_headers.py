@@ -5,13 +5,11 @@ from html.parser import HTMLParser
 import re
 
 
-ROW_LABEL = re.compile(r' data-archive-row-header="([1-9][0-9]*)"')
 HEADER_ROW = re.compile(r' data-archive-header-row="(native|keep-cell-style)"')
 
 
 @dataclass
 class Table:
-    label_column: int = 0
     column: int = 0
     heading_style: str = ""
 
@@ -20,6 +18,15 @@ CROSS_COUNTRY_HEAT_SHEETS = {
     "data/2003/YXCResultsNov16.htm",
     "data/2006/YXCNov04Results.html",
 }
+
+
+# In the walking results the second cell names the athlete or team. In the
+# volunteer roster it names the position. Both forms leave unused rows blank.
+PRINTED_ROW_LABELS = {
+    "data/2005/RWteamresults2005.html": 2,
+    "data/2006/YTFVolunteers2006.html": 2,
+}
+HEADER_SHEETS = CROSS_COUNTRY_HEAT_SHEETS | PRINTED_ROW_LABELS.keys()
 
 
 class SourceEdits(HTMLParser):
@@ -99,8 +106,9 @@ class HeatSheetHeaders(SourceEdits):
 
 
 class TableHeaders(SourceEdits):
-    def __init__(self, source):
+    def __init__(self, source, row_label_column):
         super().__init__(source)
+        self.row_label_column = row_label_column
         self.tables = []
         self.cell = None
         self.has_label = False
@@ -117,7 +125,7 @@ class TableHeaders(SourceEdits):
         if tag == "table":
             if self.cell is not None:
                 raise ValueError("A nested table cannot be a generated header")
-            self.tables.append(Table(label_column=int(self.annotation(ROW_LABEL) or 0)))
+            self.tables.append(Table())
         elif self.tables:
             self.table_tag(tag, self.tables[-1])
 
@@ -127,7 +135,7 @@ class TableHeaders(SourceEdits):
             table.heading_style = self.annotation(HEADER_ROW)
         elif tag in {"td", "th"}:
             table.column += 1
-            if tag == "td" and (table.heading_style or table.column == table.label_column):
+            if tag == "td" and (table.heading_style or table.column == self.row_label_column):
                 scope = "col" if table.heading_style else "row"
                 style = '' if table.heading_style == "native" else ' data-archive-cell'
                 self.cell = (self.position(), f'<th{style} scope="{scope}"')
@@ -147,7 +155,7 @@ class TableHeaders(SourceEdits):
 
 
 def render_table_headers(source, page=""):
-    parser = HeatSheetHeaders(source) if page in CROSS_COUNTRY_HEAT_SHEETS else TableHeaders(source)
+    parser = HeatSheetHeaders(source) if page in CROSS_COUNTRY_HEAT_SHEETS else TableHeaders(source, PRINTED_ROW_LABELS.get(page))
     parser.feed(source)
     parser.close()
     parts = []

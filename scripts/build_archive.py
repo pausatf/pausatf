@@ -12,8 +12,9 @@ import sys
 import tempfile
 
 from archive_newsletter import render_newsletter
+from archive_youth_editions import render_youth_edition
 from archive_normalize import normalize_page
-from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers
+from archive_table_headers import HEADER_SHEETS, render_table_headers
 from archive_tables import render_tables
 
 
@@ -97,13 +98,14 @@ def build_archive(destination):
                 continue
             relative = page.relative_to(stage)
             data = page.read_bytes()
+            if b"<!-- archive:youth-edition " in data or b"<!-- archive:youth-region " in data:
+                data = render_youth_edition(data, (CONTENT / relative).parent)
             if relative.as_posix() in normalized:
                 data = normalize_page(relative.as_posix(), data).encode("utf-8")
                 normalized.remove(relative.as_posix())
             elif HEAD_MARKER in data:
                 data = data.replace(HEAD_MARKER, head)
-            if (relative.as_posix() in CROSS_COUNTRY_HEAT_SHEETS
-                    or b' data-archive-row-header="' in data or b' data-archive-header-row="' in data):
+            if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
                 data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")

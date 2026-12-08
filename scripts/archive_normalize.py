@@ -153,7 +153,32 @@ def attribute_end(tag, offset):
     return value.end() if value else start
 
 
-def clean_tag(tag, office_export, repair_styles):
+# The meet notices used paired font tags for cancellations, links, and result years.
+SCHEDULE_FONT_NAME = re.compile(r"</?font(?=[\s/>])", re.IGNORECASE)
+SCHEDULE_FONT = re.compile(r"""<font\s+(color|size)\s*=\s*(['"])([\w-]+)\2\s*>""", re.IGNORECASE)
+SCHEDULE_FONT_END = re.compile(r"</font\s*>", re.IGNORECASE)
+SCHEDULE_STYLES = {
+    ("color", "red"): "color: red",
+    ("color", "black"): "color: black",
+    ("size", "2"): "font-size: small",
+    ("size", "4"): "font-size: large",
+}
+
+
+def schedule_font(tag):
+    if SCHEDULE_FONT_END.fullmatch(tag):
+        return "</span>"
+    font = SCHEDULE_FONT.fullmatch(tag)
+    if font:
+        style = SCHEDULE_STYLES.get((font[1].lower(), font[3].lower()))
+        if style is not None:
+            return f'<span style="{style}">'
+    raise ValueError(f"Unrecognized meet schedule font: {tag}")
+
+
+def clean_tag(tag, office_export, repair_styles, schedule_fonts=False):
+    if schedule_fonts and SCHEDULE_FONT_NAME.match(tag):
+        return schedule_font(tag)
     pieces = []
     previous = 0
     offset = 1
@@ -185,7 +210,7 @@ def is_attribute_quote(text, offset):
     return offset > 0 and text[offset - 1] == "="
 
 
-def clean_tags(text, office_export, repair_styles):
+def clean_tags(text, office_export, repair_styles, schedule_fonts=False):
     # Visit delimiters once, including those embedded in quoted attribute
     # values. A broken start tag cannot cause retries at earlier positions.
     pieces = []
@@ -200,10 +225,12 @@ def clean_tags(text, office_export, repair_styles):
             quote = None
         elif symbol == "<":
             initial = text[marker.end():marker.end() + 1]
-            start = marker.start() if initial.isascii() and initial.isalpha() else None
+            is_tag = initial.isascii() and initial.isalpha()
+            is_font_end = schedule_fonts and initial == "/" and SCHEDULE_FONT_END.match(text, marker.start())
+            start = marker.start() if is_tag or is_font_end else None
         elif start is not None:
             if symbol == ">":
-                pieces.extend((text[previous:start], clean_tag(text[start:marker.end()], office_export, repair_styles)))
+                pieces.extend((text[previous:start], clean_tag(text[start:marker.end()], office_export, repair_styles, schedule_fonts)))
                 previous = marker.end()
                 start = None
             elif is_attribute_quote(text, marker.start()):
@@ -231,25 +258,25 @@ def remove_legacy_charset(text):
     return "".join(pieces)
 
 
-def clean_markup(text, office_export, repair_styles):
+def clean_markup(text, office_export, repair_styles, schedule_fonts=False):
     text = GENERATED_HEAD.sub(r"\1", text, count=1)
     text = remove_legacy_charset(text)
     if office_export:
         text = OFFICE_METADATA.sub("", text)
         text = re.sub(r"<o:p>(?:\s|&nbsp;)*</o:p>", "", text, flags=re.IGNORECASE)
         text = re.sub(r"</?o:p>", "", text, flags=re.IGNORECASE)
-    if office_export or repair_styles:
-        text = clean_tags(text, office_export, repair_styles)
+    if office_export or repair_styles or schedule_fonts:
+        text = clean_tags(text, office_export, repair_styles, schedule_fonts)
     return text
 
 
-def publish_markup(text, office_export, repair_styles):
+def publish_markup(text, office_export, repair_styles, schedule_fonts=False):
     # Store raw text segments separately so markup-like strings in scripts,
     # embedded CSS or comments do not become elements or metadata.
     pieces = raw_sections(text, office_export)
     head = html = None
     for index in range(0, len(pieces), 2):
-        fragment = clean_markup(pieces[index], office_export, repair_styles)
+        fragment = clean_markup(pieces[index], office_export, repair_styles, schedule_fonts)
         pieces[index] = fragment
         if head is None and (match := HEAD_TAG.search(fragment)):
             head = (index, match.end())
@@ -278,6 +305,7 @@ def normalize_page(relative_path, raw_bytes):
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"\A\s*<!doctype\b[^>]*>\s*", "", text, count=1, flags=re.IGNORECASE)
     office_export = any(OFFICE_PRODUCER.search(tag[0]) for tag in META_TAG.finditer(text))
-    text = publish_markup(text, office_export, relative_path in LEGACY_INLINE_STYLES)
+    text = publish_markup(text, office_export, relative_path in LEGACY_INLINE_STYLES,
+                          schedule_fonts=relative_path == "data/2007/ytfschedule2007.html")
     text = SITE_URL.sub(lambda url: "/" if url[1].lower() == "http" else url[0], text)
     return DOCTYPE + text

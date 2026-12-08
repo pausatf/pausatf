@@ -29,8 +29,9 @@ directives retain trailing whitespace from the export. The quoted separator in
 each group marker preserves the spacing between rows. The 2006 coach directory
 uses extra blank lines in both its groups and its shared sections.
 
-Historical entry forms and results can identify a column of row labels with
-`data-archive-row-header="2"` on the table, or a row of column labels with
+In the 2005 team racewalk results and the 2006 volunteer assignments, the
+second column names each row. The publisher reads these labels directly from
+the historical forms. Other results can identify a row of column labels with
 `data-archive-header-row="native"` on the row. The publisher marks named
 cells with their corresponding header scope and leaves blank cells empty.
 Use `keep-cell-style` on a header row when its original alignment and weight
