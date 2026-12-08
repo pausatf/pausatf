@@ -88,6 +88,19 @@ class ArchiveBuildTests(unittest.TestCase):
                 server.shutdown()
                 thread.join()
 
+    def test_results_and_printed_forms_publish_scoped_headers(self):
+        cases = [
+            ("data/2003/YXCResultsNov16.htm", '<th scope="col"', 40),
+            ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
+            ("data/2005/RWteamresults2005.html", '<th data-archive-cell scope="row"', 64),
+        ]
+        for filename, header, count in cases:
+            with self.subTest(filename=filename):
+                markup = (self.site / filename).read_text(encoding="utf-8")
+                self.assertEqual(markup.count(header), count)
+                self.assertNotIn("data-archive-header-row=", markup)
+                self.assertNotIn("data-archive-row-header=", markup)
+
     def test_index_and_sitemap_include_both_public_paths(self):
         index = Links()
         index.feed((self.site / INDEX).read_text(encoding="utf-8"))

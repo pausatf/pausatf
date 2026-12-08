@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 from archive_normalize import normalize_page
-from archive_row_headers import MARKER as ROW_HEADER_MARKER, render_row_headers
+from archive_table_headers import render_table_headers
 from archive_tables import render_tables
 
 
@@ -101,8 +101,8 @@ def build_archive(destination):
                 normalized.remove(relative.as_posix())
             elif HEAD_MARKER in data:
                 data = data.replace(HEAD_MARKER, head)
-            if ROW_HEADER_MARKER.encode() in data:
-                data = render_row_headers(data.decode("utf-8")).encode("utf-8")
+            if b' data-archive-row-header="' in data or b' data-archive-header-row="' in data:
+                data = render_table_headers(data.decode("utf-8")).encode("utf-8")
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
             page.write_bytes(data)

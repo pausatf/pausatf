@@ -75,6 +75,20 @@ class ArchiveNormalizationTests(unittest.TestCase):
         )
         self.assertIn(links, normalize_page('race.htm', links.encode()))
 
+    def test_excel_and_frontpage_exports_keep_individual_meet_values(self):
+        for producer in ("Excel.Sheet", "FrontPage.Editor.Document"):
+            with self.subTest(producer=producer):
+                source = (
+                    f'<html><head><meta name=ProgId content={producer}></head>'
+                    '<body><table><tr><td style="mso-width-source:userset;width:40pt">'
+                    '<a href="/data/2009/meet.htm">October 3, 2009</a></td></tr>'
+                    '</table></body></html>'
+                ).encode()
+                published = normalize_page("data/schedule.htm", source)
+                self.assertNotIn('name=ProgId', published)
+                self.assertIn('<td style="width:40pt"><a href="/data/2009/meet.htm">'
+                              'October 3, 2009</a></td>', published)
+
     def test_unknown_source_encoding_reports_public_path(self):
         with self.assertRaisesRegex(ValueError, 'meet.html'):
             normalize_page('2005/meet.html', b'<pre>\x81</pre>')

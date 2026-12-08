@@ -28,5 +28,13 @@ directives retain trailing whitespace from the export. The quoted separator in
 each group marker preserves the spacing between rows. The 2006 coach directory
 uses extra blank lines in both its groups and its shared sections.
 
+Historical entry forms and results can identify a column of row labels with
+`data-archive-row-header="2"` on the table, or a row of column labels with
+`data-archive-header-row="native"` on the row. The publisher marks named
+cells with their corresponding header scope and leaves blank cells empty.
+Use `keep-cell-style` on a header row when its original alignment and weight
+are part of the printed form. The first labeled cell can be an explicit
+header in the editable source.
+
 Build the site with `python3 scripts/build_archive.py OUTPUT_DIRECTORY` to
 preview the complete published pages.

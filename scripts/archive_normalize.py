@@ -17,6 +17,10 @@ OFFICE_NAMESPACE = re.compile(
     r'\s+xmlns:[ovwx]="urn:schemas-microsoft-com:[^"]+"', re.IGNORECASE
 )
 META_TAG = re.compile(r"<meta\b[^<>]*>", re.IGNORECASE)
+OFFICE_PRODUCER = re.compile(
+    r"Microsoft\s+(?:Word|Excel)|Word\.Document|Excel\.Sheet|FrontPage\.Editor\.Document",
+    re.IGNORECASE,
+)
 CHARSET_ATTRIBUTE = re.compile(r"\bcharset\s*=", re.IGNORECASE)
 SITE_URL = re.compile(r"\b(https?)://(?:www\.)?pausatf\.org/", re.IGNORECASE)
 OFFICE_METADATA = re.compile(
@@ -37,20 +41,20 @@ COMMENT_CONDITION = re.compile(r"\[if([^][<>]*)\]>", re.IGNORECASE)
 OFFICE_WORD = re.compile(r"\bmso\b", re.IGNORECASE)
 
 
-def section_kind(text, opener, word):
+def section_kind(text, opener, office_export):
     if opener[1]:
         return opener[1].lower()
-    condition = COMMENT_CONDITION.match(text, opener.end()) if word else None
+    condition = COMMENT_CONDITION.match(text, opener.end()) if office_export else None
     return "office" if condition and OFFICE_WORD.search(condition[1]) else "comment"
 
 
-def raw_sections(text, word):
+def raw_sections(text, office_export):
     """Separate markup from unparsed script, style and comment contents."""
     pieces = []
     markup = []
     position = 0
     while (opener := RAW_OPEN.search(text, position)):
-        kind = section_kind(text, opener, word)
+        kind = section_kind(text, opener, office_export)
         closing = RAW_CLOSE[kind].search(text, opener.end())
         end = closing.end() if closing else len(text)
         markup.append(text[position:opener.start()])
@@ -173,10 +177,10 @@ def remove_legacy_charset(text):
     return "".join(pieces)
 
 
-def clean_markup(text, word):
+def clean_markup(text, office_export):
     text = GENERATED_HEAD.sub(r"\1", text, count=1)
     text = remove_legacy_charset(text)
-    if word:
+    if office_export:
         text = OFFICE_METADATA.sub("", text)
         text = re.sub(r"<o:p>(?:\s|&nbsp;)*</o:p>", "", text, flags=re.IGNORECASE)
         text = re.sub(r"</?o:p>", "", text, flags=re.IGNORECASE)
@@ -184,13 +188,13 @@ def clean_markup(text, word):
     return text
 
 
-def publish_markup(text, word):
+def publish_markup(text, office_export):
     # Store raw text segments separately so markup-like strings in scripts,
     # embedded CSS or comments do not become elements or metadata.
-    pieces = raw_sections(text, word)
+    pieces = raw_sections(text, office_export)
     head = html = None
     for index in range(0, len(pieces), 2):
-        fragment = clean_markup(pieces[index], word)
+        fragment = clean_markup(pieces[index], office_export)
         pieces[index] = fragment
         if head is None and (match := HEAD_TAG.search(fragment)):
             head = (index, match.end())
@@ -218,9 +222,7 @@ def normalize_page(relative_path, raw_bytes):
 
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"\A\s*<!doctype\b[^>]*>\s*", "", text, count=1, flags=re.IGNORECASE)
-    word = bool(re.search(
-        r"<meta\b[^>]*(?:Microsoft\s+Word|Word\.Document)", text, re.IGNORECASE
-    ))
-    text = publish_markup(text, word)
+    office_export = any(OFFICE_PRODUCER.search(tag[0]) for tag in META_TAG.finditer(text))
+    text = publish_markup(text, office_export)
     text = SITE_URL.sub(lambda url: "/" if url[1].lower() == "http" else url[0], text)
     return DOCTYPE + text
