@@ -1328,6 +1328,12 @@ class ET_Core_SupportCenter {
 
 	/**
 	 * Build a size check for the PHP directives that limit file uploads.
+	 *
+	 * @param string $directive  PHP configuration directive to read.
+	 * @param string $name       Translated name shown in the report.
+	 * @param string $help_text  Translated help with a placeholder for the manual URL.
+	 * @param string $manual_url PHP documentation for the directive.
+	 * @return array Settings and help text for the diagnostic report.
 	 */
 	private function upload_size_diagnostic( $directive, $name, $help_text, $manual_url ) {
 		return array(
@@ -1396,6 +1402,7 @@ class ET_Core_SupportCenter {
 			$this->upload_size_diagnostic(
 				'post_max_size',
 				esc_attr__( 'post_max_size', 'et-core' ),
+				/* translators: %1$s: PHP manual URL for this configuration directive. */
 				__( 'Post Max Size limits how large a page or file can be on your website. If your page is larger than the limit set in PHP, it will fail to load. Post sizes can become quite large when using the Divi Builder, so it is important to increase this limit. It also affects file size upload/download, which can prevent large layouts from being imported into the builder. You can adjust your max post size within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et_core' ),
 				'https://www.php.net/manual/en/ini.core.php#ini.post-max-size'
 			),
@@ -1414,6 +1421,7 @@ class ET_Core_SupportCenter {
 			$this->upload_size_diagnostic(
 				'upload_max_filesize',
 				esc_attr__( 'upload_max_filesize', 'et-core' ),
+				/* translators: %1$s: PHP manual URL for this configuration directive. */
 				__( 'Upload Max File Size determines that maximum file size that you are allowed to upload to your server. If the limit is too low, you may not be able to import large collections of layouts into the Divi Library. You can adjust your max file size within your <a href="%1$s" target="_blank">php.ini file</a>, or by contacting your host for assistance.', 'et-core' ),
 				'https://www.php.net/manual/en/ini.core.php#ini.upload-max-filesize'
 			),
