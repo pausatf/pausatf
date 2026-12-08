@@ -10,7 +10,7 @@ resource "digitalocean_firewall" "production" {
   }
 
   dynamic "outbound_rule" {
-    for_each = local.production_egress
+    for_each = local.firewall_egress
     content {
       protocol              = outbound_rule.value.protocol
       port_range            = outbound_rule.value.ports
@@ -45,6 +45,16 @@ variable "editor_monitor" {
 
 locals {
   production_egress = jsondecode(file("${path.module}/firewall-egress.json"))
+  # The emergency SMTP host allowance is a separate rule in DigitalOcean.
+  # The host monitor consumes the combined Gmail destinations in the JSON policy.
+  gmail_submission = local.production_egress.gmail_submission
+  firewall_egress = merge(
+    { for name, rule in local.production_egress : name => rule if name != "gmail_submission" },
+    { for name, addresses in {
+      gmail_submission       = [for cidr in local.gmail_submission.addresses : cidr if !endswith(cidr, "/32")]
+      gmail_submission_hosts = [for cidr in local.gmail_submission.addresses : cidr if endswith(cidr, "/32")]
+    } : name => merge(local.gmail_submission, { addresses = addresses }) if length(addresses) > 0 }
+  )
   editor_monitor_matches = try(
     var.editor_monitor.timer_enabled == "enabled" &&
     var.editor_monitor.timer_active == "active" &&
