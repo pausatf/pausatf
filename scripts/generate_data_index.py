@@ -225,15 +225,11 @@ xml_rows.append("</urlset>\n")
 
 def publish(filename: str, contents: str) -> None:
     # Publishing from the same directory keeps each replacement atomic for Apache readers.
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=".", delete=False) as tmp:
-        temp_path = Path(tmp.name)
-        try:
-            tmp.write(contents)
-            tmp.flush()
-            os.fchmod(tmp.fileno(), 0o644)
-            os.replace(temp_path, filename)
-        finally:
-            temp_path.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(dir=".") as staging:
+        temp_path = Path(staging, "output")
+        # Use normal file creation permissions so the publisher's umask applies.
+        temp_path.write_text(contents, encoding="utf-8")
+        os.replace(temp_path, filename)
 
 
 os.chdir(DATA_DIR)

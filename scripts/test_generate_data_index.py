@@ -25,15 +25,16 @@ class ArchivePublicationTests(unittest.TestCase):
             index = archive / "index.html"
             index.symlink_to(old_index)
             sitemap = archive / "sitemap-data.xml"
-            for args in [(index, sitemap), ()]:
-                subprocess.run([sys.executable, GENERATOR, archive, *args], check=True, capture_output=True)
+            for args, mask, mode in [((index, sitemap), 0o022, 0o644), ((), 0o077, 0o600)]:
+                subprocess.run([sys.executable, GENERATOR, archive, *args], check=True, capture_output=True, umask=mask)
                 self.assertFalse(index.is_symlink())
                 self.assertEqual(old_index.read_text(), "previous edition")
                 self.assertIn("Race &amp; Field", index.read_text())
                 urls = {e.text for e in ElementTree.parse(sitemap).findall(".//{*}loc")}
                 self.assertEqual(urls, {"https://www.pausatf.org/data/race%20results.html",
                                         "https://www.pausatf.org/data/meet.html"})
-                self.assertEqual(os.stat(index).st_mode & 0o777, 0o644)
+                for output in (index, sitemap):
+                    self.assertEqual(os.stat(output).st_mode & 0o777, mode)
 
     def test_invalid_invocation_leaves_existing_files_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
