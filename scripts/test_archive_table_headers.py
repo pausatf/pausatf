@@ -20,7 +20,6 @@ class PrintedFormHeadersTests(unittest.TestCase):
             self.assertEqual(render_table_headers('<table>' + row + '</table>'),
                              '<table><tr>' + empty + opening + 'Athlete</th></tr></table>')
 
-
     def test_heat_sheets_require_all_ten_complete_headings(self):
         heading = "<tr><td>Place</td><td>Name</td><td>Team</td><td>Time</td></tr>"
         athlete = "<tr><td>1</td><td>Jane</td><td>Team</td><td>15:33</td></tr>"
@@ -29,5 +28,19 @@ class PrintedFormHeadersTests(unittest.TestCase):
         result = render_table_headers(heat * 10, page)
         self.assertEqual(result.count('<th scope="col">'), 40)
         self.assertEqual(result.count(athlete), 10)
-        with self.assertRaisesRegex(ValueError, "ten heat headings"):
-            render_table_headers(heat * 9, page)
+        bad_rows = {
+            "missing table": heat * 9,
+            "eleventh table": heat * 11,
+            "two labels in one heat and none in another": heat * 8
+            + "<table>" + heading * 2 + "</table><table>" + athlete + "</table>",
+            "misplaced labels": heat * 9 + "<table>" + athlete + heading + "</table>",
+            "repeated labels": heat * 9 + "<table>" + heading + athlete + heading + "</table>",
+            "fifth label": heat * 9 + heat.replace("Time</td>", "Time</td><td>Extra</td>"),
+            "extra header cell": heat * 9 + heat.replace("Time</td>", "Time</td><th>Extra</th>"),
+            "spanning label": heat * 9 + heat.replace("<td>Name", '<td colspan="2">Name'),
+            "wrong order": heat * 9 + heat.replace("Name</td><td>Team", "Team</td><td>Name"),
+            "unclosed heat": heat * 9 + heat.removesuffix("</table>"),
+        }
+        for problem, source in bad_rows.items():
+            with self.subTest(problem=problem), self.assertRaises(ValueError):
+                render_table_headers(source, page)

@@ -22,52 +22,88 @@ CROSS_COUNTRY_HEAT_SHEETS = {
 }
 
 
-class HeatSheetRows(HTMLParser):
-    """Locate the repeated finish-list headings in the two cross-country meet sheets."""
-
-    def __init__(self):
+class SourceEdits(HTMLParser):
+    def __init__(self, source):
         super().__init__()
-        self.headings = []
-        self.cells = []
-        self.reading_cell = False
-        self.row = None
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "tr":
-            self.row = self.getpos()
-            self.cells = []
-            self.reading_cell = False
-        elif self.row and tag == "td":
-            self.cells.append("")
-            self.reading_cell = True
-
-    def handle_data(self, text):
-        if self.reading_cell:
-            self.cells[-1] += text
-
-    def handle_endtag(self, tag):
-        if tag == "td":
-            self.reading_cell = False
-        elif tag == "tr" and self.row:
-            if [label.strip() for label in self.cells] == ["Place", "Name", "Team", "Time"]:
-                self.headings.append(self.row)
-            self.row = None
-            self.reading_cell = False
-
-
-class TableHeaders(HTMLParser):
-    def __init__(self, source, heat_headings):
-        super().__init__()
-        self.heat_headings = heat_headings
         self.lines = [0, *(match.end() for match in re.finditer("\n", source))]
-        self.tables = []
-        self.cell = None
-        self.has_label = False
         self.edits = []
 
     def position(self):
         line, column = self.getpos()
         return self.lines[line - 1] + column
+
+    def promote_cell(self, start, opening):
+        end = self.position()
+        self.edits.extend(((start, start + 3, opening), (end, end + 4, "</th")))
+
+
+class HeatSheetHeaders(SourceEdits):
+    """Each heat has one table beginning with the four printed column names."""
+
+    columns = ["Place", "Name", "Team", "Time"]
+
+    def __init__(self, source):
+        super().__init__(source)
+        self.heats = 0
+        self.row_count = None
+        self.labels = None
+        self.cell_text = None
+        self.cell_start = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            if self.row_count is not None:
+                raise ValueError("Unexpected nested heat table")
+            self.row_count = 0
+        elif tag == "tr":
+            if self.row_count is None or self.labels is not None:
+                raise ValueError("Unexpected heat row")
+            self.labels = []
+        elif tag in {"td", "th"}:
+            if tag != "td" or self.labels is None or self.cell_text is not None:
+                raise ValueError("Expected a printed data cell in the heat sheet")
+            if self.row_count == 0 and any(key in {"colspan", "rowspan"} and value != "1" for key, value in attrs):
+                raise ValueError("Expected one column per heat heading")
+            self.cell_text = []
+            self.cell_start = self.position()
+
+    def handle_data(self, data):
+        if self.cell_text is not None:
+            self.cell_text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in {"td", "th"}:
+            if tag != "td" or self.cell_text is None:
+                raise ValueError("Unexpected end of heat cell")
+            self.labels.append("".join(self.cell_text).strip())
+            self.cell_text = None
+            if self.row_count == 0:
+                self.promote_cell(self.cell_start, '<th scope="col"')
+        elif tag == "tr":
+            if self.labels is None or self.cell_text is not None:
+                raise ValueError("Incomplete heat row")
+            if (self.labels == self.columns) != (self.row_count == 0):
+                raise ValueError("Expected Place, Name, Team, Time only in the first row of each heat")
+            self.row_count += 1
+            self.labels = None
+        elif tag == "table":
+            if not self.row_count or self.labels is not None:
+                raise ValueError("Incomplete heat table")
+            self.heats += 1
+            self.row_count = None
+
+    def close(self):
+        super().close()
+        if self.heats != 10 or self.row_count is not None:
+            raise ValueError("Expected ten heat headings in ten complete tables")
+
+
+class TableHeaders(SourceEdits):
+    def __init__(self, source):
+        super().__init__(source)
+        self.tables = []
+        self.cell = None
+        self.has_label = False
 
     def annotation(self, pattern):
         match = pattern.search(self.get_starttag_text())
@@ -88,7 +124,7 @@ class TableHeaders(HTMLParser):
     def table_tag(self, tag, table):
         if tag == "tr":
             table.column = 0
-            table.heading_style = "native" if self.getpos() in self.heat_headings else self.annotation(HEADER_ROW)
+            table.heading_style = self.annotation(HEADER_ROW)
         elif tag in {"td", "th"}:
             table.column += 1
             if tag == "td" and (table.heading_style or table.column == table.label_column):
@@ -104,25 +140,14 @@ class TableHeaders(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "td" and self.cell is not None:
             if self.has_label:
-                start, opening = self.cell
-                self.edits.append((start, start + 3, opening))
-                end = self.position()
-                self.edits.append((end, end + 4, "</th"))
+                self.promote_cell(*self.cell)
             self.cell = None
         elif tag == "table" and self.tables:
             self.tables.pop()
 
 
 def render_table_headers(source, page=""):
-    headings = set()
-    if page in CROSS_COUNTRY_HEAT_SHEETS:
-        sheet = HeatSheetRows()
-        sheet.feed(source)
-        sheet.close()
-        if len(sheet.headings) != 10:
-            raise ValueError(f"Expected ten heat headings in {page}")
-        headings.update(sheet.headings)
-    parser = TableHeaders(source, headings)
+    parser = HeatSheetHeaders(source) if page in CROSS_COUNTRY_HEAT_SHEETS else TableHeaders(source)
     parser.feed(source)
     parser.close()
     parts = []
