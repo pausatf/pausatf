@@ -56,7 +56,7 @@
 										<li><a href="/data/membership.html">Join Now</a>
 										<li><a href="data/clubs.php?sort=club_no">Clubs - By Club Number</a>
 										<li><a href="/data/Clubs/startclub.html?cmd=search">Start a Club</a>
-										<li><a href="/PHP/clubprofiles.php">Manage Club Profile Information</a>
+										<li><a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Manage Club Profile Information</a>
 										<li><a href="/data/Clubs/clubinsurance.pdf">Insurance</a>
 										<li><a href="/data/formssanctions.html">Volunteer Forms</a><br>
 										
@@ -113,11 +113,11 @@
 										<td width="116"></td>
 									</tr>
 									<tr>
-										<td colspan="4"><font size="2">To add or update your club's profile to this list use the <a href="http://www.pausatf.org/PHP/clubprofiles.php">Club Profile Form</a></font></a> (you must have club #).</font> <br/>
+										<td colspan="4"><font size="2">To add or update your club's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Club Profile Form</a></font></a> (you must have club #).</font> <br/>
 											
 IF YOU HAVE NOT PAID ANNUAL CLUB DUES, YOU WILL NOT APPEAR HERE <br/>
 											
-To get the most current paid status, use the <a href="http://www.pausatf.org/PHP/batchList.php">paid status</a> link <br/>
+To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php">approved status</a> link <br/>
 											
 Click on the Roster link to view your roster</font> <font size="2">If someone is missing from your roster, <br/>
 												

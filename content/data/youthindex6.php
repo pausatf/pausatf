@@ -16,13 +16,7 @@
 
 <body>
 <div align="center">
- <?php
-
-  $current_flash = 3;  // assign a unique number to each flash content
-  $cookie_name = 'SAW_FLASH';
-  if($_COOKIE[$cookie_name] == $current_flash) {
-    // User has seen flash, display flash replacement
-    ?><!------flash replacement here -----><img src="/images/youthweba.jpg">
+ <a href="https://github.com/pausatf/pausatf/blob/02fc51e8945056ba4d162f361d3d7326416e061d/content/Flash/YouthFlash2.swf">Original youth animation (archived Flash file)</a>
 <table width="800" border="1" color="white" cellspacing="0" cellpadding="0" bgcolor="#f8f8ff">
 <tr>
 <td bgcolor="#ff0033">
@@ -31,19 +25,7 @@
 <tr>
 <td colspan="3">
 <div align="center">
- <?php
-  } else {
-    setcookie($cookie_name, $current_flash, time()+60*60*24*30);  // set cookie to expire in 30 days
-    // now display flash
-    ?><!------flash here -----><object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#version=6,0,0,0" height="271" width="671">
-<param name="movie" value="/Flash/YouthFlash2.swf">
-<param name="quality" value="best">
-<param name="play" value="true">
-<embed height="271" pluginspage="http://www.macromedia.com/go/getflashplayer" src="/Flash/YouthFlash2.swf" type="application/x-shockwave-flash" width="671" quality="best" play="true"> 
-</object><?php
-
-  }  // close out php if
-    ?></div>
+ </div>
 </td>
 </tr>
 <tr>

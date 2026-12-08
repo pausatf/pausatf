@@ -5,15 +5,6 @@
  * @package PAUSATF_Legacy
  */
 
-  // This php section must go at the TOP of the page, before ANYTHING else
-  $current_flash = 1;  // assign a unique number to each flash content
-  $cookie_name = 'SAW_FLASH';
-  $flash_already_shown = ($_COOKIE[$cookie_name] == $current_flash);
-  if(!$flash_already_shown) {
-    // cookie not set, set it now.  Show flash this time
-    setcookie($cookie_name, $current_flash, time()+60*60*24*30);  // set cookie to expire in 30 days
-  }
-
 ?>
 
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
@@ -27,18 +18,7 @@
 
 <body>
 <div align="center">
-<?php
-  if(!$flash_already_shown) {
-?> <object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#version=6,0,0,0" height="271" width="671">
-<param name="movie" value="/Flash/YouthFlash2.swf">
-<param name="quality" value="best">
-<param name="play" value="true">
-<embed height="271" pluginspage="http://www.macromedia.com/go/getflashplayer" src="/Flash/YouthFlash2.swf" type="application/x-shockwave-flash" width="671" quality="best" play="true"> 
-</object> <?php
-  } else {
-?><img src="/images/youthweba.jpg"> <?php
-  }  // close out php if
-?>
+<a href="https://github.com/pausatf/pausatf/blob/02fc51e8945056ba4d162f361d3d7326416e061d/content/Flash/YouthFlash2.swf">Original youth animation (archived Flash file)</a>
 <table width="800" bgcolor="black" height="30">
 <tr>
 <td valign="top">
@@ -143,29 +123,12 @@
 <p><font size="2" color="white">copyright PAUSATF @ 2007</font></p>
 </div>
 <p></p>
-<a href="javascript:replayFlash()">Replay Flash</a><br />
 
 
-<!-- Javascript to implement replay flash link. -->
 
-<script type="text/javascript">
-<!--
 
-function replayFlash() {
-  SetCookie('SAW_FLASH', -1);
-  window.location.reload();
-}
 
-function SetCookie(cookieName,cookieValue,nDays) {
- var today = new Date();
- var expire = new Date();
- if (nDays==null || nDays==0) nDays=1;
- expire.setTime(today.getTime() + 3600000*24*nDays);
- document.cookie = cookieName+"="+escape(cookieValue)
-                 + ";expires="+expire.toGMTString();
-}
 
-</script>
 
 </body>
 

@@ -42,3 +42,22 @@ table {
 :where(.archive-font-black) {
   color: black;
 }
+
+/* Keep the appearance of data cells that supplied existing row or column labels. */
+:where(th[data-archive-cell]) {
+  font-weight: inherit;
+}
+
+:where(th[data-archive-cell]:not([align])) {
+  text-align: inherit;
+}
+
+/* Supply column names to assistive technology in legacy results without a heading row. */
+.archive-table-labels {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

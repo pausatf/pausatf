@@ -45,7 +45,7 @@ die();
 
 /***
                 Ensure proper Proof of Birth has been received for youth athletes by checking for their name 
-                in the PA/USATF Youth <a href="http://www.pausatf.org/PHP/DOB6.php">Membership Proof of Birth</a> database.
+                in the PA/USATF Youth Membership Proof of Birth database.
 <font size=+1><B>YOUTH ROSTER for 2006</B></font><HR><a href="#Boys">Boys</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="#Girls">Girls</a></CENTER><HR><font size=-1>
 	
 ***/

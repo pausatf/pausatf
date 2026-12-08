@@ -76,7 +76,7 @@
  </a><a href="/data/membership.html">Join Now<br/>
  </a><a href="data/clubs.php?sort=club_no">Clubs - By Club Number<br/>
  </a><a href="/data/Clubs/startclub.html?cmd=search">Start a Club<br/>
- </a><a href="/PHP/clubprofiles.php">Manage Club Profile Information<br/>
+ </a><a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Manage Club Profile Information<br/>
  </a><a href="/data/Clubs/clubinsurance.pdf">Insurance<br/>
  </a><a href="/data/formssanctions.html">Volunteer Forms</a><br/>
 </p>
@@ -225,7 +225,7 @@
 
 									<tr>
 
-										<td colspan="4"><font size="2">To add or update your club's profile to this list use the <a href="http://www.pausatf.org/PHP/clubprofiles.php">Club Profile Form</a></font></a> (you must have club #).</font> <br/>
+										<td colspan="4"><font size="2">To add or update your club's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Club Profile Form</a></font></a> (you must have club #).</font> <br/>
 
 											
 
@@ -233,7 +233,7 @@ IF YOU HAVE NOT PAID ANNUAL CLUB DUES, YOU WILL NOT APPEAR HERE <br/>
 
 											
 
-To get the most current paid status, use the <a href="http://www.pausatf.org/PHP/batchList.php">paid status</a> link <br/>
+To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php">approved status</a> link <br/>
 
 											
 
