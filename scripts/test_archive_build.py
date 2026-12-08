@@ -91,11 +91,9 @@ class ArchiveBuildTests(unittest.TestCase):
     def test_index_and_sitemap_include_both_public_paths(self):
         index = Links()
         index.feed((self.site / INDEX).read_text(encoding="utf-8"))
-        locations = {
-            node.text for node in ElementTree.parse(self.site / SITEMAP).iterfind(
-                ".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
-            )
-        }
+        sitemap = ElementTree.parse(self.site / SITEMAP)
+        self.assertIsNone(sitemap.find(".//{*}lastmod"), "Git checkout dates are not publication dates")
+        locations = {node.text for node in sitemap.iterfind(".//{*}loc")}
         for path in (CANONICAL, MIRROR):
             self.assertIn(path.removeprefix("data/"), index.anchors)
             self.assertIn(f"https://www.pausatf.org/{path}", locations)

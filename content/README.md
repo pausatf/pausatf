@@ -86,7 +86,7 @@ define the production mapping.
 
 ## Build and preview
 
-Run the build from the repository root with Python 3. On a case-sensitive
+Run the build from a clean Git checkout with Python 3. On a case-sensitive
 filesystem, mixed-case archive names retain their distinct public paths.
 Use a new output directory inside a temporary workspace.
 
@@ -100,6 +100,8 @@ Open `http://127.0.0.1:8000/data/index.html`. The server root must be
 `site/` so root-relative stylesheets, images and links resolve. After
 rendering the pages and creating the aliases, the build generates
 `data/index.html` and `data/sitemap-data.xml` from the assembled tree.
+The build omits modification dates from the sitemap because checkout dates
+do not identify when historical results last changed.
 
 From another terminal, run the acceptance tests from the repository root.
 
@@ -131,6 +133,15 @@ Synchronizing the contents of `site/data/` into the `legacy-data/` mount
 covers the `/data/` paths. Publishing the matching root stylesheet requires
 a separate mapping at `/legacy-archive.css`. Keep the portable root outside the
 WordPress document root to preserve WordPress-managed files.
+
+The build places copies of `PAstylesheet.css` and `PAstylesheet_green.css`
+directly in `data/`. Two historical directory links still depend on siblings
+of the data directory. `data/images` points to `../images/`, whose contents
+come from outside this repository. `data/teeters` points to `../teeters/`;
+the checkout contains its access configuration and README. Before publishing
+or restoring a data-only mount, verify that the serving environment provides
+the intended directories and access controls. Preserve operator-managed
+content already serving these URLs.
 
 ### Making Changes
 
@@ -175,8 +186,7 @@ site/
 ├── *.html                  # Legacy HTML pages
 ├── *.php                   # Legacy PHP scripts
 ├── *.css                   # Legacy stylesheets
-├── *.js                    # Legacy JavaScript
-└── README.md               # This file
+└── *.js                    # Legacy JavaScript
 ```
 
 ## Integration with WordPress
