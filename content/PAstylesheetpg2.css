@@ -27,7 +27,7 @@ menu {
 	font-size: 20px;
 	font-variant: normal;}
 
-td {	border: 1px blue solid;
+td, th:where([data-archive-cell]) {	border: 1px blue solid;
 	padding: 3px;
 	border-left:0;
 	border-right:0;
@@ -88,7 +88,7 @@ H1, H2, H3, H4, H5 {
 	line-height: 88%;
 	 }
 
-TH {
+th:where(:not([data-archive-cell])) {
 	font-size:  14 px;
 	font-weight:bold;
 	color: white;

@@ -291,12 +291,12 @@ $intro = '
 
      <LI><font size="2"><a href="/data/clubrenewal.html"> Club Renewal Information</a></font></LI>
 	 <LI><font size="2"><a href="https://www.usatf.org/mgmt/clubs/NET/apply.aspx">Direct Link to PA/USATF Club Online Application</a></font></LI>
-	<LI><font size="2">To add or update your club' . "'" . 's profile to this list use the <a href="http://www.pausatf.org/PHP/clubprofiles.php"> Club Profile Form</font></a> (you must
+	<LI><font size="2">To add or update your club' . "'" . 's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php"> Club Profile Form</font></a> (you must
 have club #).</font></LI>
 	<LI><font size="2"><B><a href="/data/Clubs/startclub.html">Information about how to start a PA Club</a></B></font></LI>
         <LI><font size="2"><B><I>IF YOU HAVE NOT BEEN APPROVED (paid annual dues, and if a youth club, provided required background 
 checks) YOUR CLUB WILL NOT APPEAR HERE</I></B></font></LI> 
-	<LI><font size="2"><B><I>To get the most current approved status, use the <a href="http://www.pausatf.org/PHP/batchList.php"> 
+	<LI><font size="2"><B><I>To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php">
 Approved status</a> link</I></B></font></LI>
 
 	<LI><font size="2">Click on the Roster link to view your roster</font></LI>

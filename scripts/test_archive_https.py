@@ -6,7 +6,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
+
+from build_archive import build_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = '/data/pausatf-legacy-analytics.js'
@@ -148,16 +151,31 @@ class ArchiveHttpsTests(unittest.TestCase):
                    if not path.exists() and not path.is_symlink()]
         self.assertEqual(len(missing), 0,
                          f'Complete tracked archive checkout required; missing examples: {missing[:5]}')
-        shared = ROOT / 'content' / ASSET.lstrip('/')
+        fixture = tempfile.TemporaryDirectory()
+        self.addCleanup(fixture.cleanup)
+        output = Path(fixture.name) / 'content'
+        build_archive(output)
+        paths = list(output.rglob('*'))
+        shared = output / ASSET.lstrip('/')
         self.assertIn(shared, paths, 'The shared loader must be shipped with the archive')
         references = []
         legacy = []
         retained = set()
+        tracked = set(paths)
         for path in sorted(paths):
-            if not path.is_file() or path.is_symlink():
+            if path.is_symlink():
+                if path.suffix.lower() not in {'.htm', '.html'}:
+                    continue
+                link = path.readlink()
+                self.assertFalse(link.is_absolute(), path)
+                target = Path(os.path.normpath(path.parent / link))
+                self.assertIn(target, tracked, path)
+                self.assertTrue(target.resolve(strict=True).is_relative_to(output), path)
+                self.assertTrue(target.is_file(), path)
+            if not path.is_file():
                 continue
             data = path.read_bytes()
-            relative = str(path.relative_to(ROOT))
+            relative = str(path.relative_to(output.parent))
             if ASSET.encode() in data and path.suffix != '.js':
                 parser = References()
                 parser.feed(data.decode('latin1'))
@@ -170,10 +188,10 @@ class ArchiveHttpsTests(unittest.TestCase):
         self.assertEqual(retained, LEGACY_PATHS)
         counts = collections.Counter(item['provider'] for item in references)
         # Characterized from the original SDK calls, including load-only and no-init variants.
-        self.assertEqual(counts, {'google': 2558, 'google-pageview': 80, 'google-library': 4,
-                                  'quantcast': 2519, 'quantcast-options': 64})
+        self.assertEqual(counts, {'google': 2557, 'google-pageview': 80, 'google-library': 4,
+                                  'quantcast': 2518, 'quantcast-options': 64})
         self.assertEqual(len(legacy), 19)
-        dynamic_source = (ROOT / 'content/indexyouth.js').read_text()
+        dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
         end = dynamic_source.index('document.head.appendChild(legacyAnalytics);', start)
         dynamic = dynamic_source[start:end + len('document.head.appendChild(legacyAnalytics);')]

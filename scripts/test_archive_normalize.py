@@ -1,0 +1,131 @@
+"""Regression coverage for the legacy HTML publisher."""
+
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from archive_normalize import HEAD, normalize_page
+
+
+class ArchiveNormalizationTests(unittest.TestCase):
+    def test_meet_schedule_preserves_misnested_notices_and_literal_markup(self):
+        path = "data/2007/ytfschedule2007.html"
+        literal = "<!-- <font color='red'> -->" + '<script>const tag = "</font>";</script>'
+        notice = """<p><font color='red'><a href="results.pdf">CANCELLED</a></p></font>"""
+        year = '<font size="4">2006</font>'
+        example = (literal + notice + year).encode()
+        page = normalize_page(path, example)
+        self.assertIn(literal, page)
+        self.assertIn('<p><span style="color: red"><a href="results.pdf">CANCELLED</a></p></span>', page)
+        self.assertIn('<span style="font-size: large">2006</span>', page)
+        self.assertIn(notice + year, normalize_page("other.html", example))
+
+    def test_historical_results_keep_spacing_and_decode_before_publishing(self):
+        raw = (
+            '<!DOCTYPE HTML PUBLIC "old">\r\n<HTML>\r\n<BODY>\r\n'
+            '<pre>1    Jos\xe9     32:10\r\n2    Smith    32:10</pre>\r\n'
+            '<a href="http://www.pausatf.org/data/results.html">Results</a>\r\n'
+            '</BODY></HTML>'
+        ).encode('cp1252')
+        result = normalize_page('year/road.htm', raw)
+        self.assertIn('<HTML>\n<head>\n' + HEAD + '\n</head>\n<BODY>', result)
+        self.assertIn('<pre>1    José     32:10\n2    Smith    32:10</pre>', result)
+        self.assertIn('href="/data/results.html"', result)
+        self.assertNotIn('\r', result)
+        self.assertEqual(normalize_page('year/road.htm', result.encode()), result)
+
+    def test_word_export_removes_office_metadata_and_retains_race_records(self):
+        raw = (
+            '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head>\n'
+            '<meta name=Generator content="Microsoft Word 10">\n'
+            '<meta http-equiv=Content-Type content="text/html; charset=windows-1252">\n'
+            '<link rel=File-List href="results_files/filelist.xml">\n'
+            '<!--[if gte mso 9]><xml>editor metadata</xml><![endif]-->\n'
+            '<style>.start { color: blue; }</style></head><body>\n'
+            '<span\nstyle=\'font-size:12pt;mso-bidi-font-size:10pt;color:red\'>'
+            'A\xa0B’s 2:05.43<o:p></o:p></span><o:p><b>DQ</b></o:p>'
+            '</body></html>'
+        ).encode('cp1252')
+        result = normalize_page('year/meet.htm', raw)
+        self.assertIn("<span style='font-size:12pt;color:red'>A\xa0B’s 2:05.43</span><b>DQ</b>", result)
+        self.assertIn('<style>.start { color: blue; }</style>', result)
+        self.assertNotIn('editor metadata', result)
+        self.assertNotIn('filelist.xml', result)
+        self.assertNotIn('xmlns:o', result)
+        self.assertEqual(result.count('<meta charset='), 1)
+
+    def test_markup_examples_inside_scripts_comments_and_attributes_are_preserved(self):
+        script = '<script>const sample = "<head><meta charset=utf-16><o:p>demo</o:p>";</script>'
+        comment = '<!-- example <head><meta charset=utf-16> -->'
+        title = '''title="example style='mso-weight:500'"'''
+        raw = ('<html>' + script + comment + '<head><meta name=Generator content="Microsoft Word 9">'
+               '</head><body><p ' + title + '>Athletes</p></body></html>').encode()
+        result = normalize_page('meet.html', raw)
+        self.assertIn(script + comment + '<head>\n' + HEAD, result)
+        self.assertIn(title, result)
+
+    def test_comments_styles_and_malformed_word_tags_do_not_hide_later_results(self):
+        css = '<style>.notice::before { content: "<meta charset=utf-16>"; }</style>'
+        script = '<script>const markup = "<!--[if mso]>keep<![endif]-->";</script>'
+        comment = '<!-- Example: <span style="mso-weight:500"> -->'
+        raw = (
+            '<html><head><meta name=Generator content="Microsoft Word 10">'
+            + css + script + comment
+            + '</head><body><spanBroken Name"\'>'
+            + """<p style="mso-weight:500;color:red" title="A > B">10:23</p>"""
+            + '</body></html>'
+        ).encode()
+        output = normalize_page('meet.htm', raw)
+        self.assertIn(css + script + comment, output)
+        self.assertIn('<p style="color:red" title="A > B">10:23</p>', output)
+
+    def test_current_secure_and_external_links_keep_their_destinations(self):
+        links = (
+            '<a href="https://www.pausatf.org/data/race.htm">Secure</a>'
+            '<a href="https://results.example/race.htm">Off-site</a>'
+        )
+        self.assertIn(links, normalize_page('race.htm', links.encode()))
+
+    def test_excel_and_frontpage_exports_keep_individual_meet_values(self):
+        for producer in ("Excel.Sheet", "FrontPage.Editor.Document"):
+            with self.subTest(producer=producer):
+                source = (
+                    f'<html><head><meta name=ProgId content={producer}></head>'
+                    '<body><table><tr><td style="mso-width-source:userset;width:40pt">'
+                    '<a href="/data/2009/meet.htm">October 3, 2009</a></td></tr>'
+                    '</table></body></html>'
+                ).encode()
+                published = normalize_page("data/schedule.htm", source)
+                self.assertNotIn('name=ProgId', published)
+                self.assertIn('<td style="width:40pt"><a href="/data/2009/meet.htm">'
+                              'October 3, 2009</a></td>', published)
+
+    def test_mshtml_generator_applies_editor_style_cleanup(self):
+        source = (
+            '<html><head><meta content="MSHTML 6.00" name=GENERATOR></head>'
+            '<body><td id="time"\n style="color:blue;mso-width-source:auto">29:15</td></body></html>'
+        ).encode()
+        self.assertIn('<td id="time" style="color:blue">29:15</td>', normalize_page('race.htm', source))
+
+    def test_reviewed_inline_css_preserves_strings_and_only_changes_real_style_attributes(self):
+        unchanged = '<style>.note {font-family:Times}</style><!-- text-align: general; -->'
+        source = (
+            '<html><head>' + unchanged + '</head><body>'
+            '<td title="font-family:Times"  STYLE="text-align: general; font-family:Times">12:04</td>'
+            """<td style='content:"x;text-align: general;y"; font-family:Arial Narrow'>Veteran</td>"""
+            '</body></html>'
+        ).encode()
+        result = normalize_page('data/XCREBEL2011.html', source)
+        self.assertIn(unchanged, result)
+        self.assertIn('<td title="font-family:Times"  STYLE=" font-family:Times, serif">12:04</td>', result)
+        self.assertIn('content:"x;text-align: general;y"; font-family:Arial Narrow, sans-serif', result)
+        self.assertIn('STYLE="text-align: general; font-family:Times"', normalize_page('other.htm', source))
+
+    def test_unknown_source_encoding_reports_public_path(self):
+        with self.assertRaisesRegex(ValueError, 'meet.html'):
+            normalize_page('2005/meet.html', b'<pre>\x81</pre>')
+
+
+if __name__ == '__main__':
+    unittest.main()

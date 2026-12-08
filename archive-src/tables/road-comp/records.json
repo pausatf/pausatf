@@ -1,0 +1,542 @@
+{
+  "2007-open": {
+    "rows": [
+      {
+        "layout": "roster-1",
+        "men_short": "KEVIN PIERPOINT",
+        "men_long": "MIGUEL NUCI",
+        "women_short": "MAGDALENA LEWY",
+        "women_long": "KATHERINE LINDELL"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "MICHAEL STYCZYNSKI",
+        "men_long": "MARZUKI STEVENS",
+        "women_short": "ELISSA RIEDY",
+        "women_long": "JULIA LARSON"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "BRYCE LIGHTHALL",
+        "men_long": "ENRIQUE HENRIQUEZ",
+        "women_short": "JOHANNA BONFIGLIO",
+        "women_long": "CRISTI SPAHR"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "KONRAD KNUTSEN",
+        "men_long": "NEIL GILFEDDER",
+        "women_short": "MIDORI SPERANDEO",
+        "women_long": "MAGDALENA LEWY"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "STEVEN MORENO",
+        "men_long": "BRAD POORE",
+        "women_short": "BECKI KRIEGE",
+        "women_long": "FLORA LEE"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "ALEXANDER MASON",
+        "men_long": "SCOTT PETERSON",
+        "women_short": "LAURA MELENDEZ",
+        "women_long": "KATY HOLLBACHER"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "DAVID BRONFENBRENNER",
+        "men_long": "DANIEL RHODES",
+        "women_short": "JODI DAILEY",
+        "women_long": "CAROLINE RADTKE"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "CARLOS SIQUEIROS",
+        "men_long": "DUKE BRISTOW",
+        "women_short": "ALEXANDRA BIGELOW",
+        "women_long": "CARIN WARD"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "CRAIG GAITES",
+        "men_long": "SCOTT MCCLENNAN",
+        "women_short": "BROOKE WELLS",
+        "women_long": "SARA PESCHEL"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "PATRICK BOIVIN",
+        "men_long": "GEORGE TORGUN",
+        "women_short": "MAGDALENA VISSER",
+        "women_long": "ELISSA RIEDY"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "JAMES NIELSEN",
+        "men_long": "BEN TURMAN",
+        "women_short": "STEPHANIE BAMBURY",
+        "women_long": "STEPHANIE NUNES"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "MASON MOORE",
+        "men_long": "TODD ROSE",
+        "women_short": "STEPHANIE BRUINS",
+        "women_long": "MELANIE CLELAND"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "ENRIQUE HENRIQUEZ",
+        "men_long": "CHIKARA OMINE",
+        "women_short": "AMANDA GERHARDT",
+        "women_long": "JAYMEE MARTY"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "DAN NAPIERALSKI",
+        "men_long": "DWIGHT SMITH",
+        "women_short": "KATHERINE LINDELL",
+        "women_long": "LISA CLARKE"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "STEVE IMMEL",
+        "men_long": "CHAD WORTHEN",
+        "women_short": "MELISSA SUDAN",
+        "women_long": "KATHERINE WASILENKO"
+      }
+    ]
+  },
+  "2007-master": {
+    "rows": [
+      {
+        "layout": "roster-1",
+        "men_short": "JOSE AISPURO",
+        "men_long": "JEFF TEETERS",
+        "women_short": "TANYA FREDRICKS",
+        "women_long": "LORNA THOMSON"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "TIM WALLEN",
+        "men_long": "VITAS EZERSKIS",
+        "women_short": "KAREN JEFFERS",
+        "women_long": "JANET SMITH"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "BILL BUSHNELL",
+        "men_long": "DWIGHT SMITH",
+        "women_short": "KIMBERLY FANADY",
+        "women_long": "LEILANI DUNMOYER"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "DWIGHT SMITH",
+        "men_long": "ROBERT PICKENS",
+        "women_short": "LISBET SUNSHINE",
+        "women_long": "RAMONA SCHOLZ"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "CLIFF LENTZ",
+        "men_long": "RICH HANNA",
+        "women_short": "SISSEL BERNTSEN-HEBER",
+        "women_long": "PAMELA HAYES"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "ROB ELIA",
+        "men_long": "TIM KEENAN",
+        "women_short": "LORNA THOMSON",
+        "women_long": "JENNY HITCHINGS"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "JEFFREY ADKINS",
+        "men_long": "MICHAEL WOODWARD",
+        "women_short": "INDRA HUBER",
+        "women_long": "LISBET SUNSHINE"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "JEFF HONGO",
+        "men_long": "IAIN MICKLE",
+        "women_short": "THERESA MCCOURT",
+        "women_long": "THERESA MCCOURT"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "VITAS EZERSKIS",
+        "men_long": "RICHARD JOHNSON",
+        "women_short": "LORI WRAY",
+        "women_long": "TANYA FREDRICKS"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "CARMELO RIOS",
+        "men_long": "JOSE AISPURO",
+        "women_short": "SARA FREITAS",
+        "women_long": "MARIA GLICKMAN"
+      }
+    ]
+  },
+  "2007-senior": {
+    "rows": [
+      {
+        "layout": "roster-1",
+        "men_short": "FLETCHER LESLEY",
+        "men_long": "FLETCHER LESLEY",
+        "women_short": "KAREN KUNZ",
+        "women_long": "KAREN KUNZ"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "TOM BERNHARD",
+        "men_long": "DAVID RIPP",
+        "women_short": "MARIA BRIONES",
+        "women_long": "SUE MACDONALD"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "BRIAN DAVIS",
+        "men_long": "DOUG STEEDMAN",
+        "women_short": "KIM RUPERT",
+        "women_long": "KIM RUPERT"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "DOUG STEEDMAN",
+        "men_long": "THOMAS O'CONNOR",
+        "women_short": "NANCY WANG",
+        "women_long": "JUNE MONTUORI"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "THOMAS O'CONNOR",
+        "men_long": "TOM BERNHARD",
+        "women_short": "MELINDA MORSE",
+        "women_long": "KAT POWELL"
+      }
+    ]
+  },
+  "2007-super-senior": {
+    "rows": [
+      {
+        "layout": "roster-1",
+        "men_short": "LEN GOLDMAN",
+        "men_long": "FRANKLIN RUONA",
+        "women_short": "BARBARA MILLER",
+        "women_long": "SUZANNE FRANCO"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "FRANKLIN RUONA",
+        "men_long": "PERRY HAYDEN",
+        "women_short": "SUZANNE FRANCO",
+        "women_long": "BARBARA MILLER"
+      },
+      {
+        "layout": "roster-1",
+        "men_short": "PERRY HAYDEN",
+        "men_long": "RUSS KIERNAN",
+        "women_short": "LINDA HALL",
+        "women_long": "BARBARA ELIA"
+      }
+    ]
+  },
+  "2007-veteran": {
+    "rows": [
+      {
+        "layout": "roster-1",
+        "men_short": "BERNIE HOLLANDER",
+        "men_long": "EDDIE REYNA",
+        "women_short": "PO ADAMS",
+        "women_long": "DINA TALBERT"
+      }
+    ]
+  },
+  "2007-empty-grid-1": {
+    "rows": [
+      {
+        "layout": "blank-2007",
+        "blank_rows": 562
+      }
+    ]
+  },
+  "2008-open": {
+    "rows": [
+      {
+        "layout": "roster-3",
+        "men_short": "RICHIE BOULET",
+        "men_long": "STEVE IMMEL",
+        "women_short": "MAGDALENA LEWY BOULET",
+        "women_long": "MEGHA DOSHI"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "TODD ROSE",
+        "men_long": "JOHN FRIEDMAN",
+        "women_short": "ELISSA RIEDY",
+        "women_long": "LISA CLARKE"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "PATRICK BOIVIN",
+        "men_long": "LAWRENCE BLAYLOCK",
+        "women_short": "ALLISON KERR",
+        "women_long": "SHANNON CODY"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "SEAN MARZOLF",
+        "men_long": "JONAH BACKSTROM",
+        "women_short": "BROOKE WELLS",
+        "women_long": "ALLISON KERR"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "CRISTIAN MORINICO",
+        "men_long": "TODD ROSE",
+        "women_short": "MEGAN DALY",
+        "women_long": "BROOKE MURPHY"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "STEVE IMMEL",
+        "men_long": "SERGIO REYES",
+        "women_short": "ELIZABETH GOTTLIEB",
+        "women_long": "BETSY KEEVER"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "ERIK MENCARINI",
+        "men_long": "PATRICK BOIVIN",
+        "women_short": "ALEXANDRA BIGELOW",
+        "women_long": "SUZANNE SEGESTA"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "ANDREW HILL",
+        "men_long": "RYAN NICKEL",
+        "women_short": "MELISSA SUDAN",
+        "women_long": "ELIZABETH GOTTLIEB"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "SERGIO REYES",
+        "men_long": "DUKE BRISTOW",
+        "women_short": "LINDSEY MACLISE",
+        "women_long": "KAREN RIBBLE"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "JEFF BRUINS",
+        "men_long": "CRAIG GAITES",
+        "women_short": "SHERI KIDWELL",
+        "women_long": "KIRSTEN SCHNEIDER"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "ALEXANDER MASON",
+        "men_long": "CHIKARA OMINE",
+        "women_short": "FLORA LAI",
+        "women_long": "STEPHANIE ARTIS"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "CRAIG GAITES",
+        "men_long": "NEIL GILFEDDER",
+        "women_short": "HEATHER GIBSON",
+        "women_long": "ALLISON HOWARD"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "DAN NAPIERALSKI",
+        "men_long": "BEN TURMAN",
+        "women_short": "SUZANNE SEGESTA",
+        "women_long": "JULIA LARSON"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "BRYAN CHOW",
+        "men_long": "MATHIEU DESJARDINS",
+        "women_short": "BRIDGET DUFFY",
+        "women_long": "LIZ MCMILLAN"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "KEVIN PIERPOINT",
+        "men_long": "ALEXANDER MASON",
+        "women_short": "STEPHANIE BAMBURY",
+        "women_long": "HELEN KAO"
+      }
+    ]
+  },
+  "2008-master": {
+    "rows": [
+      {
+        "layout": "roster-3",
+        "men_short": "JEFFREY ADKINS",
+        "men_long": "MICHAEL WOODWARD",
+        "women_short": "LISBET SUNSHINE",
+        "women_long": "LORNA THOMSON"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "JEFF HONGO",
+        "men_long": "VITAS EZERSKIS",
+        "women_short": "KAREN JEFFERS",
+        "women_long": "JENNY HITCHINGS"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "RAYMUNDO CRUZ",
+        "men_long": "IAIN MICKLE",
+        "women_short": "BECKI KRIEGE",
+        "women_long": "JAYMEE MARTY"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "JEFF MANN",
+        "men_long": "JEFF TEETERS",
+        "women_short": "JOAN LEWIS",
+        "women_long": "JANET SMITH"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "IAIN MICKLE",
+        "men_long": "THOM TRIMBLE",
+        "women_short": "INDRA HUBER",
+        "women_long": "LISBET SUNSHINE"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "TIM WALLEN",
+        "men_long": "TIM KEENAN",
+        "women_short": "ROSEMARIE LAGUNAS",
+        "women_long": "KAREN JEFFERS"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "VITAS EZERSKIS",
+        "men_long": "CLIFF LENTZ",
+        "women_short": "KIMBERLY FANADY",
+        "women_long": "JOAN LEWIS"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "TIM KEENAN",
+        "men_long": "JEFF MANN",
+        "women_short": "PATTI SHORE",
+        "women_long": "DEBBIE ZAKERSKI"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "MICHAEL GOTTARDI",
+        "men_long": "DWIGHT SMITH",
+        "women_short": "LORNA THOMSON",
+        "women_long": "TANYA FREDRICKS"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "JOSE AISPURO",
+        "men_long": "JOHN BLUE",
+        "women_short": "LAURA SCHMITT",
+        "women_long": "MARIA GLICKMAN"
+      }
+    ]
+  },
+  "2008-senior": {
+    "rows": [
+      {
+        "layout": "roster-3",
+        "men_short": "DENNIS KURTIS",
+        "men_long": "DOUG STEEDMAN",
+        "women_short": "MARIA BRIONES",
+        "women_long": "KAREN KUNZ"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "TOM O'REILLY",
+        "men_long": "THOMAS O'CONNOR",
+        "women_short": "KAREN KUNZ",
+        "women_long": "MEREDITH MILLS"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "TOM BERNHARD",
+        "men_long": "BRIAN DAVIS",
+        "women_short": "MEREDITH MILLS",
+        "women_long": "TONI MILLER"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "MICHAEL HOUAR",
+        "men_long": "JOHN YAMAGATA",
+        "women_short": "DONNA CHAN",
+        "women_long": "SUE MACDONALD"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "DOUG STEEDMAN",
+        "men_long": "DENNIS KURTIS",
+        "women_short": "MELINDA MORSE",
+        "women_long": "TERRELL BARRY"
+      }
+    ]
+  },
+  "2008-super-senior": {
+    "rows": [
+      {
+        "layout": "roster-3",
+        "men_short": "FRANKLIN RUONA",
+        "men_long": "CHUCK MACDONALD",
+        "women_short": "BARBARA MILLER",
+        "women_long": "DIANNE ANDERSON"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "PERRY HAYDEN",
+        "men_long": "FRANKLIN RUONA",
+        "women_short": "LAURY FISHER",
+        "women_long": "JESSIE STRATTON"
+      },
+      {
+        "layout": "roster-3",
+        "men_short": "FRED MARTIN",
+        "men_long": "JOE HURTADO",
+        "women_short": "JESSIE STRATTON",
+        "women_long": "SUZANNE FRANCO"
+      }
+    ]
+  },
+  "2008-veteran": {
+    "rows": [
+      {
+        "layout": "roster-3",
+        "men_short": "BERNIE HOLLANDER",
+        "men_long": "EDDIE REYNA",
+        "women_short": "NOVA POFF",
+        "women_long": "PO ADAMS"
+      }
+    ]
+  },
+  "2008-empty-grid-1": {
+    "rows": [
+      {
+        "layout": "blank-2008",
+        "blank_rows": 154
+      }
+    ]
+  },
+  "2008-empty-grid-2": {
+    "rows": [
+      {
+        "layout": "blank-2008",
+        "blank_rows": 408
+      }
+    ]
+  }
+}

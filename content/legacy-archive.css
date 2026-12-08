@@ -1,0 +1,64 @@
+/* Minimal responsive defaults for PAUSATF legacy static archive (1994-2009) */
+html {
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 1rem auto;
+  padding: 0 1rem;
+  max-width: 1100px;
+  line-height: 1.5;
+}
+
+pre {
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+table {
+  max-width: 100%;
+}
+
+/* Preserve the presentation of the original HTML font sizes and colors. */
+:where(.archive-font-small) {
+  font-size: small;
+}
+
+:where(.archive-font-white) {
+  color: white;
+}
+
+:where(.archive-font-black) {
+  color: black;
+}
+
+/* Keep the appearance of data cells that supplied existing row or column labels. */
+:where(th[data-archive-cell]) {
+  font-weight: inherit;
+}
+
+:where(th[data-archive-cell]:not([align])) {
+  text-align: inherit;
+}
+
+/* Supply column names to assistive technology in legacy results without a heading row. */
+.archive-visually-hidden,
+.archive-table-labels {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

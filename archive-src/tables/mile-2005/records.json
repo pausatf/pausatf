@@ -1,0 +1,3160 @@
+{
+  "fred-martin": {
+    "rows": [
+      {
+        "layout": "result-7",
+        "place": "1",
+        "athlete": "Fred Martin",
+        "city": "El Dorado Hills",
+        "state": "CA",
+        "age": "61",
+        "split_excel": "1.8819444444444445E-3",
+        "split": "02:42.6",
+        "finish_excel": "3.7824074074074075E-3",
+        "finish": "05:26.8",
+        "pace": "5:26/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "2",
+        "athlete": "Len Goldman",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "60",
+        "split_excel": "1.9675925925925928E-3",
+        "split": "02:50.0",
+        "finish_excel": "3.944444444444444E-3",
+        "finish": "05:40.8",
+        "pace": "5:40/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "3",
+        "athlete": "Dick Chimenti",
+        "city": "Sonora",
+        "state": "CA",
+        "age": "62",
+        "split_excel": "2.0653935185185185E-3",
+        "split": "02:58.4",
+        "finish_excel": "4.0856481481481481E-3",
+        "finish": "05:53.0",
+        "pace": "5:53/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "4",
+        "athlete": "Ernest Takahashi",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "60",
+        "split_excel": "2.0312500000000001E-3",
+        "split": "02:55.5",
+        "finish_excel": "4.092592592592593E-3",
+        "finish": "05:53.6",
+        "pace": "5:53/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "5",
+        "athlete": "John Darlington",
+        "city": "Nevada City",
+        "state": "CA",
+        "age": "60",
+        "split_excel": "2.0706018518518517E-3",
+        "split": "02:58.9",
+        "finish_excel": "4.1342592592592594E-3",
+        "finish": "05:57.2",
+        "pace": "5:57/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "6",
+        "athlete": "Robert Gormley",
+        "city": "Moraga",
+        "state": "CA",
+        "age": "63",
+        "split_excel": "2.1099537037037037E-3",
+        "split": "03:02.3",
+        "finish_excel": "4.1643518518518514E-3",
+        "finish": "05:59.8",
+        "pace": "5:59/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "7",
+        "athlete": "Dan Alarid",
+        "city": "Elk Grove",
+        "state": "CA",
+        "age": "62",
+        "split_excel": "2.1070601851851853E-3",
+        "split": "03:02.1",
+        "finish_excel": "4.2094907407407402E-3",
+        "finish": "06:03.7",
+        "pace": "6:03/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "8",
+        "athlete": "Joe Hurtado",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "age": "64",
+        "split_excel": "2.1342592592592589E-3",
+        "split": "03:04.4",
+        "finish_excel": "4.2488425925925923E-3",
+        "finish": "06:07.1",
+        "pace": "6:07/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "9",
+        "athlete": "Robert Schmitt",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "age": "63",
+        "split_excel": "2.2118055555555558E-3",
+        "split": "03:11.1",
+        "finish_excel": "4.3518518518518515E-3",
+        "finish": "06:16.0",
+        "pace": "6:16/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "10",
+        "athlete": "Joel Contreras",
+        "city": "Carmichael",
+        "state": "CA",
+        "age": "61",
+        "split_excel": "2.2731481481481483E-3",
+        "split": "03:16.4",
+        "finish_excel": "4.6666666666666671E-3",
+        "finish": "06:43.2",
+        "pace": "6:43/M"
+      },
+      {
+        "layout": "result-31",
+        "place": "11",
+        "athlete": "Donovan Turner",
+        "age": "61",
+        "split_excel": "2.4085648148148148E-3",
+        "split": "03:28.1",
+        "finish_excel": "4.9328703703703704E-3",
+        "finish": "07:06.2",
+        "pace": "7:06/M"
+      }
+    ]
+  },
+  "neal-chappell": {
+    "rows": [
+      {
+        "layout": "result-7",
+        "place": "1",
+        "athlete": "Neal Chappell",
+        "city": "Stateline",
+        "state": "NV",
+        "age": "66",
+        "split_excel": "2.0850694444444445E-3",
+        "split": "03:00.2",
+        "finish_excel": "4.1990740740740747E-3",
+        "finish": "06:02.8",
+        "pace": "6:02/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "2",
+        "athlete": "Al Shook",
+        "city": "Nevada City",
+        "state": "CA",
+        "age": "65",
+        "split_excel": "2.1105324074074073E-3",
+        "split": "03:02.4",
+        "finish_excel": "4.2523148148148147E-3",
+        "finish": "06:07.4",
+        "pace": "6:07/M"
+      },
+      {
+        "layout": "result-31",
+        "place": "3",
+        "athlete": "Jeremy Lys",
+        "age": "67",
+        "split_excel": "2.1782407407407406E-3",
+        "split": "03:08.2",
+        "finish_excel": "4.2951388888888891E-3",
+        "finish": "06:11.1",
+        "pace": "6:11/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "4",
+        "athlete": "Jim Fischer",
+        "city": "Carmichael",
+        "state": "CA",
+        "age": "65",
+        "split_excel": "2.2164351851851854E-3",
+        "split": "03:11.5",
+        "finish_excel": "4.5092592592592589E-3",
+        "finish": "06:29.6",
+        "pace": "6:29/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "5",
+        "athlete": "Ken Noel",
+        "city": "San Jose",
+        "state": "CA",
+        "age": "67",
+        "split_excel": "2.3101851851851851E-3",
+        "split": "03:19.6",
+        "finish_excel": "4.7743055555555551E-3",
+        "finish": "06:52.5",
+        "pace": "6:52/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "6",
+        "athlete": "Ross Franco",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "66",
+        "split_excel": "2.7222222222222218E-3",
+        "split": "03:55.2",
+        "finish_excel": "5.6388888888888886E-3",
+        "finish": "08:07.2",
+        "pace": "8:07/M"
+      }
+    ]
+  },
+  "sam-hirabayashi": {
+    "rows": [
+      {
+        "layout": "result-6",
+        "place": "2",
+        "athlete": "Sam Hirabayashi",
+        "city": "San Rafael",
+        "state": "CA",
+        "age": "78",
+        "split_excel": "2.3709490740740739E-3",
+        "split": "03:24.8",
+        "finish_excel": "4.9861111111111104E-3",
+        "finish": "07:10.8",
+        "pace": "7:10/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "3",
+        "athlete": "William Flodberg",
+        "city": "San Martin",
+        "state": "CA",
+        "age": "71",
+        "split_excel": "2.4733796296296296E-3",
+        "split": "03:33.7",
+        "finish_excel": "5.0648148148148145E-3",
+        "finish": "07:17.6",
+        "pace": "7:17/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "4",
+        "athlete": "Ed Reyna",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "age": "74",
+        "split_excel": "2.8096064814814819E-3",
+        "split": "04:02.8",
+        "finish_excel": "5.7175925925925927E-3",
+        "finish": "08:14.0",
+        "pace": "8:14/M"
+      },
+      {
+        "layout": "result-7",
+        "place": "5",
+        "athlete": "Phil Phythian",
+        "city": "Mill Valley",
+        "state": "CA",
+        "age": "71",
+        "split_excel": "2.8043981481481479E-3",
+        "split": "04:02.3",
+        "finish_excel": "5.7916666666666663E-3",
+        "finish": "08:20.4",
+        "pace": "8:20/M"
+      },
+      {
+        "layout": "result-6",
+        "place": "6",
+        "athlete": "George Billingsley",
+        "city": "Loomis",
+        "state": "CA",
+        "age": "83",
+        "split_excel": "3.6498842592592594E-3",
+        "split": "05:15.4",
+        "finish_excel": "7.3298611111111108E-3",
+        "finish": "10:33.3",
+        "pace": "10:33/M"
+      }
+    ]
+  },
+  "melinda-morse": {
+    "rows": [
+      {
+        "layout": "result-1",
+        "place": "1",
+        "athlete": "Melinda Morse",
+        "city": "San Ramon",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "2.0405092592592593E-3",
+        "split": "02:56.3",
+        "finish_excel": "4.2349537037037034E-3",
+        "finish": "06:05.9",
+        "pace": "6:05/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "2",
+        "athlete": "Cindy Scott",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "2.0740740740740741E-3",
+        "split": "02:59.2",
+        "finish_excel": "4.2696759259259259E-3",
+        "finish": "06:08.9",
+        "pace": "6:08/M"
+      },
+      {
+        "layout": "result-32",
+        "place": "3",
+        "athlete": "Kim Upert",
+        "age": "50",
+        "split_excel": "2.1984953703703706E-3",
+        "split": "03:10.0",
+        "finish_excel": "4.4594907407407404E-3",
+        "finish": "06:25.3",
+        "pace": "6:25/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "4",
+        "athlete": "Charlene Bayles",
+        "city": "Concord",
+        "state": "CA",
+        "age": "54",
+        "split_excel": "2.3611111111111111E-3",
+        "split": "03:24.0",
+        "finish_excel": "4.8495370370370368E-3",
+        "finish": "06:59.0",
+        "pace": "6:59/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "5",
+        "athlete": "Nancy Wang",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "2.3929398148148148E-3",
+        "split": "03:26.7",
+        "finish_excel": "4.9143518518518512E-3",
+        "finish": "07:04.6",
+        "pace": "7:04/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "6",
+        "athlete": "Patricia Mohr",
+        "city": "Citrus Heights",
+        "state": "CA",
+        "age": "51",
+        "split_excel": "2.7268518518518518E-3",
+        "split": "03:55.6",
+        "finish_excel": "5.5046296296296301E-3",
+        "finish": "07:55.6",
+        "pace": "7:55/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "7",
+        "athlete": "Racquel Smith",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "52",
+        "split_excel": "2.7667824074074075E-3",
+        "split": "03:59.0",
+        "finish_excel": "5.5995370370370357E-3",
+        "finish": "08:03.8",
+        "pace": "8:03/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "8",
+        "athlete": "Karen Fischer",
+        "city": "Carmichael",
+        "state": "CA",
+        "age": "52",
+        "split_excel": "2.7916666666666663E-3",
+        "split": "04:01.2",
+        "finish_excel": "5.7280092592592591E-3",
+        "finish": "08:14.9",
+        "pace": "8:14/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "9",
+        "athlete": "Lesa Havert",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "52",
+        "split_excel": "2.8796296296296296E-3",
+        "split": "04:08.8",
+        "finish_excel": "5.8888888888888888E-3",
+        "finish": "08:28.8",
+        "pace": "8:28/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "10",
+        "athlete": "Carolyn Leung",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "51",
+        "split_excel": "2.9299768518518516E-3",
+        "split": "04:13.1",
+        "finish_excel": "6.092592592592593E-3",
+        "finish": "08:46.4",
+        "pace": "8:46/M"
+      }
+    ]
+  },
+  "irene-herman": {
+    "rows": [
+      {
+        "layout": "result-19",
+        "place": "1",
+        "athlete": "Irene Herman",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "55",
+        "split_excel": "2.4265046296296296E-3",
+        "split": "03:29.6",
+        "finish_excel": "4.7858796296296295E-3",
+        "finish": "06:53.5",
+        "pace": "6:53/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "2",
+        "athlete": "Yvonne Nickel",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "56",
+        "split_excel": "2.5214120370370369E-3",
+        "split": "03:37.8",
+        "finish_excel": "5.0486111111111105E-3",
+        "finish": "07:16.2",
+        "pace": "7:16/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "3",
+        "athlete": "Heather Bracken",
+        "city": "Citrus Heights",
+        "state": "CA",
+        "age": "57",
+        "split_excel": "2.6342592592592594E-3",
+        "split": "03:47.6",
+        "finish_excel": "5.3298611111111107E-3",
+        "finish": "07:40.5",
+        "pace": "7:40/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "4",
+        "athlete": "Jeanne Olson",
+        "city": "Dublin",
+        "state": "CA",
+        "age": "58",
+        "split_excel": "2.9450231481481484E-3",
+        "split": "04:14.5",
+        "finish_excel": "6.0729166666666666E-3",
+        "finish": "08:44.7",
+        "pace": "8:44/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "5",
+        "athlete": "Claire Hanamoto",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "56",
+        "split_excel": "3.0792824074074077E-3",
+        "split": "04:26.1",
+        "finish_excel": "6.300925925925926E-3",
+        "finish": "09:04.4",
+        "pace": "9:04/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "6",
+        "athlete": "Candy Lane",
+        "city": "Citrus Heights",
+        "state": "CA",
+        "age": "55",
+        "split_excel": "3.243634259259259E-3",
+        "split": "04:40.2",
+        "finish_excel": "6.9571759259259257E-3",
+        "finish": "10:01.1",
+        "pace": "10:01/M"
+      }
+    ]
+  },
+  "shirley-matson": {
+    "rows": [
+      {
+        "layout": "result-1",
+        "place": "1",
+        "athlete": "Shirley Matson",
+        "city": "Larkspur",
+        "state": "CA",
+        "age": "64",
+        "split_excel": "2.0960648148148149E-3",
+        "split": "03:01.1",
+        "finish_excel": "4.2800925925925923E-3",
+        "finish": "06:09.8",
+        "pace": "6:09/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "2",
+        "athlete": "Laury Fisher",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "60",
+        "split_excel": "2.4560185185185184E-3",
+        "split": "03:32.2",
+        "finish_excel": "4.9305555555555552E-3",
+        "finish": "07:06.0",
+        "pace": "7:06/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "3",
+        "athlete": "Rusty Barnett",
+        "city": "El Dorado Hills",
+        "state": "CA",
+        "age": "63",
+        "split_excel": "2.6140046296296298E-3",
+        "split": "03:45.9",
+        "finish_excel": "5.2905092592592587E-3",
+        "finish": "07:37.1",
+        "pace": "7:37/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "4",
+        "athlete": "Suzanne Franco",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "63",
+        "split_excel": "2.6278935185185186E-3",
+        "split": "03:47.0",
+        "finish_excel": "5.3541666666666668E-3",
+        "finish": "07:42.6",
+        "pace": "7:42/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "5",
+        "athlete": "Linda Hall",
+        "city": "Davis",
+        "state": "CA",
+        "age": "61",
+        "split_excel": "2.9212962962962964E-3",
+        "split": "04:12.4",
+        "finish_excel": "5.9120370370370377E-3",
+        "finish": "08:30.8",
+        "pace": "8:30/M"
+      }
+    ]
+  },
+  "eve-pell": {
+    "rows": [
+      {
+        "layout": "result-1",
+        "place": "1",
+        "athlete": "Eve Pell",
+        "city": "Mill Valley",
+        "state": "CA",
+        "age": "68",
+        "split_excel": "2.4131944444444444E-3",
+        "split": "03:28.5",
+        "finish_excel": "4.8067129629629632E-3",
+        "finish": "06:55.3",
+        "pace": "6:55/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "2",
+        "athlete": "Vicki Bigelow",
+        "city": "San Lorenzo",
+        "state": "CA",
+        "age": "69",
+        "split_excel": "2.4346064814814816E-3",
+        "split": "03:30.4",
+        "finish_excel": "4.9375E-3",
+        "finish": "07:06.6",
+        "pace": "7:06/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "3",
+        "athlete": "Nova Poff",
+        "city": "Davis",
+        "state": "CA",
+        "age": "68",
+        "split_excel": "2.7025462962962962E-3",
+        "split": "03:53.5",
+        "finish_excel": "5.5000000000000005E-3",
+        "finish": "07:55.2",
+        "pace": "7:55/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "4",
+        "athlete": "Florence Fong",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "68",
+        "split_excel": "2.9924768518518521E-3",
+        "split": "04:18.5",
+        "finish_excel": "6.5023148148148149E-3",
+        "finish": "09:21.8",
+        "pace": "9:21/M"
+      }
+    ]
+  },
+  "po-adams": {
+    "rows": [
+      {
+        "layout": "result-19",
+        "place": "1",
+        "athlete": "PO Adams",
+        "city": "Carmichael",
+        "state": "CA",
+        "age": "81",
+        "split_excel": "4.0370370370370369E-3",
+        "split": "05:48.8",
+        "finish_excel": "8.2650462962962964E-3",
+        "finish": "11:54.1",
+        "pace": "11:54/M"
+      }
+    ]
+  },
+  "arthur-beckert": {
+    "rows": [
+      {
+        "layout": "result-3",
+        "place": "1",
+        "athlete": "Arthur Beckert",
+        "city": "Mill Valley",
+        "state": "CA",
+        "age": "54",
+        "split_excel": "1.765046296296296E-3",
+        "split": "02:32.5",
+        "finish_excel": "3.4872685185185185E-3",
+        "finish": "05:01.3",
+        "pace": "5:01/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "2",
+        "athlete": "Lloyd Stephenson",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "1.759837962962963E-3",
+        "split": "02:32.1",
+        "finish_excel": "3.5277777777777777E-3",
+        "finish": "05:04.8",
+        "pace": "5:04/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "3",
+        "athlete": "Tom Bernhard",
+        "city": "Fremont",
+        "state": "CA",
+        "age": "54",
+        "split_excel": "1.8263888888888887E-3",
+        "split": "02:37.8",
+        "finish_excel": "3.6249999999999998E-3",
+        "finish": "05:13.2",
+        "pace": "5:13/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "4",
+        "athlete": "Bobby Carpenter",
+        "age": "50",
+        "split_excel": "1.7876157407407407E-3",
+        "split": "02:34.4",
+        "finish_excel": "3.646990740740741E-3",
+        "finish": "05:15.1",
+        "pace": "5:15/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "5",
+        "athlete": "Doug Steedman",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "1.8142361111111111E-3",
+        "split": "02:36.7",
+        "finish_excel": "3.6539351851851854E-3",
+        "finish": "05:15.7",
+        "pace": "5:15/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "6",
+        "athlete": "Bob Sferra",
+        "age": "52",
+        "split_excel": "1.8489583333333335E-3",
+        "split": "02:39.8",
+        "finish_excel": "3.6851851851851854E-3",
+        "finish": "05:18.4",
+        "pace": "5:18/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "7",
+        "athlete": "Randell Sturgeon",
+        "city": "Folsom",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "1.8275462962962965E-3",
+        "split": "02:37.9",
+        "finish_excel": "3.7349537037037034E-3",
+        "finish": "05:22.7",
+        "pace": "5:22/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "8",
+        "athlete": "David Ripp",
+        "city": "San Rafael",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "1.8611111111111109E-3",
+        "split": "02:40.8",
+        "finish_excel": "3.7696759259259263E-3",
+        "finish": "05:25.7",
+        "pace": "5:25/M"
+      },
+      {
+        "layout": "result-20",
+        "place": "9",
+        "athlete": "Michael Lotter",
+        "age": "51",
+        "split_excel": "1.8547453703703703E-3",
+        "split": "02:40.3",
+        "finish_excel": "3.7789351851851851E-3",
+        "finish": "05:26.5",
+        "pace": "5:26/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "10",
+        "athlete": "Craighton Chin",
+        "age": "50",
+        "split_excel": "1.9074074074074074E-3",
+        "split": "02:44.8",
+        "finish_excel": "3.8055555555555555E-3",
+        "finish": "05:28.8",
+        "pace": "5:28/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "11",
+        "athlete": "Jim Bordoni",
+        "city": "Los Altos",
+        "state": "CA",
+        "age": "52",
+        "split_excel": "1.96412037037037E-3",
+        "split": "02:49.7",
+        "finish_excel": "3.8356481481481484E-3",
+        "finish": "05:31.4",
+        "pace": "5:31/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "12",
+        "athlete": "Paul Tjogas",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "52",
+        "split_excel": "1.8761574074074073E-3",
+        "split": "02:42.1",
+        "finish_excel": "3.8518518518518524E-3",
+        "finish": "05:32.8",
+        "pace": "5:32/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "13",
+        "athlete": "Bill Brusher",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "1.8940972222222224E-3",
+        "split": "02:43.7",
+        "finish_excel": "3.863425925925926E-3",
+        "finish": "05:33.8",
+        "pace": "5:33/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "14",
+        "athlete": "Michael Rossi",
+        "age": "50",
+        "split_excel": "1.9988425925925924E-3",
+        "split": "02:52.7",
+        "finish_excel": "3.9351851851851857E-3",
+        "finish": "05:40.0",
+        "pace": "5:40/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "15",
+        "athlete": "Hank Beal",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "1.9710648148148148E-3",
+        "split": "02:50.3",
+        "finish_excel": "3.9583333333333337E-3",
+        "finish": "05:42.0",
+        "pace": "5:42/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "16",
+        "athlete": "Neil Gelblum",
+        "city": "Cupertino",
+        "state": "CA",
+        "age": "54",
+        "split_excel": "1.9247685185185184E-3",
+        "split": "02:46.3",
+        "finish_excel": "3.9641203703703705E-3",
+        "finish": "05:42.5",
+        "pace": "5:42/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "17",
+        "athlete": "Gary Camp",
+        "city": "Fair Oaks",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "1.9971064814814816E-3",
+        "split": "02:52.5",
+        "finish_excel": "3.9965277777777777E-3",
+        "finish": "05:45.3",
+        "pace": "5:45/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "18",
+        "athlete": "Hana Lawson",
+        "age": "50",
+        "split_excel": "1.9484953703703704E-3",
+        "split": "02:48.3",
+        "finish_excel": "4.0324074074074073E-3",
+        "finish": "05:48.4",
+        "pace": "5:48/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "19",
+        "athlete": "Steve Pass",
+        "city": "Folsom",
+        "state": "CA",
+        "age": "54",
+        "split_excel": "2.0625000000000001E-3",
+        "split": "02:58.2",
+        "finish_excel": "4.0520833333333338E-3",
+        "finish": "05:50.1",
+        "pace": "5:50/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "20",
+        "athlete": "Bob Fredenburg",
+        "age": "52",
+        "split_excel": "2.0098379629629628E-3",
+        "split": "02:53.6",
+        "finish_excel": "4.0625000000000001E-3",
+        "finish": "05:51.0",
+        "pace": "5:51/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "21",
+        "athlete": "Michael Lieberman",
+        "city": "San Rafael",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "2.0179398148148149E-3",
+        "split": "02:54.4",
+        "finish_excel": "4.0671296296296297E-3",
+        "finish": "05:51.4",
+        "pace": "5:51/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "22",
+        "athlete": "Stephen Tjonpiangi",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "50",
+        "split_excel": "2.0584490740740741E-3",
+        "split": "02:57.8",
+        "finish_excel": "4.0775462962962961E-3",
+        "finish": "05:52.3",
+        "pace": "5:52/M"
+      },
+      {
+        "layout": "result-20",
+        "place": "23",
+        "athlete": "Larry Brennan",
+        "age": "50",
+        "split_excel": "1.9537037037037036E-3",
+        "split": "02:48.8",
+        "finish_excel": "4.1122685185185186E-3",
+        "finish": "05:55.3",
+        "pace": "5:55/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "24",
+        "athlete": "Parker White",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "2.1064814814814813E-3",
+        "split": "03:02.0",
+        "finish_excel": "4.2870370370370371E-3",
+        "finish": "06:10.4",
+        "pace": "6:10/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "25",
+        "athlete": "Dave Ahn",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "age": "52",
+        "split_excel": "2.1255787037037037E-3",
+        "split": "03:03.6",
+        "finish_excel": "4.3773148148148148E-3",
+        "finish": "06:18.2",
+        "pace": "6:18/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "26",
+        "athlete": "Julios Ratti",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "54",
+        "split_excel": "2.2141203703703702E-3",
+        "split": "03:11.3",
+        "finish_excel": "4.4456018518518516E-3",
+        "finish": "06:24.1",
+        "pace": "6:24/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "27",
+        "athlete": "James Manley",
+        "city": "Vacaville",
+        "state": "CA",
+        "age": "53",
+        "split_excel": "2.1533564814814814E-3",
+        "split": "03:06.0",
+        "finish_excel": "4.4687499999999996E-3",
+        "finish": "06:26.1",
+        "pace": "6:26/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "28",
+        "athlete": "Jim Glickman",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "51",
+        "split_excel": "2.2343749999999998E-3",
+        "split": "03:13.0",
+        "finish_excel": "4.526620370370371E-3",
+        "finish": "06:31.1",
+        "pace": "6:31/M"
+      },
+      {
+        "layout": "result-20",
+        "place": "29",
+        "athlete": "James Smith",
+        "age": "53",
+        "split_excel": "2.2471064814814814E-3",
+        "split": "03:14.1",
+        "finish_excel": "4.7222222222222223E-3",
+        "finish": "06:48.0",
+        "pace": "6:48/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "30",
+        "athlete": "Bruce Heard",
+        "age": "51",
+        "split_excel": "2.4236111111111112E-3",
+        "split": "03:29.4",
+        "finish_excel": "5.3518518518518516E-3",
+        "finish": "07:42.4",
+        "pace": "7:42/M"
+      }
+    ]
+  },
+  "jim-gorman": {
+    "rows": [
+      {
+        "layout": "result-3",
+        "place": "1",
+        "athlete": "Jim Gorman",
+        "city": "Palo Alto",
+        "state": "CA",
+        "age": "56",
+        "split_excel": "1.7586805555555552E-3",
+        "split": "02:31.9",
+        "finish_excel": "3.5092592592592593E-3",
+        "finish": "05:03.2",
+        "pace": "5:03/M"
+      },
+      {
+        "layout": "result-8",
+        "place": "2",
+        "athlete": "Don Paul",
+        "age": "55",
+        "split_excel": "1.7679398148148149E-3",
+        "split": "02:32.8",
+        "finish_excel": "3.5509259259259261E-3",
+        "finish": "05:06.8",
+        "pace": "5:06/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "3",
+        "athlete": "Don Porteous",
+        "city": "Alameda",
+        "state": "CA",
+        "age": "59",
+        "split_excel": "1.7870370370370368E-3",
+        "split": "02:34.4",
+        "finish_excel": "3.6608796296296298E-3",
+        "finish": "05:16.3",
+        "pace": "5:16/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "4",
+        "athlete": "Bill Dunn",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "age": "57",
+        "split_excel": "1.883101851851852E-3",
+        "split": "02:42.7",
+        "finish_excel": "3.7951388888888891E-3",
+        "finish": "05:27.9",
+        "pace": "5:27/M"
+      },
+      {
+        "layout": "result-20",
+        "place": "5",
+        "athlete": "Danny Moon",
+        "age": "57",
+        "split_excel": "1.943287037037037E-3",
+        "split": "02:47.9",
+        "finish_excel": "3.8472222222222224E-3",
+        "finish": "05:32.4",
+        "pace": "5:32/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "6",
+        "athlete": "Ron Kiyono",
+        "city": "Union City",
+        "state": "CA",
+        "age": "57",
+        "split_excel": "1.9236111111111112E-3",
+        "split": "02:46.2",
+        "finish_excel": "3.8530092592592596E-3",
+        "finish": "05:32.9",
+        "pace": "5:32/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "7",
+        "athlete": "John Yamagata",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "55",
+        "split_excel": "1.9965277777777781E-3",
+        "split": "02:52.5",
+        "finish_excel": "4.0092592592592593E-3",
+        "finish": "05:46.4",
+        "pace": "5:46/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "8",
+        "athlete": "Dan Ramos",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "55",
+        "split_excel": "1.9085648148148145E-3",
+        "split": "02:44.9",
+        "finish_excel": "4.0162037037037033E-3",
+        "finish": "05:47.0",
+        "pace": "5:47/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "9",
+        "athlete": "Mark Goldman",
+        "city": "Cupertino",
+        "state": "CA",
+        "age": "55",
+        "split_excel": "2.0092592592592597E-3",
+        "split": "02:53.6",
+        "finish_excel": "4.0555555555555553E-3",
+        "finish": "05:50.4",
+        "pace": "5:50/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "10",
+        "athlete": "Arnold Utterback",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "59",
+        "split_excel": "2.0758101851851853E-3",
+        "split": "02:59.4",
+        "finish_excel": "4.1296296296296298E-3",
+        "finish": "05:56.8",
+        "pace": "5:56/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "11",
+        "athlete": "Vincent Scally",
+        "city": "Gold River",
+        "state": "CA",
+        "age": "57",
+        "split_excel": "2.1238425925925925E-3",
+        "split": "03:03.5",
+        "finish_excel": "4.2013888888888891E-3",
+        "finish": "06:03.0",
+        "pace": "6:03/M"
+      },
+      {
+        "layout": "result-4",
+        "place": "12",
+        "athlete": "Michael Dziedzic",
+        "city": "Sonoma",
+        "state": "CA",
+        "age": "55",
+        "split_excel": "2.1643518518518518E-3",
+        "split": "03:07.0",
+        "finish_excel": "4.5532407407407405E-3",
+        "finish": "06:33.4",
+        "pace": "6:33/M"
+      },
+      {
+        "layout": "result-3",
+        "place": "13",
+        "athlete": "Tom Bennett",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "57",
+        "split_excel": "2.2783564814814815E-3",
+        "split": "03:16.8",
+        "finish_excel": "4.7407407407407407E-3",
+        "finish": "06:49.6",
+        "pace": "6:49/M"
+      }
+    ]
+  },
+  "bill-bushnell": {
+    "rows": [
+      {
+        "layout": "result-9",
+        "place": "1",
+        "athlete": "Bill Bushnell",
+        "city": "Larkspur",
+        "state": "CA",
+        "age": "40",
+        "split_excel": "1.6319444444444445E-3",
+        "split": "02:21.0",
+        "finish_excel": "3.1909722222222218E-3",
+        "finish": "04:35.7",
+        "pace": "4:35/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-5",
+        "place": "2",
+        "athlete": "Jose P. Aispuro",
+        "city": "Freedom",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "1.6400462962962963E-3",
+        "split": "02:21.7",
+        "finish_excel": "3.2430555555555559E-3",
+        "finish": "04:40.2",
+        "pace": "4:40/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "robert-pickens": {
+    "rows": [
+      {
+        "layout": "result-10",
+        "place": "4",
+        "athlete": "Robert Pickens",
+        "city": "Campbell",
+        "state": "CA",
+        "age": "44",
+        "split_excel": "1.6261574074074075E-3",
+        "split": "02:20.5",
+        "finish_excel": "3.2847222222222223E-3",
+        "finish": "04:43.8",
+        "pace": "4:43/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-9",
+        "place": "5",
+        "athlete": "Vitas Ezerskis",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "44",
+        "split_excel": "1.6533564814814816E-3",
+        "split": "02:22.9",
+        "finish_excel": "3.3356481481481483E-3",
+        "finish": "04:48.2",
+        "pace": "4:48/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-5",
+        "place": "6",
+        "athlete": "Jeff Hongo",
+        "city": "Campbell",
+        "state": "CA",
+        "age": "40",
+        "split_excel": "1.6440972222222224E-3",
+        "split": "02:22.1",
+        "finish_excel": "3.3761574074074071E-3",
+        "finish": "04:51.7",
+        "pace": "4:51/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "tim-keenan": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "7",
+        "athlete": "Tim Keenan",
+        "city": "Walnut Creek",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "1.7025462962962964E-3",
+        "split": "02:27.1",
+        "finish_excel": "3.3877314814814816E-3",
+        "finish": "04:52.7",
+        "pace": "4:52/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-10",
+        "place": "8",
+        "athlete": "Alan Dehlinger",
+        "city": "Reno",
+        "state": "NV",
+        "age": "44",
+        "split_excel": "1.6707175925925926E-3",
+        "split": "02:24.4",
+        "finish_excel": "3.394675925925926E-3",
+        "finish": "04:53.3",
+        "pace": "4:53/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-9",
+        "place": "9",
+        "athlete": "Dan Mancini",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "1.6799768518518518E-3",
+        "split": "02:25.1",
+        "finish_excel": "3.4016203703703704E-3",
+        "finish": "04:53.9",
+        "pace": "4:53/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-5",
+        "place": "10",
+        "athlete": "Paul Kivela",
+        "city": "Green Valley",
+        "state": "CA",
+        "age": "40",
+        "split_excel": "1.6516203703703704E-3",
+        "split": "02:22.7",
+        "finish_excel": "3.4247685185185184E-3",
+        "finish": "04:55.9",
+        "pace": "4:55/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "don-stewart": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "11",
+        "athlete": "Don Stewart",
+        "city": "Sebastopol",
+        "state": "CA",
+        "age": "44",
+        "split_excel": "1.7320601851851852E-3",
+        "split": "02:29.7",
+        "finish_excel": "3.472222222222222E-3",
+        "finish": "05:00.0",
+        "pace": "5:00/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "john-blue": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "14",
+        "athlete": "John Blue",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "1.7690972222222223E-3",
+        "split": "02:32.8",
+        "finish_excel": "3.5937500000000002E-3",
+        "finish": "05:10.5",
+        "pace": "5:10/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-10",
+        "place": "15",
+        "athlete": "Tim Beamesderfer",
+        "city": "Fair Oaks",
+        "state": "CA",
+        "age": "40",
+        "split_excel": "1.761574074074074E-3",
+        "split": "02:32.2",
+        "finish_excel": "3.6168981481481482E-3",
+        "finish": "05:12.5",
+        "pace": "5:12/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-9",
+        "place": "16",
+        "athlete": "Peter Kirk",
+        "city": "Santa Rosa",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "1.8472222222222223E-3",
+        "split": "02:39.6",
+        "finish_excel": "3.6712962962962962E-3",
+        "finish": "05:17.2",
+        "pace": "5:17/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-5",
+        "place": "17",
+        "athlete": "Tyler Abbott",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "44",
+        "split_excel": "1.8506944444444445E-3",
+        "split": "02:39.9",
+        "finish_excel": "3.7326388888888891E-3",
+        "finish": "05:22.5",
+        "pace": "5:22/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "andrew-hitchings": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "18",
+        "athlete": "Andrew Hitchings",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "1.8877314814814816E-3",
+        "split": "02:43.1",
+        "finish_excel": "3.7754629629629631E-3",
+        "finish": "05:26.2",
+        "pace": "5:26/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-10",
+        "place": "19",
+        "athlete": "Jack Youngren",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "42",
+        "split_excel": "1.8709490740740741E-3",
+        "split": "02:41.7",
+        "finish_excel": "3.8321759259259259E-3",
+        "finish": "05:31.1",
+        "pace": "5:31/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-21",
+        "place": "20",
+        "athlete": "Alfredo Ortiz",
+        "age": "40",
+        "split_excel": "1.7511574074074072E-3",
+        "split": "02:31.3",
+        "finish_excel": "3.8738425925925924E-3",
+        "finish": "05:34.7",
+        "pace": "5:34/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-5",
+        "place": "21",
+        "athlete": "Kristian Petersen",
+        "city": "Elverta",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "1.9149305555555558E-3",
+        "split": "02:45.5",
+        "finish_excel": "3.8854166666666668E-3",
+        "finish": "05:35.7",
+        "pace": "5:35/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "clark-whitten": {
+    "rows": [
+      {
+        "layout": "result-26",
+        "place": "22",
+        "athlete": "Clark Whitten",
+        "age": "41",
+        "split_excel": "1.920138888888889E-3",
+        "split": "02:45.9",
+        "finish_excel": "3.9305555555555561E-3",
+        "finish": "05:39.6",
+        "pace": "5:39/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-27",
+        "place": "23",
+        "athlete": "Thom Pearman",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "1.9184027777777778E-3",
+        "split": "02:45.8",
+        "finish_excel": "3.9942129629629633E-3",
+        "finish": "05:45.1",
+        "pace": "5:45/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-21",
+        "place": "24",
+        "athlete": "Phil Talbert",
+        "age": "43",
+        "split_excel": "1.9739583333333332E-3",
+        "split": "02:50.5",
+        "finish_excel": "4.2835648148148147E-3",
+        "finish": "06:10.1",
+        "pace": "6:10/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "tim-o-rourke": {
+    "rows": [
+      {
+        "layout": "result-27",
+        "place": "1",
+        "athlete": "Tim O'Rourke",
+        "city": "Kings Beach",
+        "state": "CA",
+        "age": "47",
+        "split_excel": "1.6915509259259256E-3",
+        "split": "02:26.1",
+        "finish_excel": "3.3310185185185183E-3",
+        "finish": "04:47.8",
+        "pace": "4:47/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-9",
+        "place": "2",
+        "athlete": "Thom Trimble",
+        "city": "Walnut Creek",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.6996527777777776E-3",
+        "split": "02:26.8",
+        "finish_excel": "3.3437499999999995E-3",
+        "finish": "04:48.9",
+        "pace": "4:48/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-5",
+        "place": "3",
+        "athlete": "Tom O'Reilly",
+        "city": "Corte Madera",
+        "state": "CA",
+        "age": "48",
+        "split_excel": "1.6961805555555556E-3",
+        "split": "02:26.6",
+        "finish_excel": "3.3599537037037035E-3",
+        "finish": "04:50.3",
+        "pace": "4:50/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "steve-kollars": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "4",
+        "athlete": "Steve Kollars",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.741898148148148E-3",
+        "split": "02:30.5",
+        "finish_excel": "3.4340277777777776E-3",
+        "finish": "04:56.7",
+        "pace": "4:56/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-10",
+        "place": "5",
+        "athlete": "Dwight Smith",
+        "city": "Seaside",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.730902777777778E-3",
+        "split": "02:29.6",
+        "finish_excel": "3.445601851851852E-3",
+        "finish": "04:57.7",
+        "pace": "4:57/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-9",
+        "place": "6",
+        "athlete": "Lou Nishimura",
+        "city": "Fair Oaks",
+        "state": "CA",
+        "age": "49",
+        "split_excel": "1.712962962962963E-3",
+        "split": "02:28.0",
+        "finish_excel": "3.4537037037037036E-3",
+        "finish": "04:58.4",
+        "pace": "4:58/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-5",
+        "place": "7",
+        "athlete": "Doug Riggle",
+        "city": "Cameron Park",
+        "state": "CA",
+        "age": "49",
+        "split_excel": "1.7349537037037036E-3",
+        "split": "02:29.9",
+        "finish_excel": "3.4618055555555561E-3",
+        "finish": "04:59.1",
+        "pace": "4:59/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "mike-kriege": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "8",
+        "athlete": "Mike Kriege",
+        "city": "Cupertino",
+        "state": "CA",
+        "age": "45",
+        "split_excel": "1.7395833333333332E-3",
+        "split": "02:30.3",
+        "finish_excel": "3.4849537037037037E-3",
+        "finish": "05:01.1",
+        "pace": "5:01/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-10",
+        "place": "9",
+        "athlete": "Chatham Ross",
+        "city": "Alameda",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.7569444444444447E-3",
+        "split": "02:31.8",
+        "finish_excel": "3.5405092592592593E-3",
+        "finish": "05:05.9",
+        "pace": "5:05/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-21",
+        "place": "10",
+        "athlete": "Michael Jackson",
+        "age": "45",
+        "split_excel": "1.7181712962962964E-3",
+        "split": "02:28.5",
+        "finish_excel": "3.5474537037037037E-3",
+        "finish": "05:06.5",
+        "pace": "5:06/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-5",
+        "place": "11",
+        "athlete": "Mike Fanelli",
+        "city": "San Anselmo",
+        "state": "CA",
+        "age": "49",
+        "split_excel": "1.7592592592592592E-3",
+        "split": "02:32.0",
+        "finish_excel": "3.5856481481481481E-3",
+        "finish": "05:09.8",
+        "pace": "5:09/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "kent-carlomagnu": {
+    "rows": [
+      {
+        "layout": "result-26",
+        "place": "12",
+        "athlete": "Kent Carlomagnu",
+        "age": "48",
+        "split_excel": "1.7638888888888888E-3",
+        "split": "02:32.4",
+        "finish_excel": "3.604166666666667E-3",
+        "finish": "05:11.4",
+        "pace": "5:11/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-27",
+        "place": "13",
+        "athlete": "Jeff Rohrer",
+        "city": "Sunnyvale",
+        "state": "CA",
+        "age": "45",
+        "split_excel": "1.8258101851851849E-3",
+        "split": "02:37.7",
+        "finish_excel": "3.6111111111111114E-3",
+        "finish": "05:12.0",
+        "pace": "5:12/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-21",
+        "place": "14",
+        "athlete": "Tony Fong",
+        "age": "46",
+        "split_excel": "1.773148148148148E-3",
+        "split": "02:33.2",
+        "finish_excel": "3.6342592592592594E-3",
+        "finish": "05:14.0",
+        "pace": "5:14/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-5",
+        "place": "15",
+        "athlete": "Lynn Mentzer",
+        "city": "Sparks",
+        "state": "NV",
+        "age": "46",
+        "split_excel": "1.7696759259259261E-3",
+        "split": "02:32.9",
+        "finish_excel": "3.6412037037037038E-3",
+        "finish": "05:14.6",
+        "pace": "5:14/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "chris-hamer": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "16",
+        "athlete": "Chris Hamer",
+        "city": "Citrus Heights",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.7737268518518519E-3",
+        "split": "02:33.3",
+        "finish_excel": "3.665509259259259E-3",
+        "finish": "05:16.7",
+        "pace": "5:16/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-10",
+        "place": "17",
+        "athlete": "Larry Meredith",
+        "city": "Santa Rosa",
+        "state": "CA",
+        "age": "48",
+        "split_excel": "1.8530092592592593E-3",
+        "split": "02:40.1",
+        "finish_excel": "3.6678240740740738E-3",
+        "finish": "05:16.9",
+        "pace": "5:16/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-9",
+        "place": "18",
+        "athlete": "Dennis Early",
+        "city": "Loomis",
+        "state": "CA",
+        "age": "49",
+        "split_excel": "1.8258101851851849E-3",
+        "split": "02:37.7",
+        "finish_excel": "3.6724537037037038E-3",
+        "finish": "05:17.3",
+        "pace": "5:17/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-5",
+        "place": "19",
+        "athlete": "Duane McMullen",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "47",
+        "split_excel": "1.8298611111111111E-3",
+        "split": "02:38.1",
+        "finish_excel": "3.6805555555555554E-3",
+        "finish": "05:18.0",
+        "pace": "5:18/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "thomas-o-connor": {
+    "rows": [
+      {
+        "layout": "result-11",
+        "place": "20",
+        "athlete": "Thomas O'Connor",
+        "city": "San Jose",
+        "state": "CA",
+        "age": "49",
+        "split_excel": "1.8113425925925927E-3",
+        "split": "02:36.5",
+        "finish_excel": "3.6979166666666671E-3",
+        "finish": "05:19.5",
+        "pace": "5:19/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-10",
+        "place": "21",
+        "athlete": "David Sloane",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.8281250000000001E-3",
+        "split": "02:38.0",
+        "finish_excel": "3.7187500000000003E-3",
+        "finish": "05:21.3",
+        "pace": "5:21/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-9",
+        "place": "22",
+        "athlete": "David Woodruff",
+        "city": "Cupertino",
+        "state": "CA",
+        "age": "47",
+        "split_excel": "1.8749999999999999E-3",
+        "split": "02:42.0",
+        "finish_excel": "3.7465277777777774E-3",
+        "finish": "05:23.7",
+        "pace": "5:23/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-5",
+        "place": "23",
+        "athlete": "Kevin Cimini",
+        "city": "Hood",
+        "state": "CA",
+        "age": "45",
+        "split_excel": "1.8252314814814815E-3",
+        "split": "02:37.7",
+        "finish_excel": "3.7719907407407407E-3",
+        "finish": "05:25.9",
+        "pace": "5:25/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "jeffrey-hutchins": {
+    "rows": [
+      {
+        "layout": "result-26",
+        "place": "24",
+        "athlete": "Jeffrey Hutchins",
+        "age": "48",
+        "split_excel": "1.8946759259259262E-3",
+        "split": "02:43.7",
+        "finish_excel": "3.7719907407407407E-3",
+        "finish": "05:25.9",
+        "pace": "5:25/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "steve-bond": {
+    "rows": [
+      {
+        "layout": "result-5",
+        "place": "26",
+        "athlete": "Steve Bond",
+        "city": "Grass Valley",
+        "state": "CA",
+        "age": "49",
+        "split_excel": "1.9421296296296298E-3",
+        "split": "02:47.8",
+        "finish_excel": "3.9675925925925929E-3",
+        "finish": "05:42.8",
+        "pace": "5:42/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "jenny-hitchings": {
+    "rows": [
+      {
+        "layout": "result-1",
+        "place": "1",
+        "athlete": "Jenny Hitchings",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "42",
+        "split_excel": "1.8784722222222223E-3",
+        "split": "02:42.3",
+        "finish_excel": "3.8090277777777779E-3",
+        "finish": "05:29.1",
+        "pace": "5:29/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "2",
+        "athlete": "Karen Jeffers",
+        "city": "Wheatland",
+        "state": "CA",
+        "age": "42",
+        "split_excel": "1.8958333333333334E-3",
+        "split": "02:43.8",
+        "finish_excel": "3.894675925925926E-3",
+        "finish": "05:36.5",
+        "pace": "5:36/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "3",
+        "athlete": "Kimberly Fanady",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "44",
+        "split_excel": "1.9849537037037036E-3",
+        "split": "02:51.5",
+        "finish_excel": "3.944444444444444E-3",
+        "finish": "05:40.8",
+        "pace": "5:40/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "4",
+        "athlete": "Roberta McGraw",
+        "city": "Antioch",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "1.99537037037037E-3",
+        "split": "02:52.4",
+        "finish_excel": "3.9895833333333337E-3",
+        "finish": "05:44.7",
+        "pace": "5:44/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "5",
+        "athlete": "Kim Woody",
+        "city": "Palo Alto",
+        "state": "CA",
+        "age": "42",
+        "split_excel": "1.9050925925925926E-3",
+        "split": "02:44.6",
+        "finish_excel": "4.0081018518518521E-3",
+        "finish": "05:46.3",
+        "pace": "5:46/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "6",
+        "athlete": "Indra Huber",
+        "city": "San Ramon",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "2.0081018518518516E-3",
+        "split": "02:53.5",
+        "finish_excel": "4.0532407407407409E-3",
+        "finish": "05:50.2",
+        "pace": "5:50/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "7",
+        "athlete": "Lori Wray",
+        "city": "Rocklin",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "1.9409722222222222E-3",
+        "split": "02:47.7",
+        "finish_excel": "4.0856481481481481E-3",
+        "finish": "05:53.0",
+        "pace": "5:53/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "8",
+        "athlete": "Karin Kuffel",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "42",
+        "split_excel": "2.0046296296296296E-3",
+        "split": "02:53.2",
+        "finish_excel": "4.1319444444444442E-3",
+        "finish": "05:57.0",
+        "pace": "5:57/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "9",
+        "athlete": "Trudy Mohr",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "41",
+        "split_excel": "2.0162037037037036E-3",
+        "split": "02:54.2",
+        "finish_excel": "4.145833333333333E-3",
+        "finish": "05:58.2",
+        "pace": "5:58/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "10",
+        "athlete": "Maria Glickman",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "40",
+        "split_excel": "2.0792824074074073E-3",
+        "split": "02:59.7",
+        "finish_excel": "4.2326388888888891E-3",
+        "finish": "06:05.7",
+        "pace": "6:05/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "11",
+        "athlete": "Mary Woo",
+        "city": "Vacaville",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "2.1053240740740741E-3",
+        "split": "03:01.9",
+        "finish_excel": "4.3391203703703699E-3",
+        "finish": "06:14.9",
+        "pace": "6:14/M"
+      },
+      {
+        "layout": "result-33",
+        "place": "12",
+        "athlete": "Mary Lothrop",
+        "age": "43",
+        "split_excel": "2.1869212962962962E-3",
+        "split": "03:08.9",
+        "finish_excel": "4.4652777777777772E-3",
+        "finish": "06:25.8",
+        "pace": "6:25/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "13",
+        "athlete": "Debbie Zakerski",
+        "city": "Elk Grove",
+        "state": "CA",
+        "age": "43",
+        "split_excel": "2.2974537037037039E-3",
+        "split": "03:18.5",
+        "finish_excel": "4.5682870370370365E-3",
+        "finish": "06:34.7",
+        "pace": "6:34/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "14",
+        "athlete": "Cindy Marks",
+        "city": "Fair Oaks",
+        "state": "CA",
+        "age": "40",
+        "split_excel": "2.3692129629629632E-3",
+        "split": "03:24.7",
+        "finish_excel": "4.5717592592592589E-3",
+        "finish": "06:35.0",
+        "pace": "6:35/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "15",
+        "athlete": "Jane Inouye",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "44",
+        "split_excel": "2.3778935185185183E-3",
+        "split": "03:25.4",
+        "finish_excel": "4.7650462962962959E-3",
+        "finish": "06:51.7",
+        "pace": "6:51/M"
+      },
+      {
+        "layout": "result-33",
+        "place": "16",
+        "athlete": "Jessica Lilie",
+        "age": "42",
+        "split_excel": "2.4016203703703704E-3",
+        "split": "03:27.5",
+        "finish_excel": "5.0335648148148145E-3",
+        "finish": "07:14.9",
+        "pace": "7:14/M"
+      }
+    ]
+  },
+  "theresa-mccourt": {
+    "rows": [
+      {
+        "layout": "result-1",
+        "place": "1",
+        "athlete": "Theresa McCourt",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.9890046296296296E-3",
+        "split": "02:51.9",
+        "finish_excel": "3.9652777777777776E-3",
+        "finish": "05:42.6",
+        "pace": "5:42/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "2",
+        "athlete": "Theresa Brown",
+        "city": "Orangevale",
+        "state": "CA",
+        "age": "45",
+        "split_excel": "1.9936342592592597E-3",
+        "split": "02:52.3",
+        "finish_excel": "3.9918981481481481E-3",
+        "finish": "05:44.9",
+        "pace": "5:44/M"
+      },
+      {
+        "layout": "result-1",
+        "place": "3",
+        "athlete": "Tina Beal",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "46",
+        "split_excel": "1.9988425925925924E-3",
+        "split": "02:52.7",
+        "finish_excel": "4.0717592592592593E-3",
+        "finish": "05:51.8",
+        "pace": "5:51/M"
+      },
+      {
+        "layout": "result-2",
+        "place": "4",
+        "athlete": "Barbara Wismer",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "45",
+        "split_excel": "2.1302083333333333E-3",
+        "split": "03:04.1",
+        "finish_excel": "4.378472222222222E-3",
+        "finish": "06:18.3",
+        "pace": "6:18/M"
+      }
+    ]
+  },
+  "anne-gunnison": {
+    "rows": [
+      {
+        "layout": "result-28",
+        "place": "2",
+        "athlete": "Anne\n  Gunnison",
+        "city": "Berkeley",
+        "state": "CA",
+        "age": "25",
+        "split": "02:37.1",
+        "finish": "05:11.0",
+        "pace": "5:11/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-13",
+        "place": "3",
+        "athlete": "Heather\n  Tanner",
+        "age": "27",
+        "split": "02:30.9",
+        "finish": "05:11.4",
+        "pace": "5:11/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "results": {
+    "rows": [
+      {
+        "layout": "result-22",
+        "place": "4",
+        "athlete_part_1": "Vanessa",
+        "athlete_part_2": "Lordi",
+        "city": "Cupertino",
+        "state": "CA",
+        "age": "28",
+        "split": "02:34.2",
+        "finish": "05:12.4",
+        "pace": "5:12/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-15",
+        "place": "5",
+        "athlete": "Angie\n  Morey",
+        "city": "Berkeley",
+        "state": "CA",
+        "age": "26",
+        "split": "02:36.8",
+        "finish": "05:12.5",
+        "pace": "5:12/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "results-2": {
+    "rows": [
+      {
+        "layout": "result-29",
+        "place": "6",
+        "athlete_part_1": "Caroline",
+        "athlete_part_2": "Radtke",
+        "city": "Vacaville",
+        "state": "CA",
+        "age": "27",
+        "split": "02:36.8",
+        "finish": "05:13.3",
+        "pace": "5:13/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-44",
+        "place": "7",
+        "athlete_part_1": "Juliet",
+        "athlete_part_2": "Wahleithner",
+        "city": "West Sacramento",
+        "state": "CA",
+        "age": "27",
+        "split": "02:35.2",
+        "finish": "05:15.8",
+        "pace": "5:15/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-16",
+        "place": "8",
+        "athlete": "Jennifer\n  Kent",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "31",
+        "split": "02:36.2",
+        "finish": "05:16.2",
+        "pace": "5:16/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "results-3": {
+    "rows": [
+      {
+        "layout": "result-46",
+        "place": "10",
+        "athlete_part_1": "Becki",
+        "athlete_part_2": "Kriege",
+        "city": "San Jose",
+        "state": "CA",
+        "age": "38",
+        "split": "02:37.3",
+        "finish": "05:18.1",
+        "pace": "5:18/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-47",
+        "place": "11",
+        "athlete_part_1": "Katy",
+        "athlete_part_2": "Hollbacher",
+        "city": "Berkeley",
+        "state": "CA",
+        "age": "30",
+        "split": "02:40.9",
+        "finish": "05:19.2",
+        "pace": "5:19/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "melissa-swartz": {
+    "rows": [
+      {
+        "layout": "result-34",
+        "place": "14",
+        "athlete": "Melissa\n  Swartz",
+        "city": "Roseville",
+        "state": "CA",
+        "age": "32",
+        "split": "02:37.5",
+        "finish": "05:24.9",
+        "pace": "5:24/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "melanie-voss": {
+    "rows": [
+      {
+        "layout": "result-13",
+        "place": "16",
+        "athlete": "Melanie\n  Voss",
+        "age": "35",
+        "split": "02:44.0",
+        "finish": "05:26.6",
+        "pace": "5:26/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-51",
+        "place": "17",
+        "athlete_part_1": "Shoshana",
+        "athlete_part_2": "Ziblatt",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "31",
+        "split": "02:41.0",
+        "finish": "05:26.7",
+        "pace": "5:26/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "results-4": {
+    "rows": [
+      {
+        "layout": "result-35",
+        "place": "19",
+        "athlete_part_1": "Rae",
+        "athlete_part_2": "Stiger",
+        "age": "0",
+        "split": "02:46.8",
+        "finish": "05:28.7",
+        "pace": "5:28/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "ramona-young": {
+    "rows": [
+      {
+        "layout": "result-23",
+        "place": "21",
+        "athlete": "Ramona\n  Young",
+        "age": "39",
+        "split": "02:46.3",
+        "finish": "05:37.9",
+        "pace": "5:37/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-24",
+        "place": "22",
+        "athlete": "Dana\n  Jones",
+        "age": "34",
+        "split": "02:46.6",
+        "finish": "05:42.3",
+        "pace": "5:42/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "nancy-rashid": {
+    "rows": [
+      {
+        "layout": "result-15",
+        "place": "23",
+        "athlete": "Nancy\n  Rashid",
+        "city": "Davis",
+        "state": "CA",
+        "age": "33",
+        "split": "02:48.7",
+        "finish": "05:45.5",
+        "pace": "5:45/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-17",
+        "place": "24",
+        "athlete": "Theresa\n  Clark",
+        "age": "35",
+        "split": "02:54.3",
+        "finish": "05:45.9",
+        "pace": "5:45/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-16",
+        "place": "25",
+        "athlete": "Lee\n  D'Alessandro",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "36",
+        "split": "02:56.4",
+        "finish": "05:47.5",
+        "pace": "5:47/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-36",
+        "place": "26",
+        "athlete_part_1": "Ashley",
+        "athlete_part_2": "Stratman",
+        "age": "16",
+        "split": "02:49.0",
+        "finish": "05:48.1",
+        "pace": "5:48/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "sarah-mcgowan": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "27",
+        "athlete": "Sarah\n  McGowan",
+        "age": "34",
+        "split": "02:53.0",
+        "finish": "05:49.3",
+        "pace": "5:49/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-14",
+        "place": "28",
+        "athlete": "Kyle\n  Merriam",
+        "city": "Redding",
+        "state": "CA",
+        "age": "37",
+        "split": "02:59.8",
+        "finish": "05:51.6",
+        "pace": "5:51/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-16",
+        "place": "29",
+        "athlete": "Helen Kao",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "31",
+        "split": "02:58.5",
+        "finish": "05:57.0",
+        "pace": "5:57/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-54",
+        "place": "30",
+        "athlete_part_1": "Jaymee",
+        "athlete_part_2": "Marty",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "37",
+        "split": "02:56.3",
+        "finish": "05:58.2",
+        "pace": "5:58/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-36",
+        "place": "31",
+        "athlete_part_1": "Cheryl",
+        "athlete_part_2": "Shwe",
+        "age": "38",
+        "split": "03:00.4",
+        "finish": "06:05.9",
+        "pace": "6:05/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "melissa-scott": {
+    "rows": [
+      {
+        "layout": "result-15",
+        "place": "32",
+        "athlete": "Melissa\n  Scott",
+        "city": "Carmichael",
+        "state": "CA",
+        "age": "29",
+        "split": "02:58.8",
+        "finish": "06:08.2",
+        "pace": "6:08/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-29",
+        "place": "33",
+        "athlete_part_1": "Cecelia",
+        "athlete_part_2": "Chagoya",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "24",
+        "split": "02:59.0",
+        "finish": "06:11.6",
+        "pace": "6:11/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-23",
+        "place": "34",
+        "athlete": "Angela\n  Stearns",
+        "age": "35",
+        "split": "03:02.4",
+        "finish": "06:15.2",
+        "pace": "6:15/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-37",
+        "place": "35",
+        "athlete": "Christina\n  Garcia",
+        "city": "San Francisco",
+        "state": "CA",
+        "age": "35",
+        "split": "03:08.1",
+        "finish": "06:29.3",
+        "pace": "6:29/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "results-5": {
+    "rows": [
+      {
+        "layout": "result-22",
+        "place": "36",
+        "athlete_part_1": "Brenda",
+        "athlete_part_2": "Deperalta",
+        "city": "Daly City",
+        "state": "CA",
+        "age": "39",
+        "split": "03:05.9",
+        "finish": "06:43.3",
+        "pace": "6:43/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-22",
+        "place": "37",
+        "athlete_part_1": "Emily",
+        "athlete_part_2": "Mah",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "23",
+        "split": "03:17.8",
+        "finish": "06:55.8",
+        "pace": "6:55/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-22",
+        "place": "38",
+        "athlete_part_1": "Julie",
+        "athlete_part_2": "Huy",
+        "city": "Walnut Creek",
+        "state": "CA",
+        "age": "29",
+        "split": "03:20.1",
+        "finish": "07:00.2",
+        "pace": "7:00/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-55",
+        "place": "39",
+        "athlete_part_1": "Shanna",
+        "athlete_part_2": "Fanning",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "36",
+        "split": "03:32.0",
+        "finish": "07:18.7",
+        "pace": "7:18/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-35",
+        "place": "40",
+        "athlete_part_1": "Lindsay",
+        "athlete_part_2": "Pearsdickson",
+        "age": "23",
+        "split": "03:45.3",
+        "finish": "07:53.2",
+        "pace": "7:53/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "results-6": {
+    "rows": [
+      {
+        "layout": "result-29",
+        "place": "41",
+        "athlete_part_1": "Corinne",
+        "athlete_part_2": "Rosenblum",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "27",
+        "split": "03:43.2",
+        "finish": "08:16.7",
+        "pace": "8:16/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "jim-sorensen": {
+    "rows": [
+      {
+        "layout": "result-17",
+        "place": "1",
+        "athlete": "Jim\n  Sorensen",
+        "age": "38",
+        "split": "02:12.6",
+        "finish": "04:10.8",
+        "pace": "4:10/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-18",
+        "place": "2",
+        "athlete": "Steven\n  Springhorn",
+        "city": "Redding",
+        "state": "CA",
+        "age": "23",
+        "split": "02:08.7",
+        "finish": "04:12.0",
+        "pace": "4:12/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-37",
+        "place": "3",
+        "athlete": "Richie\n  Boulet",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "32",
+        "split": "02:10.7",
+        "finish": "04:13.8",
+        "pace": "4:13/M",
+        "heat": "C"
+      }
+    ]
+  },
+  "kevin-pierpoin": {
+    "rows": [
+      {
+        "layout": "result-15",
+        "place": "4",
+        "athlete": "Kevin\n  Pierpoin",
+        "city": "Palo Alto",
+        "state": "CA",
+        "age": "29",
+        "split": "02:11.1",
+        "finish": "04:19.4",
+        "pace": "4:19/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-34",
+        "place": "5",
+        "athlete": "Alex\n  Mason",
+        "city": "Alameda",
+        "state": "CA",
+        "age": "24",
+        "split": "02:08.9",
+        "finish": "04:19.4",
+        "pace": "4:19/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-28",
+        "place": "6",
+        "athlete": "Ryan\n  Locklin",
+        "city": "Chico",
+        "state": "CA",
+        "age": "27",
+        "split": "02:15.7",
+        "finish": "04:19.7",
+        "pace": "4:19/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-16",
+        "place": "7",
+        "athlete": "Jared\n  Scott",
+        "city": "Davis",
+        "state": "CA",
+        "age": "22",
+        "split": "02:10.2",
+        "finish": "04:22.7",
+        "pace": "4:22/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-24",
+        "place": "8",
+        "athlete": "Carlos\n  Carballo",
+        "age": "22",
+        "split": "02:12.0",
+        "finish": "04:24.3",
+        "pace": "4:24/M",
+        "heat": "C"
+      }
+    ]
+  },
+  "jak-kuehn": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "9",
+        "athlete": "Jak Kuehn",
+        "age": "25",
+        "split": "02:06.0",
+        "finish": "04:27.5",
+        "pace": "4:27/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-14",
+        "place": "10",
+        "athlete": "Steve\n  Immel",
+        "city": "Oakland",
+        "state": "CA",
+        "age": "28",
+        "split": "02:14.9",
+        "finish": "04:27.9",
+        "pace": "4:27/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-13",
+        "place": "11",
+        "athlete": "Vernonator\n  Ruiz",
+        "age": "23",
+        "split": "02:15.9",
+        "finish": "04:28.7",
+        "pace": "4:28/M",
+        "heat": "C"
+      }
+    ]
+  },
+  "ryan-nickel": {
+    "rows": [
+      {
+        "layout": "result-15",
+        "place": "12",
+        "athlete": "Ryan\n  Nickel",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "28",
+        "split": "02:15.3",
+        "finish": "04:29.4",
+        "pace": "4:29/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-17",
+        "place": "13",
+        "athlete": "David\n  Bronfenbrenner",
+        "age": "27",
+        "split": "02:14.7",
+        "finish": "04:31.5",
+        "pace": "4:31/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-16",
+        "place": "14",
+        "athlete": "Ronald\n  Tibaduiza",
+        "city": "Reno",
+        "state": "NV",
+        "age": "26",
+        "split": "02:15.4",
+        "finish": "04:32.4",
+        "pace": "4:32/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-24",
+        "place": "15",
+        "athlete": "Carlos\n  Siqueiros",
+        "age": "24",
+        "split": "02:13.5",
+        "finish": "04:32.4",
+        "pace": "4:32/M",
+        "heat": "C"
+      }
+    ]
+  },
+  "enrique-hernriquez": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "16",
+        "athlete": "Enrique\n  Hernriquez",
+        "age": "27",
+        "split": "02:14.5",
+        "finish": "04:33.0",
+        "pace": "4:33/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-28",
+        "place": "17",
+        "athlete": "Manuel\n  Lopez",
+        "city": "Turlock",
+        "state": "CA",
+        "age": "27",
+        "split": "02:12.2",
+        "finish": "04:35.4",
+        "pace": "4:35/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-18",
+        "place": "18",
+        "athlete": "Chad\n  Worthen",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "31",
+        "split": "02:17.1",
+        "finish": "04:35.5",
+        "pace": "4:35/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-25",
+        "place": "19",
+        "athlete": "Mike\n  Gottardi",
+        "city": "Fair\n  Oaks",
+        "state": "CA",
+        "age": "38",
+        "split": "02:16.4",
+        "finish": "04:36.7",
+        "pace": "4:36/M",
+        "heat": "C"
+      }
+    ]
+  },
+  "steve-whitelam": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "20",
+        "athlete": "Steve\n  Whitelam",
+        "age": "25",
+        "split": "02:19.8",
+        "finish": "04:37.3",
+        "pace": "4:37/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-14",
+        "place": "21",
+        "athlete": "Mason\n  Moore",
+        "city": "Davis",
+        "state": "CA",
+        "age": "27",
+        "split": "02:16.4",
+        "finish": "04:42.1",
+        "pace": "4:42/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-13",
+        "place": "22",
+        "athlete": "Steven\n  Dewan",
+        "age": "31",
+        "split": "02:18.6",
+        "finish": "04:44.7",
+        "pace": "4:44/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "dan-rhodes": {
+    "rows": [
+      {
+        "layout": "result-30",
+        "place": "23",
+        "athlete": "Dan\n  Rhodes",
+        "city": "Half Moon\n  Bay",
+        "state": "CA",
+        "age": "34",
+        "split": "02:20.9",
+        "finish": "04:45.9",
+        "pace": "4:45/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-17",
+        "place": "24",
+        "athlete": "Raymond\n  Cruz",
+        "age": "40",
+        "split": "02:20.3",
+        "finish": "04:47.3",
+        "pace": "4:47/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-13",
+        "place": "25",
+        "athlete": "Brian\n  Carpenter",
+        "age": "25",
+        "split": "02:26.9",
+        "finish": "04:48.1",
+        "pace": "4:48/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "kal-lowden": {
+    "rows": [
+      {
+        "layout": "result-30",
+        "place": "26",
+        "athlete": "Kal\n  Lowden",
+        "city": "Folsom",
+        "state": "CA",
+        "age": "31",
+        "split": "02:23.1",
+        "finish": "04:51.2",
+        "pace": "4:51/M",
+        "heat": "B"
+      }
+    ]
+  },
+  "forrest-mega": {
+    "rows": [
+      {
+        "layout": "result-14",
+        "place": "28",
+        "athlete": "Forrest\n  Mega",
+        "city": "Cameron\n  Park",
+        "state": "CA",
+        "age": "35",
+        "split": "02:26.6",
+        "finish": "04:54.3",
+        "pace": "4:54/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-18",
+        "place": "29",
+        "athlete": "Kris\n  Rolin",
+        "city": "Redding",
+        "state": "CA",
+        "age": "26",
+        "split": "02:16.5",
+        "finish": "04:55.0",
+        "pace": "4:55/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-25",
+        "place": "30",
+        "athlete": "Jonathan\n  Brickner",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "28",
+        "split": "02:26.9",
+        "finish": "04:56.0",
+        "pace": "4:56/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "david-jones": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "31",
+        "athlete": "David\n  Jones",
+        "age": "39",
+        "split": "02:27.2",
+        "finish": "04:58.0",
+        "pace": "4:58/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-23",
+        "place": "32",
+        "athlete": "Mauricio\n  Smith",
+        "age": "19",
+        "split": "02:21.5",
+        "finish": "04:59.0",
+        "pace": "4:59/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-25",
+        "place": "33",
+        "athlete": "Eric\n  Downing",
+        "city": "Santa\n  Rosa",
+        "state": "CA",
+        "age": "34",
+        "split": "02:34.6",
+        "finish": "05:04.2",
+        "pace": "5:04/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "ronald-ryan": {
+    "rows": [
+      {
+        "layout": "result-30",
+        "place": "34",
+        "athlete": "Ronald\n  Ryan",
+        "city": "Bakersfield",
+        "state": "CA",
+        "age": "37",
+        "split": "02:23.3",
+        "finish": "05:07.2",
+        "pace": "5:07/M",
+        "heat": "B"
+      },
+      {
+        "layout": "result-17",
+        "place": "35",
+        "athlete": "David\n  Lindenberg",
+        "age": "26",
+        "split": "02:28.5",
+        "finish": "05:09.1",
+        "pace": "5:09/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-18",
+        "place": "36",
+        "athlete": "Dennis\n  Sanchez",
+        "city": "Davis",
+        "state": "CA",
+        "age": "31",
+        "split": "02:28.9",
+        "finish": "05:12.6",
+        "pace": "5:12/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-24",
+        "place": "37",
+        "athlete": "Michael\n  Shwe",
+        "age": "38",
+        "split": "02:35.0",
+        "finish": "05:19.3",
+        "pace": "5:19/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "yurik-riegel": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "38",
+        "athlete": "Yurik\n  Riegel",
+        "age": "35",
+        "split": "02:38.0",
+        "finish": "05:23.4",
+        "pace": "5:23/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-14",
+        "place": "39",
+        "athlete": "Brian\n  McKinney",
+        "city": "Davis",
+        "state": "CA",
+        "age": "33",
+        "split": "02:38.9",
+        "finish": "05:35.4",
+        "pace": "5:35/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-13",
+        "place": "40",
+        "athlete": "Edward\n  Martinet",
+        "age": "21",
+        "split": "02:46.1",
+        "finish": "05:55.7",
+        "pace": "5:55/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "brian-moran": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "41",
+        "athlete": "Brian\n  Moran",
+        "age": "26",
+        "split": "02:41.2",
+        "finish": "06:02.9",
+        "pace": "6:02/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-23",
+        "place": "42",
+        "athlete": "Rodriguez\n  Sam",
+        "age": "45",
+        "split": "02:50.7",
+        "finish": "06:18.5",
+        "pace": "6:18/M",
+        "heat": "C"
+      },
+      {
+        "layout": "result-25",
+        "place": "43",
+        "athlete": "Daniel\n  Jabbour",
+        "city": "Elk\n  Grove",
+        "state": "CA",
+        "age": "32",
+        "split": "02:52.4",
+        "finish": "06:19.5",
+        "pace": "6:19/M",
+        "heat": "A"
+      }
+    ]
+  },
+  "cary-bertoncini": {
+    "rows": [
+      {
+        "layout": "result-12",
+        "place": "44",
+        "athlete": "Cary\n  Bertoncini",
+        "age": "38",
+        "split": "03:02.2",
+        "finish": "06:29.6",
+        "pace": "6:29/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-14",
+        "place": "45",
+        "athlete": "Derek\n  Visaraga",
+        "city": "Marysville",
+        "state": "CA",
+        "age": "38",
+        "split": "03:14.5",
+        "finish": "06:53.3",
+        "pace": "6:53/M",
+        "heat": "A"
+      },
+      {
+        "layout": "result-18",
+        "place": "46",
+        "athlete": "David\n  Henley",
+        "city": "Sacramento",
+        "state": "CA",
+        "age": "36",
+        "split": "03:16.0",
+        "finish": "07:36.7",
+        "pace": "7:36/M",
+        "heat": "A"
+      }
+    ]
+  }
+}

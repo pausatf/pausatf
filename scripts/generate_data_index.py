@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate a searchable /data/index.html and /data/sitemap-data.xml for PAUSATF legacy archive."""
+import argparse
 import html
 import os
 import re
-import sys
 import tempfile
 import urllib.parse
 from collections import defaultdict
@@ -11,14 +11,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_ARCHIVE = "/home/somethingwithproof/pausatf-deployment/legacy-data"
-DATA_DIR = Path(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ARCHIVE).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("archive", nargs="?", default=DEFAULT_ARCHIVE)
+parser.add_argument("index", nargs="?")
+parser.add_argument("sitemap", nargs="?")
+parser.add_argument("--omit-lastmod", action="store_true", help="Omit unreliable checkout modification dates")
+args = parser.parse_args()
+DATA_DIR = Path(args.archive).resolve()
 if not DATA_DIR.is_dir():
     raise SystemExit(f"Archive directory does not exist: {DATA_DIR}")
-if len(sys.argv) > 4:
-    raise SystemExit("Usage: generate_data_index.py [archive [index.html [sitemap-data.xml]]]")
 
 # Older invocations may spell out the two standard output paths.
-for arg, name in zip(sys.argv[2:], ("index.html", "sitemap-data.xml")):
+for arg, name in ((args.index, "index.html"), (args.sitemap, "sitemap-data.xml")):
+    if arg is None:
+        continue
     output = Path(arg)
     if output.name != name or output.parent.resolve() != DATA_DIR:
         raise SystemExit(f"Expected output path: {DATA_DIR / name}")
@@ -217,7 +223,7 @@ index_html = f"""<!DOCTYPE html>
 xml_rows = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for url, mtime in sitemap_urls:
     loc = html.escape(url)
-    if mtime:
+    if mtime and not args.omit_lastmod:
         xml_rows.append(f"  <url><loc>{loc}</loc><lastmod>{mtime}</lastmod></url>")
     else:
         xml_rows.append(f"  <url><loc>{loc}</loc></url>")
