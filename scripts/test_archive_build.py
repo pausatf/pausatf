@@ -81,6 +81,16 @@ class ArchiveBuildTests(unittest.TestCase):
                 links = Links()
                 links.feed(markup)
                 self.assertIn(f"/{STYLESHEET}", links.styles)
+                for path in ("indexyouth.html", "yftrackandfield2011.html"):
+                    with self.subTest(path=path), urlopen(f"{origin}/{path}", timeout=5) as response:
+                        youth = response.read()
+                        self.assertEqual(response.headers.get_content_type(), "text/html")
+                        self.assertNotIn(b"<!-- archive:youth-newsletter", youth)
+                        self.assertEqual(youth.count(b'<form name="ccoptin"'), 1)
+                        self.assertIn(b'<label for="newsletter-email"', youth)
+                        self.assertIn(b'<input id="newsletter-email" type="text" name="ea"', youth)
+                        self.assertIn(b'name="m" value="1102742452830"', youth)
+                        self.assertIn(b'name="p" value="oi"', youth)
                 with urlopen(f"{origin}/{STYLESHEET}", timeout=5) as response:
                     self.assertEqual(response.headers.get_content_type(), "text/css")
                     self.assertEqual(response.read(), (ROOT / "content" / STYLESHEET).read_bytes())

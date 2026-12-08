@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+from archive_newsletter import render_newsletter
 from archive_normalize import normalize_page
 from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers
 from archive_tables import render_tables
@@ -106,6 +107,8 @@ def build_archive(destination):
                 data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
+            if b"<!-- archive:youth-newsletter" in data:
+                data = render_newsletter(data, SOURCES)
             page.write_bytes(data)
             shutil.copystat(CONTENT / relative, page)
         if normalized:
