@@ -53,6 +53,28 @@ class ArchiveNormalizationTests(unittest.TestCase):
         self.assertIn(script + comment + '<head>\n' + HEAD, result)
         self.assertIn(title, result)
 
+    def test_comments_styles_and_malformed_word_tags_do_not_hide_later_results(self):
+        css = '<style>.notice::before { content: "<meta charset=utf-16>"; }</style>'
+        script = '<script>const markup = "<!--[if mso]>keep<![endif]-->";</script>'
+        comment = '<!-- Example: <span style="mso-weight:500"> -->'
+        raw = (
+            '<html><head><meta name=Generator content="Microsoft Word 10">'
+            + css + script + comment
+            + '</head><body><spanBroken Name"\'>'
+            + """<p style="mso-weight:500;color:red" title="A > B">10:23</p>"""
+            + '</body></html>'
+        ).encode()
+        output = normalize_page('meet.htm', raw)
+        self.assertIn(css + script + comment, output)
+        self.assertIn('<p style="color:red" title="A > B">10:23</p>', output)
+
+    def test_current_secure_and_external_links_keep_their_destinations(self):
+        links = (
+            '<a href="https://www.pausatf.org/data/race.htm">Secure</a>'
+            '<a href="https://results.example/race.htm">Off-site</a>'
+        )
+        self.assertIn(links, normalize_page('race.htm', links.encode()))
+
     def test_unknown_source_encoding_reports_public_path(self):
         with self.assertRaisesRegex(ValueError, 'meet.html'):
             normalize_page('2005/meet.html', b'<pre>\x81</pre>')

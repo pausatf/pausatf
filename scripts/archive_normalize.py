@@ -8,22 +8,17 @@ HEAD = (Path(__file__).resolve().parents[1] / "archive-src/document-head.html").
     encoding="utf-8"
 ).removesuffix("\n")
 DOCTYPE = "<!DOCTYPE html>\n"
-TAGS = re.compile(
-    r"""<[a-z][\w:.-]*(?:[^<>"']|"[^"]*"|'[^']*')*>""",
-    re.IGNORECASE | re.DOTALL,
-)
-ATTRIBUTES = re.compile(r"""\s+[\w:.-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?""")
-STYLE = re.compile(r"""\s+style=(["'])(.*?)\1""", re.IGNORECASE | re.DOTALL)
-OFFICE_PROPERTY = re.compile(r"(?:^|(?<=;))(\s*)mso-[\w-]+\s*:[^;]*(?:;|$)", re.IGNORECASE)
+TAG_PUNCTUATION = re.compile(r"""[<>"']""")
+ATTRIBUTE_NAME = re.compile(r"[\w:.-]+")
+SPACES = re.compile(r"\s+")
+UNQUOTED = re.compile(r"[^\s>]+")
+OFFICE_PROPERTY_NAME = re.compile(r"mso-[\w-]+", re.IGNORECASE)
 OFFICE_NAMESPACE = re.compile(
     r'\s+xmlns:[ovwx]="urn:schemas-microsoft-com:[^"]+"', re.IGNORECASE
 )
-OFFICE_CONDITIONAL = re.compile(
-    r"<!--\[if[^\]]*\bmso\b[^\]]*\]>.*?<!\[endif\]-->", re.IGNORECASE | re.DOTALL
-)
-LEGACY_CHARSET = re.compile(
-    r"[ \t]*<meta\b[^>]*\bcharset\s*=[^>]*>[ \t]*\n?", re.IGNORECASE
-)
+META_TAG = re.compile(r"<meta\b[^<>]*>", re.IGNORECASE)
+CHARSET_ATTRIBUTE = re.compile(r"\bcharset\s*=", re.IGNORECASE)
+SITE_URL = re.compile(r"\b(https?)://(?:www\.)?pausatf\.org/", re.IGNORECASE)
 OFFICE_METADATA = re.compile(
     r"""<meta\b[^>]*\bname=["']?ProgId\b[^>]*>\n?|"""
     r"""<link\b[^>]*\brel=["']?File-List\b[^>]*>\s*""", re.IGNORECASE
@@ -31,50 +26,168 @@ OFFICE_METADATA = re.compile(
 GENERATED_HEAD = re.compile(r"(<head\b[^>]*>)\n" + re.escape(HEAD), re.IGNORECASE)
 HEAD_TAG = re.compile(r"<head\b[^>]*>", re.IGNORECASE)
 HTML_TAG = re.compile(r"<html\b[^>]*>", re.IGNORECASE)
-RAW_BLOCK = re.compile(
-    r"<!--.*?-->|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>",
-    re.IGNORECASE | re.DOTALL,
-)
-OFFICE_OR_RAW = re.compile(
-    OFFICE_CONDITIONAL.pattern + "|" + RAW_BLOCK.pattern, re.IGNORECASE | re.DOTALL
-)
+RAW_OPEN = re.compile(r"<!--|<(script|style)\b", re.IGNORECASE)
+RAW_CLOSE = {
+    "script": re.compile(r"</script\s*>", re.IGNORECASE),
+    "style": re.compile(r"</style\s*>", re.IGNORECASE),
+    "comment": re.compile("-->"),
+    "office": re.compile(r"<!\[endif\]-->", re.IGNORECASE),
+}
+COMMENT_CONDITION = re.compile(r"\[if([^][<>]*)\]>", re.IGNORECASE)
+OFFICE_WORD = re.compile(r"\bmso\b", re.IGNORECASE)
 
 
-def clean_style(match):
-    quote, value = match.groups()
-    # Keep spacing and wrapping of standard declarations. Word also emits
-    # semicolons immediately before the last, Office-specific declaration.
-    value = OFFICE_PROPERTY.sub(r"\1", value).strip().strip(";").strip()
+def section_kind(text, opener, word):
+    if opener[1]:
+        return opener[1].lower()
+    condition = COMMENT_CONDITION.match(text, opener.end()) if word else None
+    return "office" if condition and OFFICE_WORD.search(condition[1]) else "comment"
+
+
+def raw_sections(text, word):
+    """Separate markup from unparsed script, style and comment contents."""
+    pieces = []
+    markup = []
+    position = 0
+    while (opener := RAW_OPEN.search(text, position)):
+        kind = section_kind(text, opener, word)
+        closing = RAW_CLOSE[kind].search(text, opener.end())
+        end = closing.end() if closing else len(text)
+        markup.append(text[position:opener.start()])
+        # Keep markup on either side of an Office-only comment together.
+        if kind != "office":
+            pieces.extend(("".join(markup), text[opener.start():end]))
+            markup.clear()
+        position = end
+    markup.append(text[position:])
+    pieces.append("".join(markup))
+    return pieces
+
+
+def clean_style(quote, value):
+    # Removing a Word declaration retains its leading line breaks and the
+    # semicolon belonging to the preceding standard declaration.
+    fields = value.split(";")
+    result = []
+    for index, field in enumerate(fields):
+        name, colon, _ = field.partition(":")
+        if colon and OFFICE_PROPERTY_NAME.fullmatch(name.strip()):
+            result.append(field[:len(field) - len(field.lstrip())])
+        else:
+            result.append(field)
+            if index + 1 < len(fields):
+                result.append(";")
+    value = "".join(result).strip().strip(";").strip()
     return f" style={quote}{value}{quote}" if value else ""
 
 
-def clean_office_attribute(match):
-    attribute = match[0]
-    if OFFICE_NAMESPACE.fullmatch(attribute):
-        return ""
-    style = STYLE.fullmatch(attribute)
-    return clean_style(style) if style else attribute
+def skip_space(tag, offset):
+    space = SPACES.match(tag, offset)
+    return space.end() if space else offset
 
 
-def clean_office_tag(match):
-    return ATTRIBUTES.sub(clean_office_attribute, match[0])
+def attribute_end(tag, offset):
+    equal = skip_space(tag, offset)
+    if not tag.startswith("=", equal):
+        return offset
+    start = skip_space(tag, equal + 1)
+    if tag[start:start + 1] in ('"', "'"):
+        return tag.index(tag[start], start + 1) + 1
+    value = UNQUOTED.match(tag, start)
+    return value.end() if value else start
+
+
+def clean_office_tag(tag):
+    pieces = []
+    previous = 0
+    offset = 1
+    while (space := SPACES.search(tag, offset)):
+        name = ATTRIBUTE_NAME.match(tag, space.end())
+        if not name:
+            offset = space.end()
+            continue
+        offset = attribute_end(tag, name.end())
+        attribute = tag[space.start():offset]
+        if OFFICE_NAMESPACE.fullmatch(attribute):
+            replacement = ""
+        elif tag[name.start():name.end() + 2].lower() in ('style="', "style='"):
+            quote = tag[name.end() + 1]
+            replacement = clean_style(quote, tag[name.end() + 2:offset - 1])
+        else:
+            continue
+        pieces.extend((tag[previous:space.start()], replacement))
+        previous = offset
+    pieces.append(tag[previous:])
+    return "".join(pieces)
+
+
+def is_attribute_quote(text, offset):
+    while offset and text[offset - 1].isspace():
+        offset -= 1
+    return offset > 0 and text[offset - 1] == "="
+
+
+def clean_office_tags(text):
+    # Visit delimiters once, including those embedded in quoted attribute
+    # values. A broken start tag cannot cause retries at earlier positions.
+    pieces = []
+    previous = 0
+    start = None
+    quote = None
+    for marker in TAG_PUNCTUATION.finditer(text):
+        symbol = marker[0]
+        if quote and symbol != quote:
+            continue
+        if quote:
+            quote = None
+        elif symbol == "<":
+            initial = text[marker.end():marker.end() + 1]
+            start = marker.start() if initial.isascii() and initial.isalpha() else None
+        elif start is not None:
+            if symbol == ">":
+                pieces.extend((text[previous:start], clean_office_tag(text[start:marker.end()])))
+                previous = marker.end()
+                start = None
+            elif is_attribute_quote(text, marker.start()):
+                quote = symbol
+            else:
+                # A naked quote is a malformed tag, so start fresh at the next '<'.
+                start = None
+    pieces.append(text[previous:])
+    return "".join(pieces)
+
+
+def remove_legacy_charset(text):
+    pieces = []
+    previous = 0
+    for tag in META_TAG.finditer(text):
+        if not CHARSET_ATTRIBUTE.search(tag[0]):
+            continue
+        pieces.append(text[previous:tag.start()].rstrip(" \t"))
+        previous = tag.end()
+        while previous < len(text) and text[previous] in " \t":
+            previous += 1
+        if text.startswith("\n", previous):
+            previous += 1
+    pieces.append(text[previous:])
+    return "".join(pieces)
 
 
 def clean_markup(text, word):
     text = GENERATED_HEAD.sub(r"\1", text, count=1)
-    text = LEGACY_CHARSET.sub("", text)
+    text = remove_legacy_charset(text)
     if word:
         text = OFFICE_METADATA.sub("", text)
         text = re.sub(r"<o:p>(?:\s|&nbsp;)*</o:p>", "", text, flags=re.IGNORECASE)
         text = re.sub(r"</?o:p>", "", text, flags=re.IGNORECASE)
-        text = TAGS.sub(clean_office_tag, text)
+        text = clean_office_tags(text)
     return text
 
 
 def publish_markup(text, word):
     # Store raw text segments separately so markup-like strings in scripts,
     # embedded CSS or comments do not become elements or metadata.
-    pieces = re.split("(" + RAW_BLOCK.pattern + ")", text, flags=RAW_BLOCK.flags)
+    pieces = raw_sections(text, word)
     head = html = None
     for index in range(0, len(pieces), 2):
         fragment = clean_markup(pieces[index], word)
@@ -108,10 +221,6 @@ def normalize_page(relative_path, raw_bytes):
     word = bool(re.search(
         r"<meta\b[^>]*(?:Microsoft\s+Word|Word\.Document)", text, re.IGNORECASE
     ))
-    if word:
-        text = OFFICE_OR_RAW.sub(
-            lambda block: "" if OFFICE_CONDITIONAL.fullmatch(block[0]) else block[0], text
-        )
     text = publish_markup(text, word)
-    text = re.sub(r"http://(?:www\.)?pausatf\.org/", "/", text, flags=re.IGNORECASE)
+    text = SITE_URL.sub(lambda url: "/" if url[1].lower() == "http" else url[0], text)
     return DOCTYPE + text

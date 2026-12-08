@@ -16,12 +16,6 @@
 						{% include email-cell-3 %}
 					</tr>{% endtemplate %}
 
-{% template contact-4 %}<tr>
-						{% include coach-cell-1 %}
-						{% include school-cell-3 %}
-						{% include email-cell-1 %}
-					</tr>{% endtemplate %}
-
 {% template contact-5 %}<tr>
 						{% include coach-cell-3 %}
 						{% include school-cell-4 %}
@@ -33,12 +27,6 @@
 									{% include school-cell-2 %}
 									{% include email-cell-5 %}
 								</tr>{% endtemplate %}
-
-{% template contact-7 %}<tr>
-						{% include coach-cell-1 %}
-						{% include school-cell-3 %}
-						{% include email-cell-3 %}
-					</tr>{% endtemplate %}
 
 {% template contact-8 %}<tr>
 						{% include coach-cell-3 %}
@@ -94,12 +82,6 @@
 									{% include email-cell-2 %}
 								</tr>{% endtemplate %}
 
-{% template contact-17 %}<tr>
-						{% include coach-cell-1 %}
-						{% include website-cell-3 %}
-						{% include email-cell-1 %}
-					</tr>{% endtemplate %}
-
 {% template contact-18 %}<tr>
 						{% include coach-cell-3 %}
 						{% include website-cell-4 %}
@@ -111,12 +93,6 @@
 									{% include school-cell-5 %}
 									{% include email-cell-11 %}
 								</tr>{% endtemplate %}
-
-{% template contact-20 %}<tr>
-						{% include email-cell-9 %}
-						{% include school-cell-3 %}
-						{% include email-cell-1 %}
-					</tr>{% endtemplate %}
 
 {% template contact-21 %}<tr>
 						{% include email-cell-12 %}
@@ -134,7 +110,7 @@
 							<p>{{coach}}</p>
 						</td>{% endtemplate %}
 
-{% template school-cell-1 %}<td width=262 valign=top style="width:196.85pt">
+{% template school-cell-1 %}{% school-column-cell %}
 							<p>{{school}}</p>
 						</td>{% endtemplate %}
 
@@ -156,10 +132,6 @@
 
 {% template email-cell-3 %}<td width=266 valign=top style="width:199.5pt">
 							<p><a href="mailto:{{email:attr}}">{{email}}</a> </p>
-						</td>{% endtemplate %}
-
-{% template school-cell-3 %}<td width=262 valign=top ">
-							<p>{{school}}</p>
 						</td>{% endtemplate %}
 
 {% template coach-cell-3 %}<td width=155 valign=top style="width:115.9pt" align="center">
@@ -198,7 +170,7 @@
 										<p><a href="mailto:{{email:attr}}">{{coach}}</a></p>
 									</td>{% endtemplate %}
 
-{% template website-cell-1 %}<td width=262 valign=top style="width:196.85pt">
+{% template website-cell-1 %}{% school-column-cell %}
 							<p><a href="{{website:attr}}">{{school}}</a></p>
 						</td>{% endtemplate %}
 
@@ -213,10 +185,6 @@
 {% template website-cell-2 %}<td width=265 valign=top style="width:199.1pt">
 										<p><a href="{{website:attr}}">{{school}}</a></p>
 									</td>{% endtemplate %}
-
-{% template website-cell-3 %}<td width=262 valign=top ">
-							<p><a href="{{website:attr}}">{{school}}</a></p>
-						</td>{% endtemplate %}
 
 {% template website-cell-4 %}<td width=262 valign=top style="width:196.85pt" align="center">
 							<p><a href="{{website:attr}}">{{school}}</a></p>
