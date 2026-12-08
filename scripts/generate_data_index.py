@@ -4,13 +4,24 @@ import html
 import os
 import re
 import sys
+import tempfile
 import urllib.parse
 from collections import defaultdict
 from datetime import datetime, timezone
+from pathlib import Path
 
-DATA_DIR = sys.argv[1] if len(sys.argv) > 1 else "/home/somethingwithproof/pausatf-deployment/legacy-data"
-OUT_HTML = sys.argv[2] if len(sys.argv) > 2 else os.path.join(DATA_DIR, "index.html")
-OUT_XML = sys.argv[3] if len(sys.argv) > 3 else os.path.join(DATA_DIR, "sitemap-data.xml")
+DEFAULT_ARCHIVE = "/home/somethingwithproof/pausatf-deployment/legacy-data"
+DATA_DIR = Path(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ARCHIVE).resolve()
+if not DATA_DIR.is_dir():
+    raise SystemExit(f"Archive directory does not exist: {DATA_DIR}")
+if len(sys.argv) > 4:
+    raise SystemExit("Usage: generate_data_index.py [archive [index.html [sitemap-data.xml]]]")
+
+# Older invocations may spell out the two standard output paths.
+for arg, name in zip(sys.argv[2:], ("index.html", "sitemap-data.xml")):
+    output = Path(arg)
+    if output.name != name or output.parent.resolve() != DATA_DIR:
+        raise SystemExit(f"Expected output path: {DATA_DIR / name}")
 BASE_URL = "https://www.pausatf.org/data"
 
 RE_TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
@@ -71,16 +82,23 @@ for dp, dn, fns in os.walk(DATA_DIR):
         if ext not in ALLOWED_EXTS:
             continue
         full = os.path.join(dp, fn)
+        # Keep archived aliases, but only index readable files belonging to this archive.
+        try:
+            target = Path(full).resolve(strict=True)
+        except (OSError, RuntimeError):
+            continue
+        if not target.is_relative_to(DATA_DIR) or not target.is_file():
+            continue
         rel_path = os.path.relpath(full, DATA_DIR).replace(os.sep, "/")
         # Sanitize any non-UTF8 filename bytes for HTML/XML output
         safe_rel = rel_path.encode("utf-8", errors="replace").decode("utf-8")
         safe_url = urllib.parse.quote(rel_path.encode("utf-8", errors="surrogateescape"), safe="/-._~")
-        title = extract_title(full, fn).encode("utf-8", errors="replace").decode("utf-8")
+        title = extract_title(target, fn).encode("utf-8", errors="replace").decode("utf-8")
         disc = classify_discipline(safe_rel, title)
         items_by_year[year].append((safe_url, safe_rel, title, disc, ext.lstrip(".").upper()))
         if ext in (".html", ".htm", ".pdf"):
             try:
-                mtime = datetime.fromtimestamp(os.stat(full).st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+                mtime = datetime.fromtimestamp(target.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
             except OSError:
                 mtime = None
             sitemap_urls.append((f"{BASE_URL}/{safe_url}", mtime))
@@ -196,9 +214,6 @@ index_html = f"""<!DOCTYPE html>
 </html>
 """
 
-with open(OUT_HTML, "w", encoding="utf-8") as f:
-    f.write(index_html)
-
 xml_rows = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for url, mtime in sitemap_urls:
     loc = html.escape(url)
@@ -208,7 +223,20 @@ for url, mtime in sitemap_urls:
         xml_rows.append(f"  <url><loc>{loc}</loc></url>")
 xml_rows.append("</urlset>\n")
 
-with open(OUT_XML, "w", encoding="utf-8") as f:
-    f.write("\n".join(xml_rows))
+def publish(filename: str, contents: str) -> None:
+    # Publishing from the same directory keeps each replacement atomic for Apache readers.
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=".", delete=False) as tmp:
+        temp_path = Path(tmp.name)
+        try:
+            tmp.write(contents)
+            tmp.flush()
+            os.fchmod(tmp.fileno(), 0o644)
+            os.replace(temp_path, filename)
+        finally:
+            temp_path.unlink(missing_ok=True)
 
-print(f"Generated {OUT_HTML} ({total_items} items) and {OUT_XML} ({len(sitemap_urls)} URLs)")
+
+os.chdir(DATA_DIR)
+publish("index.html", index_html)
+publish("sitemap-data.xml", "\n".join(xml_rows))
+print(f"Generated index.html ({total_items} items) and sitemap-data.xml ({len(sitemap_urls)} URLs) in {DATA_DIR}")
