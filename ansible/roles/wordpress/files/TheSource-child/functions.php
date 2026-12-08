@@ -33,7 +33,7 @@ add_action( 'wp_head', 'pausatf_resource_hints', 1 );
 function thesource_child_enqueue_scripts() {
     // Use static version for proper browser caching
     // Increment version when making changes to CSS/JS files
-    $version = '1.3.0';
+    $version = '1.3.2';
 
     // Enqueue parent theme's style.css
     wp_enqueue_style( 'parent-style', get_template_directory_uri() . '/style.css' );
@@ -43,6 +43,10 @@ function thesource_child_enqueue_scripts() {
 
     // Enqueue red theme overrides
     wp_enqueue_style( 'red-style', get_stylesheet_directory_uri() . '/style-Red.css', array( 'child-dropdown' ), $version );
+
+	// Enqueue responsive mobile overrides.
+	wp_enqueue_style( 'thesource-child-mobile', get_stylesheet_directory_uri() . '/mobile.css', array( 'red-style' ), $version );
+	wp_enqueue_script( 'thesource-child-mobile-nav', get_stylesheet_directory_uri() . '/mobile-nav.js', array(), $version, true );
 
     // Add browser-specific CSS
     $user_agent = filter_input( INPUT_SERVER, 'HTTP_USER_AGENT' );
