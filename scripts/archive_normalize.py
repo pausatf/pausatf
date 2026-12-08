@@ -1,5 +1,6 @@
 """Publish legacy HTML without reserializing historical race text or tables."""
 
+from archive_youth_animation import REPLAY, retire_movie
 from pathlib import Path
 import re
 
@@ -274,6 +275,8 @@ def publish_markup(text, office_export, repair_styles, schedule_fonts=False):
     # Store raw text segments separately so markup-like strings in scripts,
     # embedded CSS or comments do not become elements or metadata.
     pieces = raw_sections(text, office_export)
+    if REPLAY in text:
+        retire_movie(pieces)
     head = html = None
     for index in range(0, len(pieces), 2):
         fragment = clean_markup(pieces[index], office_export, repair_styles, schedule_fonts)

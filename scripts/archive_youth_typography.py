@@ -2,7 +2,6 @@
 
 from html.parser import HTMLParser
 import re
-from urllib.parse import urlsplit
 
 
 FONT_CLASSES = {
@@ -15,6 +14,7 @@ FONT_CLASSES = {
 INLINE = frozenset("a b em font i span strong sub sup u".split())
 BLOCK = frozenset("p div table td th tr li ul ol body h1 h2 h3 h4 h5 h6 section form hr".split())
 POINTER_IMAGES = {"pointer.gif", "lilpointer.png"}
+MEMBERSHIP_LINK = re.compile(r"(?i:https?://(?:www\.)?usatf\.org)/membership/?(?:[?#].*)?")
 FONT_CLOSE = re.compile(r"</font\s*>", re.IGNORECASE)
 
 
@@ -23,11 +23,7 @@ def marks_news_or_membership(tag, attributes):
         src = attributes.get("src") or ""
         return src.partition("?")[0].rsplit("/", 1)[-1].lower() in POINTER_IMAGES
     if tag == "a":
-        try:
-            url = urlsplit(attributes.get("href") or "")
-            return url.hostname in {"www.usatf.org", "usatf.org"} and url.path.rstrip("/") == "/membership"
-        except ValueError:
-            return False
+        return bool(MEMBERSHIP_LINK.fullmatch(attributes.get("href") or ""))
     return False
 
 

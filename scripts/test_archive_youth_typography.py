@@ -19,6 +19,12 @@ class YouthTypographyTests(unittest.TestCase):
         outside = '<p>' + label + '</p>'
         self.assertEqual(YouthTypography(outside).render(), outside)
 
+    def test_unrelated_membership_links_leave_text_unchanged(self):
+        for url in ("ftp://www.usatf.org/membership/", "https://www.usatf.org:8443/membership/",
+                    "//www.usatf.org/membership/", "https://example.org/membership/"):
+            raw = f'<p><a href="{url}">Join</a><font size="2">Today</font></p>'
+            self.assertEqual(YouthTypography(raw).render(), raw)
+
     def test_unbalanced_news_copy_preserves_source(self):
         raw = '<p><img src="lilpointer.png"><font size="2">Meet <b>notes</font></p>'
         self.assertEqual(YouthTypography(raw).render(), raw)

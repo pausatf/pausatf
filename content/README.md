@@ -20,6 +20,12 @@ path. For example, results under `data/2004/2005/` also appear under
 `data/2005/`. Serving each URL directly preserves its original base URL
 for images, stylesheets and links.
 
+Some youth editions share one historical page. The edition declaration names
+its source and any section with different content, such as a featured video.
+When editing a shared page, build the archive and check each edition that
+uses it. The pages in `archive-src/youth-typography.json` use the archive
+stylesheet for their original news, navigation and membership text.
+
 ### Main Directories
 
 - **`data/`** - Historical race results, event schedules, and meet information organized by year (2006-2025)

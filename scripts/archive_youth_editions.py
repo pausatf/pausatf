@@ -1,25 +1,38 @@
-"""Build related youth editions from a historical page and its named editorial region."""
+"""Publish related youth pages with their original editorial and navigation options."""
 
 import re
 
 
 EDITION = re.compile(rb"<!-- archive:youth-edition ([A-Za-z][A-Za-z0-9_.-]*\.html)(?: (featured-player|social-badge))? -->")
-REGION = re.compile(rb"<!-- archive:youth-region (featured-player|social-badge) -->\n")
+START = b"<!-- archive:youth-region "
 END = b"<!-- /archive:youth-region -->\n"
+REGIONS = {b"featured-player", b"social-badge", b"menu-initialization", b"season-navigation"}
 
 
-def region_content(page, key=None, replacement=None):
-    marker = REGION.search(page)
-    if marker is None:
-        if key or END in page:
-            raise ValueError("Missing youth edition region")
-        return page
-    original, end, after = page[marker.end():].partition(END)
-    if not end or REGION.search(original) or REGION.search(after) or END in after:
-        raise ValueError("A youth edition must have one complete named region")
-    if key and key != marker[1]:
+def regions(page):
+    """Return the leading bytes and each named region with its following bytes."""
+    lead, *blocks = page.split(START)
+    if END in lead:
+        raise ValueError("Unexpected youth edition region ending")
+    named = {}
+    for block in blocks:
+        name, _, body = block.partition(b" -->\n")
+        content, closed, following = body.partition(END)
+        if name not in REGIONS or name in named or not closed or END in following:
+            raise ValueError("A youth edition must have one complete named region per name")
+        named[name] = (content, following)
+    return lead, named
+
+
+def region_content(page, overrides=None):
+    lead, named = regions(page)
+    overrides = overrides or {}
+    if overrides.keys() - named.keys():
         raise ValueError("The youth edition and its source name different regions")
-    return page[:marker.start()] + (original if key is None else replacement) + after
+    parts = [lead]
+    for name, (content, following) in named.items():
+        parts.extend((overrides.get(name, content), following))
+    return b"".join(parts)
 
 
 def render_youth_edition(data, directory):
@@ -27,12 +40,20 @@ def render_youth_edition(data, directory):
     if not heading.startswith(b"<!-- archive:youth-edition "):
         return region_content(data)
     edition = EDITION.fullmatch(heading)
-    if not edition or (not edition[2] and body.strip()):
+    if not edition:
         raise ValueError("Invalid youth edition declaration")
+    if edition[2]:
+        overrides = {edition[2]: body}
+    else:
+        lead, named = regions(body)
+        if lead.strip() or any(following.strip() for _, following in named.values()):
+            raise ValueError("Invalid youth edition declaration")
+        overrides = {name: content for name, (content, _) in named.items()}
+
     source = directory / edition[1].decode("ascii")
     if source.is_symlink():
         raise ValueError("A youth edition must use its canonical source")
     page = source.read_bytes()
     if page.startswith(b"<!-- archive:youth-edition "):
         raise ValueError("A youth edition cannot select another edition")
-    return region_content(page, edition[2], body)
+    return region_content(page, overrides)

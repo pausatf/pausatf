@@ -34,6 +34,23 @@ class YouthEditionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "different regions"):
                 render_youth_edition(b"<!-- archive:youth-edition meet.html featured-player -->", directory)
 
+    def test_independent_menu_options_preserve_the_shared_page(self):
+        start = b"<!-- archive:youth-region "
+        end = b"<!-- /archive:youth-region -->\n"
+        script = start + b"menu-initialization -->\n"
+        links = start + b"season-navigation -->\n"
+        canonical = b"Lead" + script + b"track first" + end + b"News" + links + b"2011 links" + end + b"Footer"
+        heading = b"<!-- archive:youth-edition track.html -->\n"
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "track.html").write_bytes(canonical)
+            self.assertEqual(render_youth_edition(canonical, root), b"Leadtrack firstNews2011 linksFooter")
+            overrides = links + b"XC links" + end + script + b"info first" + end
+            self.assertEqual(render_youth_edition(heading + overrides, root), b"Leadinfo firstNewsXC linksFooter")
+            for invalid in (overrides + overrides, script + links + end + end, overrides + b"unexpected"):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    render_youth_edition(heading + invalid, root)
+
     def test_editions_must_resolve_to_a_canonical_sibling(self):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
