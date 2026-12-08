@@ -76,6 +76,8 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          expected=$(sha256sum firewall-egress.json | cut -d' ' -f1)
+          jq -e --arg expected "$expected" '.editor_monitor.policy_sha256 == $expected' monitor.tfvars.json
           plan="$RUNNER_TEMP/firewall.tfplan"
           trap 'rm -f -- "$plan"' EXIT
           : "${TF_VAR_ssh_public_key:?Missing production SSH public key}"
