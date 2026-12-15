@@ -1,6 +1,7 @@
 """Check complete archive editions and their optional editorial blocks."""
 
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,20 @@ from archive_editions import render_edition
 
 
 class ArchiveEditionTests(unittest.TestCase):
+    def test_bay_12k_division_links_reach_their_printed_results(self):
+        folder = Path(__file__).resolve().parents[1] / "content/data/2005"
+        for name in ("RR12K2005ag.html", "RR12K2005ag.html.html"):
+            with self.subTest(name=name):
+                page = render_edition((folder / name).read_bytes(), folder)
+                links = re.findall(rb'href="#([^"]+)"', page)
+                targets = re.findall(rb'<a name="([^"]+)"', page)
+                self.assertEqual(len(set(links)), 8)
+                self.assertCountEqual(links, targets)
+                self.assertNotIn(b'(Empty Reference!)', page)
+                self.assertIn(b'Veterans Men', page)
+                self.assertIn(b'Veterans Women', page)
+                self.assertIn(b'href="RR12K2005pa.html"', page)
+
     def test_results_keep_their_edition_specific_scores(self):
         data = Path(__file__).resolve().parents[1] / "content/data"
         source = data / "2005/RR10Kh2005pa.html"
