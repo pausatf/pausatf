@@ -51,8 +51,8 @@ Terraform checks use Terraform 1.10.3. The `hcp` root is not in the validate mat
 | Workflow | Triggers | Target | Notes |
 | --- | --- | --- | --- |
 | `deploy.yml` (reusable) | `workflow_call` only | Set by the caller | Installs Ansible through the `setup-ansible` action, decrypts the vault, runs `ansible-playbook site.yml -l <limit>` with the runner's public IP as `ansible_controller_cidr`, and optionally health-checks over SSH. Declared inputs: `environment`, `ansible_limit`, `host_env_name`, `healthcheck_host`. |
-| `deploy-dev.yml` | Push to `dev`; manual | `pausatf-dev`, environment `development` | Calls `deploy.yml`. |
-| `deploy-staging.yml` | Push to `staging`; manual | `pausatf-stage`, environment `staging` | Calls `deploy.yml`. |
+| `deploy-dev.yml` | Push to `dev`; manual | `pausatf-dev`, environment `development` | Calls `deploy.yml`, then checks origin HTTP through the same inventory user. |
+| `deploy-staging.yml` | Push to `staging`; manual | `pausatf-stage`, environment `staging` | Calls `deploy.yml`, then checks origin HTTP through the same inventory user. |
 | `deploy-prod.yml` | Push to `main`; manual. **Disabled in repository settings.** | `pausatf-prod`, environment `production` | A `staging-validate` job runs the playbook against staging, then `deploy` calls `deploy.yml`. The `healthcheck_host` it passes is a placeholder address, so the post-deploy health check would not reach a real host. |
 | `infra-staging.yml` | Manual | `terraform/environments/staging` | Plan only: `terraform init` and `terraform plan -input=false -out=tfplan`. It never applies. Runs in environment `terraform-plan`. |
 | `terraform-plan.yml` | Push to `main` touching `terraform/**`; Mondays 14:00 UTC; manual | Production firewall, `cloudflare`, `staging` and `dev` | The production job uses a read-only SSH report and fails on firewall or monitor drift. Other jobs are plan only, with `-lock=false -detailed-exitcode`; the job summary says whether each workspace has drift. Runs in environment `terraform-plan`, whose branch policy allows only `main`, so it cannot run on pull requests. |
@@ -68,6 +68,8 @@ These playbook runs configure the host web stack. The Docker stack that runs on 
 
 | Workflow | Triggers | What it does |
 | --- | --- | --- |
+| `do-snapshot-health.yml` | Daily 13:23 UTC and manual on main | Fails if either weekly snapshot is missing after the Sunday 13:00 UTC deadline. |
+| `do-restore-drill.yml` | Confirmed manual dispatch on main | Tests a synthetic MySQL backup on a disposable Droplet. |
 | `do-nightly-snapshot.yml` | Sundays 10:00 UTC; manual | Snapshots the production droplet with `doctl` and keeps the four newest. |
 | `do-weekly-stage-snapshot.yml` | Sundays 11:00 UTC; manual | Snapshots the staging droplet and keeps the two newest. |
 | `sync-jetpack-ips.yml` | Mondays 07:00 UTC; manual | Fetches Jetpack's published IPv4 ranges, rewrites the `jetpack_ip_ranges` list when it changed, and opens a pull request. Uses the built-in `GITHUB_TOKEN` with `contents`, `pull-requests` and `issues` write access. |
@@ -78,6 +80,23 @@ These playbook runs configure the host web stack. The Docker stack that runs on 
 SSH application with a service token, pins the host key from `PROD_SSH_KNOWN_HOSTS`, and logs in with a key the server
 restricts to two read-only reports. The server side is in [`ops/ci-readonly`](../../ops/ci-readonly/README.md). For other
 production diagnostics or an inventory capture, run the playbooks from an operator machine.
+
+### Recovery checks
+
+Enable GitHub Actions failure notifications for the scheduled snapshot check. After a missed Sunday
+backup the job stays red until a matching snapshot exists for each current Droplet. A manual image
+with an unrelated name, a volume snapshot or a snapshot of a retired host does not count.
+
+For a database rehearsal, dispatch the drill on main with the cost confirmation or run
+`bash scripts/do-restore-drill.sh --create-disposable` with an authenticated doctl context.
+It creates one temporary key and one blank Ubuntu Droplet, with a maximum listed hourly rate of
+$0.05. It verifies a compressed dump, restores into a new MySQL volume, checks both tables and
+compares restored values. The script checks removal of both resources. On interruption, use the
+printed name and IDs to confirm deletion in DigitalOcean. A forced runner stop can bypass cleanup.
+The offline variant is `bash scripts/mysql-restore-drill.sh`.
+
+This synthetic drill never boots a copy of an origin. It does not satisfy the production
+[backup and restore requirements](../runbooks/deployment.md).
 
 ### Composite actions
 
@@ -106,10 +125,12 @@ Names only. Where the value lives is noted under [Where values are stored](#wher
 | `deploy-staging.yml` | `STAGING_SSH_PRIVATE_KEY`, `STAGE_SERVER_IP`, `ANSIBLE_VAULT_PASSWORD`, `ANSIBLE_VAULT_FILE` | none |
 | `deploy-prod.yml` | `PROD_SSH_PRIVATE_KEY`, `PROD_SERVER_IP`, `STAGING_SSH_PRIVATE_KEY`, `STAGE_SERVER_IP`, `ANSIBLE_VAULT_PASSWORD`, `ANSIBLE_VAULT_FILE` | none |
 | `deploy.yml` | Receives `SSH_PRIVATE_KEY`, `TARGET_SERVER_IP`, `ANSIBLE_VAULT_PASSWORD`, `ANSIBLE_VAULT_FILE` from the caller | none |
-| `infra-staging.yml`, `terraform-plan.yml` | `HCP_TERRAFORM_API_TOKEN`, `DO_TOKEN`, `CLOUDFLARE_API_TOKEN`, `TF_VAR_SSH_ALLOWED_IPS` | none |
+| `infra-staging.yml`, `terraform-plan.yml` | `HCP_TERRAFORM_API_TOKEN`, `DO_PLAN_TOKEN` or `DO_TOKEN`, `CLOUDFLARE_API_TOKEN`, `TF_VAR_SSH_ALLOWED_IPS` | none |
 | `terraform-plan.yml` production job also uses | `PROD_CI_SSH_KEY`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | `PROD_HOST`, `PROD_SSH_KNOWN_HOSTS`, `PROD_TF_SSH_PUBLIC_KEY` |
-| `do-nightly-snapshot.yml` | `DO_TOKEN`; `DO_PROD_DROPLET_ID` optional | none |
-| `do-weekly-stage-snapshot.yml` | `DO_TOKEN`; `DO_STAGE_DROPLET_ID` optional | none |
+| `do-snapshot-health.yml` | `DO_MONITOR_TOKEN` or `DO_TOKEN` | none |
+| `do-restore-drill.yml` | `DO_DRILL_TOKEN` | none |
+| `do-nightly-snapshot.yml` | `DO_SNAPSHOT_TOKEN` or `DO_TOKEN`; `DO_PROD_DROPLET_ID` optional | none |
+| `do-weekly-stage-snapshot.yml` | `DO_SNAPSHOT_TOKEN` or `DO_TOKEN`; `DO_STAGE_DROPLET_ID` optional | none |
 | `sync-jetpack-ips.yml` | built-in `GITHUB_TOKEN` | none |
 | `wordpress-update-check.yml` | `PROD_CI_SSH_KEY`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | `PROD_HOST`, `PROD_SSH_KNOWN_HOSTS` |
 | `integration-tests.yml`, `ci.yml`, `codeql.yml`, `molecule.yml`, `php-quality.yml` | none | none |
