@@ -31,6 +31,13 @@ Their headings, Novato listing, Eugene contact information and footers differ.
 Edit shared dates in `data/2007/TFcalendar2007.html`. Named `archive:region`
 comments in `officialscalendar2007.html` replace only those sections.
 
+Road Grand Prix pages with the `archive:team-road` marker use the matching
+filename in `archive-src/tables/road-teams/` with a `.json` extension.
+Keep divisions and rows in their printed order. Each row contains four
+strings for place, team or athlete, time and points (including any prize).
+Four empty strings preserve a spacer between teams. The publisher builds
+the division links and accessible table headers.
+
 Some youth editions share one historical page. The edition declaration names
 its source and any section with different content, such as a featured video.
 When editing a shared page, build the archive and check each edition that

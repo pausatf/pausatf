@@ -176,6 +176,27 @@ table {
   font-weight: normal;
 }
 
+.road-teams .team-results {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.road-teams .team-results :is(th, td) {
+  padding: 0.3rem;
+  text-align: left;
+}
+
+.road-teams .team-results thead {
+  background: #153959;
+  color: white;
+}
+
+.road-teams .team-total > :is(th, td) {
+  background: #e3edf6;
+  color: #132f49;
+  font-weight: bold;
+}
+
 .road-scoring :is(h1, h2, h3) {
   line-height: 1.35;
 }

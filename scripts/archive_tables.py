@@ -125,21 +125,49 @@ def _render_mile_section(section_path, records, templates):
     return first + "\n" + "\n\n".join(remaining)
 
 
+DIVISIONS = {
+    group.lower() + division.upper(): f"{division} {group}"
+    for division in ("Open", "Masters", "Seniors", "Super-Seniors", "Veterans", "40+", "50+", "60+", "70+", "80+")
+    for group in ("Men", "Women")
+}
+
+
 def division_navigation(text, table_class):
     """Only link divisions present after the Masters edition overrides."""
     targets = set(re.findall(r'<a name="([a-zA-Z0-9+-]+)">', text))
-    links = []
-    for division in ("Open", "Masters", "Seniors", "Super-Seniors", "Veterans", "40+", "50+", "60+", "70+", "80+"):
-        for group in ("Men", "Women"):
-            key = group.lower() + division.upper()
-            if key in targets:
-                links.append(f'<a href="#{key}">{division} {group}</a>')
+    links = [f'<a href="#{key}">{label}</a>' for key, label in DIVISIONS.items() if key in targets]
     if len(links) != text.count(f'class="{table_class}"'):
         raise ValueError("Expected one division link per scoring table")
     return '<nav aria-label="Divisions">' + " | ".join(links) + "</nav>"
 
 
-def render_team_results(text):
+def road_team_tables(divisions):
+    """Keep the printed order, including ties, incomplete times and spacer rows."""
+    output = []
+    for key, rows in divisions.items():
+        label = DIVISIONS[key]
+        output.extend((
+            f'<h2><a name="{key}">{label}</a></h2>',
+            f'<table class="team-results" aria-label="{label}">',
+            '<thead><!-- archive:team-header road --></thead>',
+            '<tbody>',
+        ))
+        for row in rows:
+            place, name, time, points = (html.escape(value) for value in row)
+            if not any(row):
+                output.append('<tr aria-hidden="true"><td></td><td></td><td></td><td></td></tr>')
+                continue
+            opening = '<tr class="team-total">' if place else '<tr>'
+            output.append(f'{opening}<td>{place}</td><th scope="row">{name}</th>'
+                          f'<td>{time}</td><td>{points}</td></tr>')
+        output.append('</tbody></table>')
+    return "\n".join(output)
+
+
+def render_team_results(text, relative, sources):
+    if "<!-- archive:team-road -->" in text:
+        records = sources / "tables" / "road-teams" / (relative.stem + ".json")
+        text = text.replace("<!-- archive:team-road -->", road_team_tables(json.loads(records.read_bytes())))
     if "<!-- archive:team-nav -->" in text:
         text = text.replace("<!-- archive:team-nav -->", division_navigation(text, "team-results"))
     metrics = {

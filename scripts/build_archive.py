@@ -192,7 +192,7 @@ def build_archive(destination):
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
             if b"<!-- archive:team-" in data:
-                data = render_team_results(data.decode("utf-8")).encode("utf-8")
+                data = render_team_results(data.decode("utf-8"), relative, SOURCES).encode("utf-8")
             if b"<!-- archive:road-points" in data:
                 data = render_road_points(data.decode("utf-8"), SOURCES).encode("utf-8")
             if b"<!-- archive:xc-points-nav -->" in data:
