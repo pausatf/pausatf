@@ -110,6 +110,20 @@ class ArchiveBuildTests(unittest.TestCase):
                 server.shutdown()
                 thread.join()
 
+    def test_repeated_race_table_sections(self):
+        sections = ROOT / "archive-src/tables"
+        for page, family, name, count in (
+            ("2008/RR12KATB2008.html", "bay-12k", "headings-1", 30),
+            ("2008/yxcroseville2008.html", "roseville", "spacer-1", 24),
+            ("1999/XCGGP99w.html", "golden-gate", "spacer-1", 13),
+            ("1998/XCEMP98.html", "cross-country-1998", "spacer-1", 10),
+            ("1998/XCCRY98.html", "cross-country-1998", "spacer-1", 9),
+            ("1998/XCSHORE98.html", "cross-country-1998", "spacer-7", 15),
+        ):
+            with self.subTest(page=page):
+                row = (sections / family / "sections" / f"{name}.html").read_bytes()
+                self.assertEqual((self.site / "data" / page).read_bytes().count(row), count)
+
     def test_track_exports_keep_all_rows(self):
         for page, count in (
             ("2002/YTFResults042702.html", 1081),
