@@ -193,24 +193,24 @@ table {
   font-family: Arial, sans-serif;
 }
 
-:is(.rebels, .empire) :is(h1, h2) {
+:is(.rebels, .empire, .comp-list, .archive-document) :is(h1, h2) {
   line-height: 1.25;
 }
 
-.empire {
+:is(.empire, .comp-list) {
   max-width: 74rem;
   font-family: Arial, sans-serif;
 }
 
-.empire a[href] {
+:is(.empire, .comp-list) a[href] {
   text-decoration: underline;
 }
 
-.empire a[href]:hover {
+:is(.empire, .comp-list) a[href]:hover {
   color: #a00;
 }
 
-.empire th[scope="col"] {
+:is(.empire, .comp-list) th[scope="col"] {
   background: #153959;
   color: white;
   font-variant: normal;
@@ -236,4 +236,16 @@ table {
 
 .race-scroll tbody tr:nth-child(even) {
   background: #eef4fa;
+}
+
+.archive-document {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .clinic-photos,
+  .clinic-photos :is(tbody, tr, td) {
+    display: block;
+    text-align: left;
+  }
 }
