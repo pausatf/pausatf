@@ -3,6 +3,7 @@
 import csv
 import re
 from functools import partial
+from html import unescape
 from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -214,6 +215,38 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r"<tr\b", markup, re.IGNORECASE)), count)
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
+
+    def test_team_results_keep_divisions_and_sport_specific_columns(self):
+        for path, metrics in [
+            ("2001/10K2001ag.html", ["Time"]),
+            ("2001/XCChamps01ag.html", ["Score / Place"]),
+            ("2004/2005/XCSHORE2005ag.html", ["Score / Place"]),
+            ("2007/XCEMPM2007ag.html", ["Score / Place"]),
+            ("2004/RWRes2004-06-20ag.html", ["Distance", "Age Grade"]),
+            ("2004/RWRes2004-05-30ag.html", ["Time", "Age Grade"]),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                links = re.findall(r'href="#([^"]+)"', page)
+                self.assertCountEqual(links, re.findall(r'<a name="([^"]+)">', page))
+                tables = re.findall(r'<table class="team-results" aria-label="[^"]+".*?>(.*?)</table>', page, re.I | re.S)
+                self.assertEqual(len(tables), len(links) or 1)
+                for table in tables:
+                    columns = re.findall(r'<th scope="col">([^<]+)</th>', table)
+                    self.assertEqual(columns, ["Place", "Team / Athlete", *metrics, "Points"])
+                    rows = re.findall(r"<tr>(.*?)</tr>", table, re.I | re.S)
+                    self.assertGreater(len(rows), 1)
+                    for row in rows[1:]:
+                        cells = re.findall(r"<(t[dh][^>]*)>(.*?)</t[dh]>", row, re.I | re.S)
+                        tag, name = cells[1]
+                        if unescape(name).strip() and "colspan" not in tag:
+                            self.assertIn('scope="row"', tag)
+                if "XCEMPM" in path:
+                    self.assertIn("Santa Rosa", page.split("</title>")[0])
+                    self.assertNotIn("menOPEN", links)
+                if "06-20" in path:
+                    self.assertIn("<TD></TD>\n<TD><b><span style=\"color: red\">0.7589", page)
+                    self.assertIn("<TD>10203m</TD>\n<TD>0.7834</TD>", page)
 
     def test_road_points_keep_age_grade_labels_and_only_link_scored_divisions(self):
         for path, grade, divisions in [

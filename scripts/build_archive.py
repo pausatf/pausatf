@@ -18,7 +18,7 @@ from archive_youth_typography import YouthTypography
 from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
-from archive_tables import render_road_points, render_tables, render_xc_points, render_xc_standings
+from archive_tables import render_road_points, render_tables, render_team_results, render_xc_points, render_xc_standings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +144,8 @@ def build_archive(destination):
             # Header rules need the complete sequence of spreadsheet rows.
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
+            if b"<!-- archive:team-" in data:
+                data = render_team_results(data.decode("utf-8")).encode("utf-8")
             if b"<!-- archive:road-points" in data:
                 data = render_road_points(data.decode("utf-8"), SOURCES).encode("utf-8")
             if b"<!-- archive:xc-points-nav -->" in data:

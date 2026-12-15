@@ -162,12 +162,14 @@ table {
 }
 
 .xc-points,
-.road-points {
+.road-points,
+.team-results {
   overflow-wrap: anywhere;
 }
 
 .xc-points th[scope="row"],
-.road-points th[scope="row"] {
+.road-points th[scope="row"],
+.team-results th[scope="row"] {
   text-align: left;
   font-weight: normal;
 }
@@ -176,10 +178,10 @@ table {
   line-height: 1.35;
 }
 
-.road-scoring nav a[href] {
+:is(.road-scoring, .team-scoring) nav a[href] {
   text-decoration: underline;
 }
 
-.road-scoring nav a[href]:hover {
+:is(.road-scoring, .team-scoring) nav a[href]:hover {
   color: #a00;
 }
