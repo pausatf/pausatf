@@ -11,7 +11,7 @@ br
 	font-style:normal;
 	text-decoration:underline;
 	text-underline-style:single;
-	font-family:Arial;
+	font-family:Arial, sans-serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	mso-style-name:Hyperlink;
@@ -23,7 +23,7 @@ a:link
 	font-style:normal;
 	text-decoration:underline;
 	text-underline-style:single;
-	font-family:Arial;
+	font-family:Arial, sans-serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;}
 a:visited
@@ -33,12 +33,11 @@ a:visited
 	font-style:normal;
 	text-decoration:underline;
 	text-underline-style:single;
-	font-family:Arial;
+	font-family:Arial, sans-serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;}
 .style0
-	{text-align:general;
-	vertical-align:bottom;
+	{vertical-align:bottom;
 	white-space:nowrap;
 	mso-rotate:0;
 	mso-background-source:auto;
@@ -48,7 +47,7 @@ a:visited
 	font-weight:400;
 	font-style:normal;
 	text-decoration:none;
-	font-family:Arial;
+	font-family:Arial, sans-serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	border:none;
@@ -66,11 +65,10 @@ td
 	font-weight:400;
 	font-style:normal;
 	text-decoration:none;
-	font-family:Arial;
+	font-family:Arial, sans-serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	mso-number-format:General;
-	text-align:general;
 	vertical-align:bottom;
 	border:none;
 	mso-background-source:auto;
@@ -88,7 +86,7 @@ td
 	{mso-style-parent:style0;
 	color:white;
 	font-weight:700;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	text-align:center;
@@ -162,7 +160,7 @@ td
 	color:blue;
 	font-size:8.0pt;
 	font-style:italic;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	text-align:left;
@@ -173,7 +171,7 @@ td
 	color:blue;
 	font-size:8.0pt;
 	font-style:italic;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	mso-number-format:"dd\\-mmm\\-yyyy";
@@ -184,7 +182,7 @@ td
 	{mso-style-parent:style0;
 	color:blue;
 	font-size:8.0pt;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	text-align:left;
@@ -194,7 +192,7 @@ td
 	{mso-style-parent:style0;
 	color:blue;
 	font-size:8.0pt;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;}
 .xl80
@@ -228,7 +226,7 @@ td
 	{mso-style-parent:style0;
 	color:white;
 	font-weight:700;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	text-align:center;
@@ -248,7 +246,7 @@ td
 	color:blue;
 	font-size:8.0pt;
 	font-style:italic;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	mso-number-format:"Short Date";
@@ -257,7 +255,7 @@ td
 	{mso-style-parent:style0;
 	color:blue;
 	font-size:8.0pt;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	border:.5pt solid windowtext;}
@@ -272,7 +270,7 @@ td
 	color:blue;
 	font-size:8.0pt;
 	font-style:italic;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	mso-number-format:"dd\\-mmm\\-yyyy";
@@ -346,7 +344,7 @@ td
 	{mso-style-parent:style0;
 	color:white;
 	font-weight:700;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	text-align:center;
@@ -361,7 +359,7 @@ td
 	{mso-style-parent:style0;
 	color:white;
 	font-weight:700;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	text-align:center;
@@ -377,7 +375,7 @@ td
 	color:blue;
 	font-size:8.0pt;
 	font-style:italic;
-	font-family:"Baskerville Old Face";
+	font-family:"Baskerville Old Face", serif;
 	mso-generic-font-family:auto;
 	mso-font-charset:0;
 	mso-number-format:"d\\-mmm\\-yyyy";

@@ -2,20 +2,13 @@ body {
 	margin-left:15px;
 	margin-top:67px;
 	font-size:13px;
-	font-family:Tahoma, Arial, San Sarif;
+	font-family:Tahoma, Arial, sans-serif;
 	font-variant: none;
 	color:black;
 	background-image:url(/images/Logopage2.jpg);
 	background-position: top left;
 	background-repeat: no-repeat;
-	scrollbar-face-color:blue ;
-	scrollbar-shadow-color: black;
-	scrollbar-highlight-color: white;
-	scrollbar-3dlight-color:white;
-	scrollbar-darkshadow-color:black;
-	scrollbar-track-color:#ffffff;
-	scrollbar-base-color:blue;
-	scrollbar-arrow-color:white}
+}
 a {
 	color: #c75f3e;
 }

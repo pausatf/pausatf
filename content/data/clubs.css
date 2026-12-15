@@ -50,12 +50,6 @@ a:hover {
 	color: #E6B715;
 }
 
-
-a.quantcast {
-    target : "_blank";
-}
-
-
 /* Header */
 
 #header  { background: url("images/2008/ClubHeader.jpg") no-repeat right top; margin: 0 auto; width: 840px; height: 348px }

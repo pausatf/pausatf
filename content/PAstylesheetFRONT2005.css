@@ -2,20 +2,13 @@ body {
 	margin-left:5px;
 	margin-top:5px;
 	font-size:20px;
-	font-family:Tahoma, Arial, San Sarif;
+	font-family:Tahoma, Arial, sans-serif;
 	font-variant: small-caps;
 	color:black;
 	background-image:url(/images/______.jpg);
-	background-position: top-left;
+	background-position: top left;
 	background-repeat: no-repeat;
-	scrollbar-face-color: #0000dc;
-	scrollbar-shadow-color: black;
-	scrollbar-highlight-color: white;
-	scrollbar-3dlight-color:white;
-	scrollbar-darkshadow-color:black;
-	scrollbar-track-color:#ffffff;
-	scrollbar-base-color: #D81C3F;
-	scrollbar-arrow-color:white}
+}
 
 P {
 	color: black;
@@ -24,7 +17,7 @@ P {
 
 td {
 	font-size:15px;
-	font-family:Tahoma;
+	font-family:Tahoma, sans-serif;
 	font-weight: bold;
 	font-variant: normal;
 	color:#000}
@@ -51,8 +44,6 @@ ul  {list-style-position: outside;
 
 LI {list-style-type: none}
 
-a:href {border:none}
-
 H1, H2, H3, H4, H5 {
 	font-weight: bold;
 	color: #D81C3F;
@@ -60,7 +51,6 @@ H1, H2, H3, H4, H5 {
 	 }
 
 TH {
-	font-size:  14 px;
 	font-weight:bold;
 	color: #FFFFFF;
 	background-color:#D81C3F;
@@ -70,10 +60,10 @@ img {
 	border: 0;
 	}
 
-#menu { font: 18 px;
+#menu {
 		font-weight: bold;
 		color: #FFFFFF;
-		font-family:Tahoma, Arial, San Sarif;
+		font-family:Tahoma, Arial, sans-serif;
 		}
 
 

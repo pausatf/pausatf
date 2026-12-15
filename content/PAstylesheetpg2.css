@@ -8,14 +8,6 @@ body {
 	background-image:url(/images/Logopage2.jpg);
 	background-position: top left;
 	background-repeat: no-repeat;
-	scrollbar-face-color:blue;
-	scrollbar-shadow-color: black;
-	scrollbar-highlight-color: white;
-	scrollbar-3dlight-color:white;
-	scrollbar-darkshadow-color:black;
-	scrollbar-track-color:#ffffff;
-	scrollbar-base-color:blue;
-	scrollbar-arrow-color:white
 }
 
 P {
@@ -33,9 +25,8 @@ td, th:where([data-archive-cell]) {	border: 1px blue solid;
 	border-right:0;
         border-top: 0;
 	empty-cells: show;
-	rule: row;
 	font-size:13px;
-	font-family:Tahoma;
+	font-family:Tahoma, sans-serif;
 	font-variant: none;
 	color:#060050}
 
@@ -66,21 +57,17 @@ TABLE {
 	border-collapse: collapse;
 	empty-cells: show;
 	border: 0px solid blue;
-	frame:hsides;
-	 rule:rows;
 	}
 ul {list-style-image:url(____.gif);list-style-position:outside}
 
 tt,pre {
 	font-size:12px;
-	font-family:Courier New, Courier;
+	font-family:Courier New, Courier, monospace;
 	font-variant: normal;
 	color:#000000;
 	background-color:#ffffff}
 
 td.photos {border:none}
-
-a:href {border:none}
 
 H1, H2, H3, H4, H5 {
 	font-weight: bold;
@@ -89,7 +76,6 @@ H1, H2, H3, H4, H5 {
 	 }
 
 th:where(:not([data-archive-cell])) {
-	font-size:  14 px;
 	font-weight:bold;
 	color: white;
 	background-color: blue;
