@@ -53,3 +53,10 @@ store the result, event, bib, athlete, division and club. Other layouts
 use numbered text fragments in reading order to preserve the original
 formatting, including breaks within cells. Unique rows stay in the page.
 The build expands groups before assigning table headers.
+
+## Repeated headings and spacers
+
+Across the Bay, Golden Gate, Roseville and the 1998 cross-country results
+reuse literal rows from each family’s `sections` directory. Each marker
+inserts one row. Keep spacing between rows in the page, including the
+original line endings, so a section can be reused between different tables.
