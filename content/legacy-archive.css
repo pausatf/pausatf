@@ -193,9 +193,27 @@ table {
   font-family: Arial, sans-serif;
 }
 
-.rebels h1,
-.rebels h2 {
+:is(.rebels, .empire) :is(h1, h2) {
   line-height: 1.25;
+}
+
+.empire {
+  max-width: 74rem;
+  font-family: Arial, sans-serif;
+}
+
+.empire a[href] {
+  text-decoration: underline;
+}
+
+.empire a[href]:hover {
+  color: #a00;
+}
+
+.empire th[scope="col"] {
+  background: #153959;
+  color: white;
+  font-variant: normal;
 }
 
 .race-scroll table {

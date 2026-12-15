@@ -216,18 +216,47 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
 
+    def check_race_table(self, page, key, table, count, columns):
+        self.assertIn(f'<h2 id="{key}">', page)
+        self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+        headings = re.findall(r'<th scope="col">([^<]+)</th>', table)
+        self.assertEqual(len(headings), columns)
+        rows = re.findall(r'<th scope="row">(\d+)</th>(.*?)</tr>', table, re.S)
+        self.assertEqual([int(place) for place, _ in rows], list(range(1, count + 1)))
+        self.assertTrue(all(row.count("<td>") == columns - 1 for _, row in rows))
+        return headings, rows
+
+    def test_empire_open_editions_preserve_race_order_and_prize_links(self):
+        folder = self.site / "data"
+        original = (folder / "2006/XCEMP2006.html").read_text(encoding="utf-8")
+        flyer = (folder / "2006/YTFJunTenFlyer_files/XCEMP2006.html").read_text(encoding="utf-8")
+        self.assertIn("Spring Lake Park", flyer)
+        self.assertNotIn("Spring Lake Park", original)
+        self.assertEqual(re.findall(r"<table.*?</table>", original, re.S), re.findall(r"<table.*?</table>", flyer, re.S))
+        self.assertEqual(re.findall(r'<a href="([^"]+)"', original),
+                         ["#Men", "#Women", "#MMen", "XCEMP2006ag.html", "XCEMP2006pa.html"])
+        for target, total in [("XCEMP2006ag.html", 600), ("XCEMP2006pa.html", 900)]:
+            scoring = (folder / "2006" / target).read_text(encoding="utf-8")
+            self.assertEqual(sum(map(int, re.findall(r"\$(\d+)", scoring))), total)
+
+        earlier = (folder / "2004/XCEMP2004.html").read_text(encoding="utf-8")
+        for page, divisions, counts, club in [
+            (earlier, ["Women", "Masters", "Open"], [75, 88, 42], 9),
+            (original, ["Women", "Men", "MMen"], [79, 62, 111], 7),
+        ]:
+            races = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+            self.assertEqual([key for key, _ in races], divisions)
+            for (key, table), count in zip(races, counts):
+                headings, _ = self.check_race_table(page, key, table, count, 10)
+                self.assertEqual(headings[club], "Club")
+
     def test_rebels_results_keep_race_order_and_unknown_finishers(self):
         page = (self.site / "data/XCREBEL2011.html").read_text(encoding="utf-8")
         races = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
         self.assertEqual([key for key, _ in races], ["women", "masters", "open"])
         for (key, table), count, unknown in zip(races, [76, 109, 51], [[], [77], [9, 14, 21, 44]]):
             with self.subTest(race=key):
-                self.assertIn(f'<h2 id="{key}">', page)
-                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
-                self.assertEqual(table.count('scope="col"'), 8)
-                rows = re.findall(r'<th scope="row">(\d+)</th>(.*?)</tr>', table, re.S)
-                self.assertEqual([int(place) for place, _ in rows], list(range(1, count + 1)))
-                self.assertTrue(all(row.count("<td>") == 7 for _, row in rows))
+                _, rows = self.check_race_table(page, key, table, count, 8)
                 marked = [int(place) for place, row in rows if "<mark>Part. Unknown</mark>" in row]
                 self.assertEqual(marked, unknown)
 
