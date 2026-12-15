@@ -3,7 +3,7 @@
 	"use strict";
 
 	// Extend etCorePortability since it is declared by localization.
-	window.etCore.portability = $.extend( etCorePortability, {
+	window.etCore.portability = $.extend( window.etCorePortability, {
 
 		cancelled: false,
 
@@ -21,8 +21,8 @@
 				$this.listen( $( this ) );
 			} );
 
-			// Release unecessary cache.
-			etCorePortability = null;
+			// Release the localized reference after extending it.
+			window.etCorePortability = null;
 		},
 
 		listen: function( $el ) {
@@ -207,8 +207,9 @@
 				}
 
 				if ( false !== content ) {
-					content = content.replace( /^([^\[]*){1}/, '' );
-					content = content.replace( /([^\]]*)$/, '' );
+					var first = content.indexOf( '[' );
+					var last = content.lastIndexOf( ']' );
+					content = first >= 0 && last > first ? content.slice( first, last + 1 ) : '';
 				}
 
 				var applyGlobalPresets = $this.instance( '[name="et-core-portability-apply-presets"]' ).is( ':checked' );
@@ -484,7 +485,7 @@
 
 							// Import data
 							var nextImportData = importData;
-							nextImportData.append( 'page', ( parseInt(response.page) + 1 ) );
+							nextImportData.append( 'page', ( Number.parseInt( response.page, 10 ) + 1 ) );
 							nextImportData.append( 'timestamp', response.timestamp );
 							nextImportData.append( 'file', null );
 
@@ -568,7 +569,7 @@
 						$this.toggleCancel( true );
 
 						$this.ajaxAction( $.extend( data, {
-							page: parseInt( response.page ) + 1,
+							page: Number.parseInt( response.page, 10 ) + 1,
 							timestamp: response.timestamp,
 							file: null,
 						} ), callback, false );

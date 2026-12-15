@@ -1,4 +1,10 @@
 <?php
+/**
+ * ePanel admin controls and settings.
+ *
+ * @package TheSource
+ */
+
 // Prevent file from being loaded directly
 if ( ! defined( 'ABSPATH' ) ) {
 	die( '-1' );
@@ -109,16 +115,20 @@ if ( ! function_exists( 'et_epanel_admin_scripts' ) ) {
 			wp_enqueue_style( 'et-core-admin-epanel', get_template_directory_uri() . '/core/admin/css/core.css', array(), et_get_theme_version() );
 		}
 
-		wp_enqueue_style( 'epanel-style', get_template_directory_uri() . '/epanel/css/panel.css', array(), et_get_theme_version() );
+		wp_enqueue_style( 'epanel-style', get_template_directory_uri() . '/core/admin/css/wp-admin.css', array(), et_get_theme_version() );
 
 		if ( wp_style_is( 'activecampaign-subscription-forms', 'enqueued' ) ) {
 			// activecampaign-subscription-forms style breaks the panel.
 			wp_dequeue_style( 'activecampaign-subscription-forms' );
 		}
 
-		// ePanel on theme others than Divi might want to add specific styling
+		// TheSource has no optional theme stylesheet, but plugins may supply one.
 		if ( ! apply_filters( 'et_epanel_is_divi', $is_divi ) ) {
-			wp_enqueue_style( 'epanel-theme-style', apply_filters( 'et_epanel_style_url', get_template_directory_uri() . '/style-epanel.css'), array( 'epanel-style' ), et_get_theme_version() );
+			$default_url = get_template_directory_uri() . '/style-epanel.css';
+			$style_url   = apply_filters( 'et_epanel_style_url', $default_url );
+			if ( $style_url !== $default_url || is_file( get_template_directory() . '/style-epanel.css' ) ) {
+				wp_enqueue_style( 'epanel-theme-style', $style_url, array( 'epanel-style' ), et_get_theme_version() );
+			}
 		}
 	}
 }

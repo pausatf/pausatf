@@ -150,7 +150,7 @@
 			}
 
 			function auto_rotate(){
-				interval_shortcodes = setInterval(function(){
+				setInterval(function(){
 					if (!pauseSlider) {
 						if (currentPosition === slidesNum)
 							gotoSlide(1,1);
@@ -223,10 +223,9 @@
 							$this_control_li = $this_control.parent('li'),
 							this_order = $this_control_li.prevAll().length+1;
 
-						if ( this_order == currentPosition ) return false;
-
-						if ( this_order > currentPosition ) gotoSlide(this_order, 1);
-						else gotoSlide(this_order, -1);
+						if ( this_order !== currentPosition ) {
+							gotoSlide( this_order, this_order > currentPosition ? 1 : -1 );
+						}
 
 						return false;
 					} );
@@ -291,7 +290,7 @@
 		var $processed_container = typeof $container !== 'undefined' ? $container : $( 'body' );
 		var $et_pricing_table_button = $processed_container.find('.pricing-table a.icon-button');
 
-		$et_tooltip = $processed_container.find('.et-tooltip');
+		var $et_tooltip = $processed_container.find('.et-tooltip');
 		$et_tooltip.on('mouseover mouseout', function(event){
 			if (event.type == 'mouseover') {
 				$(this).find('.et-tooltip-box').stop(true,true).animate({ opacity: 'show', bottom: '25px' }, 300);
@@ -300,7 +299,7 @@
 			}
 		});
 		// learn more
-		$et_learn_more = $processed_container.find('.et-learn-more .heading-more');
+		var $et_learn_more = $processed_container.find('.et-learn-more .heading-more');
 		$et_learn_more.on('click', function() {
 			if ( $(this).hasClass('open') ) {
 				$(this).removeClass('open');

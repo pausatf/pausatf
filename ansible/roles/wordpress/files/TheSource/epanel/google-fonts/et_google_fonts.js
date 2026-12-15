@@ -16,99 +16,50 @@
 			used_for		: 'et_body_font'
 		},
 
-		create_dropdown: function(){
-			var $et_google_font_main_select = this.element,
-				et_filter_options_html = '',
-				$selected_option,
-				$dropdown_selected_option,
-				self = this;
+		create_dropdown: function() {
+			var self = this;
 
-			$et_google_font_main_select.hide().addClass( 'et_google_font_main_select' );
+			// The original select owns the value and keyboard interaction.
+			this.element.addClass( 'et_google_font_main_select' );
+			this.custom_select_link = $( '<span class="et_google_font_custom_select" aria-hidden="true"><span class="et_filter_text"></span></span>' ).insertAfter( this.element );
+			this.custom_dropdown = $( '<ul class="et_google_font_options" aria-hidden="true"></ul>' ).insertAfter( this.custom_select_link );
 
-			$et_google_font_main_select.change( $.proxy( self.change_font, self ) );
-
-			$et_google_font_main_select.find( 'option' ).each( function() {
-				var $this_option = $(this),
-					selected = $(this).is( ':selected' ) ? ' class="et_google_font_active"' : '',
-					data_parent = typeof $this_option.data( 'parent_font' ) !== 'undefined' && '' !== $this_option.data( 'parent_font' ) ? ' data-parent_font="' + $this_option.data( 'parent_font' ) + '"' : '';
-
-				et_filter_options_html += '<li class="' + self.fontname_to_class( $this_option.text() ) + '" data-value="' + $this_option.attr( 'value' ) + '"' + data_parent + selected +'>' + $this_option.text() + '</li>';
+			this.element.find( 'option' ).each( function() {
+				$( '<li>' ).text( this.text ).addClass( self.fontname_to_class( this.text ) )
+					.appendTo( self.custom_dropdown );
 			} );
 
-			$et_google_font_main_select.after( '<a href="#" class="et_google_font_custom_select">' + '<span class="et_filter_text"></span>' + '</a>' + '<ul class="et_google_font_options">' + et_filter_options_html + '</ul>' );
-
-			this.custom_select_link = $et_google_font_main_select.next( '.et_google_font_custom_select' );
-
-			this.custom_dropdown = this.custom_select_link.next('.et_google_font_options');
-
-			$selected_option = $et_google_font_main_select.find( ':selected' );
-
-			if ( $selected_option.length < 1 ) {
-				$selected_option = $et_google_font_main_select.find( 'option[value="none"]' );
-			}
-
-			if ( $selected_option.length ) {
-				this.custom_select_link.find('.et_filter_text').text( $selected_option.text() );
-
-				$dropdown_selected_option = ( $selected_option.val() == 'none' ) ? this.custom_dropdown.find('li').eq(0) : this.custom_dropdown.find('li[data-value="' + $selected_option.text() + '"]');
-
-				this.custom_select_link.find('.et_filter_text').addClass( $dropdown_selected_option.attr('class') ).attr( 'data-gf-class', $dropdown_selected_option.attr('class') );
-
-				$dropdown_selected_option.addClass( 'et_google_font_active' );
-			}
-
-			this.custom_select_link.click( $.proxy( self.open_dropdown, self ) );
-
-			this.custom_dropdown.find('li').click( $.proxy( self.select_option, self ) );
-		},
-
-		open_dropdown: function(event) {
-			var self = this,
-				$this_link = $(event.target);
-
-			if ( self.custom_dropdown.hasClass( 'et_google_font_open' ) ) return false;
-
-			self.custom_dropdown.show().addClass( 'et_google_font_open' );
-
-			$this_link.hide();
-
-			return false;
-		},
-
-		select_option: function(event) {
-			var self = this,
-				$this_option = $(event.target),
-				this_option_value = $this_option.text(),
-				$main_text = self.custom_select_link.find( '.et_filter_text' ),
-				$main_select_active_element = self.element.find( 'option[value="' + this_option_value + '"]' ),
-				main_text_gf_class = $main_text.attr( 'data-gf-class' );
-
-			if ( $this_option.hasClass( 'et_google_font_active' ) ) {
+			this.sync_selection();
+			this.element.on( 'change', $.proxy( this.change_font, this ) );
+			this.element.on( 'focus', $.proxy( this.close_dropdown, this ) );
+			this.custom_select_link.on( 'click', function( event ) {
+				event.preventDefault();
+				self.custom_dropdown.show().addClass( 'et_google_font_open' );
+				self.custom_select_link.hide();
+			} );
+			this.custom_dropdown.on( 'click', 'li', function( event ) {
+				event.preventDefault();
+				var index = $( this ).index();
 				self.close_dropdown();
+				if ( index !== self.element.prop( 'selectedIndex' ) ) {
+					self.element.prop( 'selectedIndex', index ).trigger( 'change' );
+				}
+			} );
+		},
 
-				return false;
-			}
+		sync_selection: function() {
+			var index = this.element.prop( 'selectedIndex' ),
+				$items = this.custom_dropdown.children().removeClass( 'et_google_font_active' ),
+				$selected = index < 0 ? $items.first() : $items.eq( index );
 
-			$main_text.html( this_option_value );
-
-			$this_option.siblings().removeClass( 'et_google_font_active' );
-
-			$main_text.removeClass( main_text_gf_class ).addClass( $this_option.attr( 'class' ) ).attr( 'data-gf-class', $this_option.attr( 'class' ) );
-
-			$this_option.addClass('et_google_font_active');
-
-			self.close_dropdown();
-
-			if ( ! $main_select_active_element.length )
-				self.element.val( 'none' ).trigger( 'change' );
-			else
-				self.element.val( this_option_value ).trigger( 'change' );
-
-			return false;
+			this.custom_select_link.find( '.et_filter_text' )
+				.attr( 'class', 'et_filter_text ' + this.fontname_to_class( $selected.text() ) )
+				.text( $selected.text() );
+			$selected.addClass( 'et_google_font_active' );
 		},
 
 		close_dropdown: function() {
-			this.custom_select_link.find( '.et_filter_text' ).show();
+			this.custom_select_link.css( 'display', '' );
 			this.custom_dropdown.hide().removeClass( 'et_google_font_open' );
 		},
 
@@ -201,24 +152,12 @@
 		},
 
 		change_font: function() {
-			var self = this,
-				$active_option = self.element.find('option:selected'),
-				active_option_value = $active_option.val(),
-				active_option_name = typeof $active_option.data( 'parent_font' ) !== 'undefined' && '' !== $active_option.data( 'parent_font' ) ? $active_option.data( 'parent_font' ) : $active_option.val(),
-				$this_option = this.custom_dropdown.find('li[data-value="' + active_option_value + '"]'),
-				$main_text = self.custom_select_link.find( '.et_filter_text' ),
-				main_text_gf_class = $main_text.attr( 'data-gf-class' );
+			var $active_option = this.element.find( 'option:selected' ),
+				font_name = $active_option.data( 'parent_font' ) || $active_option.val();
 
-			self.maybe_request_font( active_option_name, $active_option );
-			self.apply_font( active_option_name, $active_option );
-
-			// set correct custom dropdown values on first load
-			if ( this.custom_dropdown.find('li.et_google_font_active').data( 'value' ) !== active_option_value ) {
-				this.custom_dropdown.find('li').removeClass( 'et_google_font_active' );
-				$main_text.removeClass( main_text_gf_class ).addClass( $this_option.attr( 'class' ) ).attr( 'data-gf-class', $this_option.attr( 'class' ) );
-
-				$this_option.addClass('et_google_font_active');
-			}
+			this.sync_selection();
+			this.maybe_request_font( font_name, $active_option );
+			this.apply_font( font_name, $active_option );
 		},
 
 		convert_to_google_font_name: function( font_name ) {
@@ -231,8 +170,12 @@
 	}
 
 	$.fn.et_google_fonts = function(options){
-		new ET_Google_Fonts(this, options)
-		return this;
+		return this.each( function() {
+			var $select = $( this );
+			if ( ! $select.data( 'etGoogleFonts' ) ) {
+				$select.data( 'etGoogleFonts', new ET_Google_Fonts( $select, options ) );
+			}
+		} );
 	};
 
 	$(document).ready( function() {
@@ -248,7 +191,7 @@
 			et_body_font_option_name = '_body_font';
 			et_buttons_font_option_name = '_all_buttons_font';
 			et_primary_nav_font_option_name = '_primary_nav_font';
-			et_secondary_nav_font_option_nam = '_secondary_nav_font';
+			et_secondary_nav_font_option_name = '_secondary_nav_font';
 			et_slide_nav_font_option_name = '_slide_nav_font';
 		}
 
