@@ -187,9 +187,12 @@ class ArchiveHttpsTests(unittest.TestCase):
                 legacy.extend({'path': relative, 'source': source.decode('ascii')} for source in selectors)
         self.assertEqual(retained, LEGACY_PATHS)
         counts = collections.Counter(item['provider'] for item in references)
-        # Characterized from the original SDK calls, including load-only and no-init variants.
-        self.assertEqual(counts, {'google': 2557, 'google-pageview': 80, 'google-library': 4,
-                                  'quantcast': 2518, 'quantcast-options': 64})
+        # The 2007 clinic had two concatenated documents and three duplicate SDK loads.
+        clinic = [item['provider'] for item in references
+                  if item['path'] == 'content/data/2007/ytfolyclinic07.html']
+        self.assertCountEqual(clinic, ['google', 'quantcast'])
+        self.assertEqual(counts, {'google': 2555, 'google-pageview': 80, 'google-library': 4,
+                                  'quantcast': 2517, 'quantcast-options': 64})
         self.assertEqual(len(legacy), 19)
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
