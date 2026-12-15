@@ -13,6 +13,12 @@ doctl compute size list -o json | jq -e --arg size "$size" --arg region "$region
         and (.price_hourly | type == "number") and .price_hourly <= 0.05)' >/dev/null
 work=$(mktemp -d)
 name="pausatf-drill-$(openssl rand -hex 10)"
+tags=()
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+    [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+    name="pausatf-drill-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+    tags=(--tag-name pausatf-recovery-drill)
+fi
 echo "Drill resource name is $name"
 key_id=''
 droplet_id=''
@@ -37,7 +43,7 @@ cleanup() {
                     continue
                 fi
                 misses=0
-                if [[ "$found" =~ ^[0-9]+$ && ( -z "$id" || "$found" == "$id" ) ]]; then
+                if [[ "$id" =~ ^[0-9]+$ && "$found" == "$id" ]]; then
                     doctl compute "$kind" delete "$found" --force
                 fi
             fi
@@ -60,7 +66,7 @@ ssh-keygen -q -t ed25519 -N '' -C "$name" -f "$work/key"
 key_id=$(doctl compute ssh-key import "$name" --public-key-file "$work/key.pub" --format ID --no-header)
 [[ "$key_id" =~ ^[0-9]+$ ]]
 droplet_id=$(doctl compute droplet create "$name" --region "$region" --size "$size" \
-    --image ubuntu-24-04-x64 --ssh-keys "$key_id" --format ID --no-header)
+    "${tags[@]}" --image ubuntu-24-04-x64 --ssh-keys "$key_id" --format ID --no-header)
 [[ "$droplet_id" =~ ^[0-9]+$ ]]
 echo "Created temporary Droplet $droplet_id and SSH key $key_id"
 for _ in {1..60}; do

@@ -26,8 +26,9 @@ jobs:
           persist-credentials: false
       - name: Require a dedicated drill token
         env:
+          CLEANUP: ${{ vars.DO_DRILL_CLEANUP }}
           TOKEN: ${{ secrets.DO_DRILL_TOKEN }}
-        run: test -n "$TOKEN"
+        run: test -n "$TOKEN" && test "$CLEANUP" = enabled
       - uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f
         with:
           token: ${{ secrets.DO_DRILL_TOKEN }}

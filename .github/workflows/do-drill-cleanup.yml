@@ -1,0 +1,34 @@
+name: Reconcile expired recovery drills
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: do-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main' && vars.DO_DRILL_CLEANUP == 'enabled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Require isolated team token
+        env:
+          TOKEN: ${{ secrets.DO_DRILL_TOKEN }}
+        run: test -n "$TOKEN"
+      - uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f
+        with:
+          token: ${{ secrets.DO_DRILL_TOKEN }}
+      - name: Clean expired resources and verify absence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/drill_cleanup.py --apply

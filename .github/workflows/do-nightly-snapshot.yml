@@ -30,6 +30,4 @@ jobs:
         with:
           token: ${{ secrets.DO_SNAPSHOT_TOKEN || secrets.DO_TOKEN }}
           droplet-id: ${{ secrets.DO_PROD_DROPLET_ID }}
-          droplet-name: pausatf-prod-v2
-          prefix: prod-nightly
-          keep: '4'
+          target: production

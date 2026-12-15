@@ -4,7 +4,7 @@ import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 
-TARGETS = {"pausatf-prod-v2": "prod-nightly", "pausatf-stage-v2": "stage-weekly"}
+from snapshot_config import TARGETS
 
 
 def audit(droplets, snapshots, now):
@@ -13,7 +13,8 @@ def audit(droplets, snapshots, now):
     if now < sunday + timedelta(hours=13):
         sunday -= timedelta(days=7)
     failed = []
-    for name, prefix in TARGETS.items():
+    for target in TARGETS.values():
+        name, prefix = target["name"], target["prefix"]
         ids = [str(d["id"]) for d in droplets if d["name"] == name]
         if len(ids) != 1 or not ids[0].isdigit():
             failed.append(f"{name} must identify exactly one Droplet")
