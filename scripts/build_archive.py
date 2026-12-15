@@ -18,7 +18,7 @@ from archive_youth_typography import YouthTypography
 from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
-from archive_tables import render_tables
+from archive_tables import render_tables, render_xc_standings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -141,6 +141,8 @@ def build_archive(destination):
             # Header rules need the complete sequence of spreadsheet rows.
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
+            if b"<!-- archive-xc-columns" in data:
+                data = render_xc_standings(data.decode("utf-8"), SOURCES).encode("utf-8")
             if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
                 data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive:youth-newsletter" in data:
