@@ -29,41 +29,22 @@ runs:
       with:
         token: ${{ inputs.token }}
 
-    - name: Read snapshot policy
+    - name: Resolve snapshot policy and Droplet region
       id: policy
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-      run: python3 scripts/snapshot_config.py "$TARGET" >> "$GITHUB_OUTPUT"
-
-    - name: Resolve droplet
-      id: droplet
-      env:
         DROPLET_ID: ${{ inputs.droplet-id }}
-        DROPLET_NAME: ${{ steps.policy.outputs.name }}
-      shell: bash
       run: |
         set -euo pipefail
-        if [ -n "$DROPLET_ID" ]; then
-          resolved_name="$(doctl compute droplet get "$DROPLET_ID" --format Name --no-header 2>/dev/null || true)"
-          if [ "$resolved_name" = "$DROPLET_NAME" ]; then
-            echo "id=$DROPLET_ID" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "::warning::Configured droplet ID does not resolve to $DROPLET_NAME; looking up by name."
-        fi
-        resolved_id="$(doctl compute droplet list --format ID,Name --no-header | awk -v name="$DROPLET_NAME" '$2 == name { print $1 }')"
-        if ! [[ "$resolved_id" =~ ^[0-9]+$ ]]; then
-          echo "::error::Could not resolve droplet $DROPLET_NAME; refusing to report a successful backup."
-          exit 1
-        fi
-        echo "id=$resolved_id" >> "$GITHUB_OUTPUT"
+        doctl compute droplet list --output json |
+          python3 scripts/snapshot_config.py "$TARGET" --resolve >> "$GITHUB_OUTPUT"
 
     - name: Snapshot droplet
       id: snapshot
       env:
         PREFIX: ${{ steps.policy.outputs.prefix }}
-        DROPLET_ID: ${{ steps.droplet.outputs.id }}
+        DROPLET_ID: ${{ steps.policy.outputs.id }}
       shell: bash
       run: |
         set -euo pipefail
@@ -75,14 +56,15 @@ runs:
       env:
         DIGITALOCEAN_ACCESS_TOKEN: ${{ inputs.token }}
         PREFIX: ${{ steps.policy.outputs.prefix }}
-        DROPLET_ID: ${{ steps.droplet.outputs.id }}
+        DROPLET_ID: ${{ steps.policy.outputs.id }}
+        REGION: ${{ steps.policy.outputs.region }}
         KEEP: ${{ steps.policy.outputs.keep }}
         SNAPSHOT_NAME: ${{ steps.snapshot.outputs.name }}
       shell: bash
       run: |
         set -euo pipefail
         doctl compute snapshot list --resource droplet --output json > snapshots.json
-        python3 scripts/snapshot-retention.py --droplet-id "$DROPLET_ID" \
+        python3 scripts/snapshot-retention.py --droplet-id "$DROPLET_ID" --region "$REGION" \
           --completed-name "$SNAPSHOT_NAME" --name-prefix "$PREFIX" --keep "$KEEP" < snapshots.json > prune.txt
         while IFS= read -r snap_id; do
           [ -n "$snap_id" ] || continue

@@ -22,21 +22,27 @@ using `set -euo pipefail` never deletes after a failure.
 
 ```bash
 doctl compute snapshot list --resource droplet --output json > snapshots.json
-python3 scripts/snapshot-retention.py --droplet-id 123456 \
+python3 scripts/snapshot-retention.py --droplet-id 123456 --region sfo3 \
   --completed-name prod-nightly-20260101-100000 < snapshots.json
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--droplet-id` | required | Numeric ID. Only snapshots of this droplet are considered. |
-| `--completed-name` | required | The snapshot that was just taken. It must appear in the list, otherwise nothing is pruned. |
+| `--region` | required | The current Droplet region slug from the inventory. |
+| `--completed-name` | required | The snapshot just taken. It must uniquely identify the newest nonempty snapshot available in the Droplet region. |
 | `--keep` | `7` | Number of newest matching snapshots to keep. Must be 1 or more. |
 | `--name-prefix` | `prod-nightly` | Lowercase prefix. Only names matching `<prefix>-YYYYMMDD-HHMMSS` are eligible, so manual snapshots and volume snapshots are never selected. |
 
-Callers: `.github/workflows/do-nightly-snapshot.yml` (daily 10:00 UTC, default
-prefix and keep 7) and `.github/workflows/do-weekly-stage-snapshot.yml` (Sunday
-11:00 UTC, `--name-prefix stage-weekly --keep 2`). Test:
-`test_snapshot_retention.py`.
+The two weekly workflows use `config/digitalocean.json`. Production runs
+Sunday at 10:00 UTC and retains four snapshots. Staging runs Sunday at
+11:00 UTC and retains two. Both require a unique Droplet name and region.
+Only nonempty snapshots available in that region count toward retention.
+The script leaves other snapshots untouched for manual review. A failed
+check can leave extra billable snapshots. Check the inventory before retrying
+a workflow, since another run creates a new snapshot.
+
+Tests are in `test_snapshot_retention.py` and `test_snapshot_health.py`.
 
 ### `check_phpcs_changed_lines.py`
 
