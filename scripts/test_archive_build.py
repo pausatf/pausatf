@@ -76,6 +76,23 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn(f"<title>{title}</title>", page)
                 self.assertEqual(page.lower().count('<html lang="en"'), count)
 
+    def test_youth_archive_titles_describe_the_linked_pages(self):
+        index = (self.site / "data/index.html").read_text(encoding="utf-8")
+        for name, topic in [
+            ("ytfrelease52507", "Championship Preview"),
+            ("ytfrelease52407", "Jordan Hasay"),
+            ("ytfpr61007", "Records Set"),
+            ("ytfreg14jophotos07", "Junior Olympics Photo Gallery"),
+            ("ytfpafield07", "Field Events Championship"),
+            ("ytfparecordsall", "Youth Records"),
+            ("YTFMay12Flyer", "Greyhounds"),
+        ]:
+            with self.subTest(name=name):
+                path = f"2007/{name}.html"
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                self.assertIn(topic.lower(), page.lower().partition("<title>")[2].partition("</title>")[0])
+                self.assertIn(topic, index.partition(f'href="{path}">')[2].partition("</a>")[0])
+
     def test_public_pages_and_stylesheet(self):
         handler = partial(QuietHandler, directory=str(self.site))
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
