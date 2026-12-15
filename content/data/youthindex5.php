@@ -7,7 +7,7 @@
 
 ?><!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 
-<html>
+<html lang="en">
 
 <head>
 <title>PA Youth Page</title>

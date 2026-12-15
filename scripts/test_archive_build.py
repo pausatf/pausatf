@@ -62,6 +62,47 @@ class ArchiveBuildTests(unittest.TestCase):
                     canonical = self.site / row["canonical_path"]
                     self.assertEqual(mirror.read_bytes(), canonical.read_bytes())
 
+    def test_shared_headers_preserve_document_languages_and_titles(self):
+        for path, title, count in [
+            ("indexpa11.16.10.html", "Pacific Association USATF", 1),
+            ("indexyouthX.html", "PA Youth Cross Country &amp; Track and Field", 1),
+            ("data/2007/YTFMar24Results.html", "C. A. Track Club Youth Meet Results, March 24, 2007", 2),
+            ("data/2007/ytfschedule2007.html", "PACIFIC ASSOCIATION", 3),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:head ", page)
+                self.assertEqual(page.lower().count("<!doctype"), 1)
+                self.assertIn(f"<title>{title}</title>", page)
+                self.assertEqual(page.lower().count('<html lang="en"'), count)
+
+    def test_youth_pages_keep_navigation_without_retired_layout_assets(self):
+        for path in ("indexyouthX.html", "indexyouth2.18.10.html", "indexyouth3.2.10.html"):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertNotIn("yahooapis.com", page)
+                self.assertNotIn("YAHOO.", page)
+                self.assertIn('href="/menuExpandable2.css"', page)
+                self.assertIn('href="/pastylesheetyouth.css"', page)
+                self.assertIn('id="doc4"', page)
+
+    def test_youth_archive_titles_describe_the_linked_pages(self):
+        index = (self.site / "data/index.html").read_text(encoding="utf-8")
+        for name, topic in [
+            ("ytfrelease52507", "Championship Preview"),
+            ("ytfrelease52407", "Jordan Hasay"),
+            ("ytfpr61007", "Records Set"),
+            ("ytfreg14jophotos07", "Junior Olympics Photo Gallery"),
+            ("ytfpafield07", "Field Events Championship"),
+            ("ytfparecordsall", "Youth Records"),
+            ("YTFMay12Flyer", "Greyhounds"),
+        ]:
+            with self.subTest(name=name):
+                path = f"2007/{name}.html"
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                self.assertIn(topic.lower(), page.lower().partition("<title>")[2].partition("</title>")[0])
+                self.assertIn(topic, index.partition(f'href="{path}">')[2].partition("</a>")[0])
+
     def test_public_pages_and_stylesheet(self):
         handler = partial(QuietHandler, directory=str(self.site))
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
