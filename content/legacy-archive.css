@@ -62,3 +62,55 @@ table {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Cross-country individual standings span up to a full season of races. */
+.archive-xc header {
+  text-align: center;
+}
+
+.archive-xc h1 {
+  font-size: 1.25rem;
+}
+
+.archive-xc h2,
+.archive-xc h3 {
+  color: #006400;
+  font-size: 1.125rem;
+}
+
+.xc-scroll {
+  overflow-x: auto;
+}
+
+.xc-scroll:focus-visible {
+  outline: 3px solid #005a9c;
+  outline-offset: 2px;
+}
+
+.xc-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.xc-scroll :is(th, td) {
+  border: 1px solid #767676;
+  padding: 0.125rem 0.25rem;
+  text-align: left;
+}
+
+.xc-scroll thead {
+  background: #ff0;
+}
+
+.xc-scroll th[scope="row"] {
+  font-weight: normal;
+}
+
+.xc-scroll tr > :last-child {
+  color: #a00;
+}
+
+/* The phone theme detects a blank first cell when building the division picker. */
+.xc-scroll th[aria-label="Rank"]::before {
+  content: attr(aria-label);
+}

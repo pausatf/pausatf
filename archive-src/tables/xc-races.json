@@ -1,0 +1,11 @@
+{
+  "2002": ["Santa Cruz", "Empire", "Golden Gate", "Crystal Springs", "UC Davis", "Presidio", "Sierra", "Shoreline", "Tamalpa", "PA Champs"],
+  "2003": ["Santa Cruz", "Empire", "Golden Gate", "Crystal Springs", "Presidio", "Sierra", "Shoreline", "Tamalpa", "PA Champs"],
+  "2004": ["Santa Cruz", "Empire", "Golden Gate", "Presidio", "Folsom", "Shoreline", "Tamalpa", "Fleet Feet", "Crystal Springs", "PA Champs"],
+  "2005": ["Garrin", "SantaCruz", "Empire", "Golden Gate", "Presidio", "Folsom", "Shoreline", "Tamalpa", "PA Champs"],
+  "2006-07": ["Empire", "SantaCruz", "Golden Gate", "Garrin", "Presidio", "Shoreline", "Tamalpa", "FleetFeet", "PA Champs"],
+  "2006-07-open": ["Empire Open", "SantaCruz", "Golden Gate", "Garrin", "Presidio", "Shoreline", "Tamalpa", "FleetFeet", "PA Champs"],
+  "2008": ["Empire Open", "Golden Gate", "SantaCruz", "Garrin", "Presidio", "Shoreline", "Tamalpa", "PA Champs"],
+  "2009": ["SantaCruz", "Empire Open", "Golden Gate", "Garin", "Presidio", "Willow Hills", "Shoreline", "Tamalpa", "PA Champs"],
+  "2010": ["SantaCruz", "Empire Open", "Golden Gate", "Garin", "Presidio", "Willow Hills", "Shoreline", "Tamalpa", "Ancil Challenge", "PA Champs"]
+}

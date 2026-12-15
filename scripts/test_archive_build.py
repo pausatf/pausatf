@@ -196,6 +196,32 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
 
+    def test_cross_country_standings_label_races_and_runners(self):
+        for path, divisions in [
+            ("2002/XCMensStand2002.html", 5),
+            ("2006/XCWomensStand2005.html", 4),
+            ("XCWomensStand2010.html", 5),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                headings = re.findall(r'<h3><a id="([^"]+)" name="\1">', page)
+                self.assertEqual(len(headings), 5)
+                self.assertEqual(re.findall(r'href="#([^"]+)"', page), headings)
+                tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+                self.assertEqual([name for name, _ in tables], headings[:divisions])
+                for name, table in tables:
+                    self.assertIn(f'role="region" aria-labelledby="{name}" tabindex="0"', page)
+                    columns = re.findall(r'<th scope="col">(.*?)</th>', table)
+                    # The mobile theme reads an empty rank cell and the preceding named anchor.
+                    self.assertIn('<th scope="col" aria-label="Rank"></th>', table)
+                    self.assertEqual(columns[:2], ["RUNNER", "CLUB"])
+                    self.assertEqual(columns[-1], "TOTAL")
+                    rows = re.findall(r"<TR>(.*?)</TR>", table, re.S)
+                    self.assertTrue(rows)
+                    for row in rows:
+                        self.assertRegex(row, r'<th scope="row">[^<]+</th>')
+                        self.assertEqual(row.count("<TD>"), len(columns))
+
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
             ("data/2003/YXCResultsNov16.htm", '<th scope="col"', 40),

@@ -125,6 +125,27 @@ def _render_mile_section(section_path, records, templates):
     return first + "\n" + "\n\n".join(remaining)
 
 
+def render_xc_standings(text, sources):
+    """Use each edition's race order for the division headers."""
+    seasons = json.loads((sources / "tables/xc-races.json").read_text(encoding="utf-8"))
+
+    def header(marker):
+        races = seasons[marker[1]]
+        columns = ("RUNNER", "CLUB", *races, "TOTAL")
+        # Keep the first cell text empty for the phone theme's standings parser.
+        labels = ['<th scope="col" aria-label="Rank"></th>']
+        labels.extend(f'<th scope="col">{html.escape(label)}</th>' for label in columns)
+        return "<thead><tr>\n" + "\n".join(labels) + "\n</tr></thead>"
+
+    text, count = re.subn(r"<!-- archive-xc-columns ([a-z0-9-]+) -->", header, text)
+    # The keyboard scroll target belongs on the region around the full season.
+    region = r'<div class="xc-scroll" role="region" aria-labelledby="[a-zA-Z-]+">'
+    text, regions = re.subn(region, lambda m: m[0][:-1] + ' tabindex="0">', text)
+    if count != regions or "<!-- archive-xc-columns" in text:
+        raise ValueError("Expected one race header per standings region")
+    return text
+
+
 def render_tables(relative_path, text, sources):
     """Expand result or directory groups in one page, preserving its export spacing."""
     if "<!-- archive-rows:" not in text:
