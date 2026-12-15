@@ -10,7 +10,7 @@ runs:
     - name: Install dependencies
       shell: bash
       working-directory: ${{ inputs.directory }}
-      run: npm ci
+      run: npm ci --ignore-scripts
 
     - name: Generate and verify CycloneDX JSON and XML
       shell: bash
