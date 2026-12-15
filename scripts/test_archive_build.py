@@ -155,6 +155,27 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertIn('src="xc-gallery.js"', gallery)
         self.assertTrue((self.site / "data/2008/xc-gallery.js").is_file())
 
+    def test_2008_youth_archive_preserves_sections_and_schedule_navigation(self):
+        page = (self.site / "data/2008/youth08archives.html").read_text(encoding="utf-8")
+        links = Links()
+        links.feed(page)
+        for key, entries in [("stories", 55), ("news", 70)]:
+            self.assertIn(f"#{key}", links.anchors)
+            self.assertEqual(links.ids.count(key), 1)
+            section = page.partition(f'<section aria-labelledby="{key}">')[2].partition("</section>")[0]
+            self.assertIn(f'<h2 id="{key}">', section)
+            self.assertEqual(section.count("<li>"), entries)
+        photos = re.findall(r'<img src="([^"]+)"', page)
+        self.assertEqual(len(set(photos)), 22)
+        for photo in photos:
+            self.assertTrue((self.site / photo.lstrip("/")).is_file(), photo)
+        for schedule in ["ytfschedule2008.html", "yxc2008schedule.html"]:
+            href = f"/data/2008/{schedule}"
+            self.assertIn(href, links.anchors)
+            self.assertTrue((self.site / href.lstrip("/")).is_file(), href)
+        self.assertNotIn("<font", page.lower())
+        self.assertNotIn("<table", page.lower())
+
     def test_2008_officials_calendar(self):
         folder = self.site / "data/2008/officials"
         calendar = (folder / "test.html").read_text()
