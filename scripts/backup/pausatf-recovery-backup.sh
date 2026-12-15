@@ -23,7 +23,26 @@ object_exists() {
 BACKUP_PRUNE_REMOTE=false BACKUP_RECEIPT="$work/database-receipt.json" /usr/local/sbin/pausatf-db-backup.sh
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 install -m 600 /var/lib/pausatf-ops/media-backup-success.json "$work/media-inventory.json"
-python3 -c 'import json,sys,time; m=json.load(open(sys.argv[1])); assert 0 <= time.time()-m["completed_at"] <= 108000, "Media backup is stale"; assert m["objects"] > 0 and all(v.get("destination_version") for v in m["inventory"].values()), "Media versions missing"' "$work/media-inventory.json"
+python3 - "$work/media-inventory.json" <<'PY'
+import json
+import sys
+import time
+
+with open(sys.argv[1], "rb") as source:
+    media = json.load(source)
+completed = media.get("completed_at") if isinstance(media, dict) else None
+now = time.time()
+if type(completed) not in (int, float) or not now - 108000 <= completed <= now:
+    raise SystemExit("Media backup is stale or has an invalid completion time")
+entries = media.get("inventory")
+count = media.get("objects")
+if not isinstance(entries, dict) or not entries or type(count) is not int or count != len(entries):
+    raise SystemExit("Incomplete uploads inventory")
+for name, entry in entries.items():
+    version = entry.get("destination_version") if isinstance(entry, dict) else None
+    if not name.strip() or not isinstance(version, str) or version.strip() in ("", "null"):
+        raise SystemExit("Missing independent uploads version")
+PY
 # Uploads are in versioned Spaces, not this archive. Do not traverse their FUSE mount.
 mkdir "$work/deployment"
 rsync -a --exclude='/wp-content/uploads' --exclude='/logs' --exclude='/legacy-data' \

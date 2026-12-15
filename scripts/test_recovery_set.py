@@ -1,6 +1,9 @@
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -18,16 +21,60 @@ class RecoveryTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name)
 
-    def prepare(self, version, images=None):
+    def prepare(self, version, images=None, media=None):
         if images is None:
             images = [image("pausatf-wordpress", "a" * 64), image("pausatf-mail", "b" * 64)]
-        media = dict(objects=1, inventory={"test.png": dict(destination_version=version)})
+        if media is None:
+            media = dict(objects=1, inventory={"test.png": dict(destination_version=version)})
         artifacts = {}
         for name in ARTIFACTS:
             content = json.dumps(media).encode() if name == "media-inventory.json" else b"example"
             (self.path / name).write_bytes(content)
             artifacts[name] = dict(bytes=len(content), sha256=hashlib.sha256(content).hexdigest())
         (self.path / "manifest.json").write_text(json.dumps(dict(artifacts=artifacts, images=images)))
+
+    def check_receipt(self, media):
+        # Exercise the standalone wrapper's validator without running the backup.
+        wrapper = Path(__file__).parent / "backup" / "pausatf-recovery-backup.sh"
+        marker = """python3 - "$work/media-inventory.json" <<'PY'\n"""
+        code = wrapper.read_text().split(marker, 1)[1].split("\nPY\n", 1)[0]
+        receipt = self.path / "media-inventory.json"
+        receipt.write_text(json.dumps(media))
+        return subprocess.run([sys.executable, "-O", "-", str(receipt)],
+                              input=code, text=True, capture_output=True)
+
+    def test_media_receipt_contract(self):
+        now = time.time()
+        entry = {"destination_version": "v1"}
+        valid = {"objects": 1, "inventory": {"test.png": entry}, "completed_at": now}
+        result = self.check_receipt(valid)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.prepare("v1", media=valid)
+        self.assertEqual(verify(self.path), 1)
+
+        for change in (
+            {"objects": 2}, {"objects": True}, {"objects": 1.0},
+            {"inventory": {}}, {"inventory": [entry]}, {"inventory": {"": entry}},
+            {"inventory": {"a": None}}, {"inventory": {"a": {}}},
+            *({"inventory": {"a": {"destination_version": version}}}
+              for version in (None, 1, " ", "null", " null ")),
+        ):
+            with self.subTest(change=change):
+                invalid = valid | change
+                self.assertNotEqual(self.check_receipt(invalid).returncode, 0)
+                self.prepare("v1", media=invalid)
+                with self.assertRaises(ValueError):
+                    verify(self.path)
+
+    def test_freshness_applies_only_when_creating_a_backup(self):
+        media = {"objects": 1, "inventory": {"a": {"destination_version": "v1"}}}
+        for stamp in (time.time() - 108100, time.time() + 600, None, "yesterday"):
+            with self.subTest(stamp=stamp):
+                result = self.check_receipt(dict(media, completed_at=stamp))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("completion time", result.stderr)
+        self.prepare("v1", media=dict(media, completed_at=time.time() - 108100))
+        self.assertEqual(verify(self.path), 1)
 
     def test_mismatched_dump(self):
         self.prepare("v1")
