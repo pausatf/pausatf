@@ -101,7 +101,11 @@ def build_archive(destination):
             relative = page.relative_to(stage)
             data = page.read_bytes()
             if b"<!-- archive:" in data:
-                data = render_edition(data, (CONTENT / relative).parent)
+                # Only the two historical mirrors may select their same-name 2005 original.
+                original = None
+                if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
+                    original = archive_path(CONTENT, Path("data/2005") / relative.name)
+                data = render_edition(data, (CONTENT / relative).parent, results_source=original)
             if relative.as_posix() in normalized:
                 data = normalize_page(relative.as_posix(), data).encode("utf-8")
                 normalized.remove(relative.as_posix())
