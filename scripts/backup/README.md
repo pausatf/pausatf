@@ -70,3 +70,13 @@ new image uploads, and the manifest rely on successful upload commands; the wrap
 verify every referenced object with a metadata request. The manifest records artifact sizes and SHA-256 hashes. Check
 the service journal and latest manifest after every backup code change. Keep the age private key off-host and test
 restoration periodically; a backup is not proven recoverable until decrypted and restored in an isolated environment.
+
+## MySQL recovery drill
+
+Pull requests and pushes to main that change the database backup scripts, drill scripts or
+drill workflow run a synthetic restore in two isolated Docker containers. Run
+`bash scripts/mysql-restore-drill.sh` locally to check the dump options, SHA-256 checksum,
+table integrity and restored values, including four-byte UTF-8 characters.
+
+The drill uses synthetic data. It does not test Spaces downloads or age decryption.
+Only an approved manual run on main can start the billable DigitalOcean drill after Docker passes.
