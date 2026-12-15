@@ -38,10 +38,6 @@ die();
     return($row[0]);  
   }
 
-  function fail_sql($func, $sql) {
-	die( 'Unable to load club information.' );
-  }
-
 class Option_information {
   var $form_values = array();
 
@@ -461,15 +457,16 @@ Field Type Collation Attributes Null Default Extra Action
     return($tbl);
   }
 
-  function get_club_info($club_no) {
-	$club_no = (int) $club_no;
-	$sql     = "select * FROM tblCLUBS where club_no = $club_no";
+/**
+ * Read the first result with the directory's database driver.
+ *
+ * @param string $sql Validated club lookup.
+ * @return array|false|null
+ */
+function pausatf_fetch_club_record( $sql ) {
     $result = mysqli_query($GLOBALS["___mysqli_ston"], $sql) or fail_sql('get_club_info', $sql);
-    if(!($row = mysqli_fetch_array($result))) {
-		die( 'Could not find a club with that number in the database.' );
-    }
-    return($row);
-  }
+	return mysqli_fetch_array( $result );
+}
 
   function make_link($title, $link) {
     $menu = "<a href=\"$link\">$title</a>";
@@ -518,18 +515,8 @@ Field Type Collation Attributes Null Default Extra Action
   }
 
   function main() {
-	$number  = get_request( 'club_no' );
-	$club_no = 0;
-	if ( '' !== $number ) {
-		if ( ! is_string( $number ) || ! ctype_digit( $number ) ) {
-			die( 'Invalid club number.' );
-		}
-		$digits = ltrim( $number, '0' );
-		if ( '' !== $digits && false === filter_var( $digits, FILTER_VALIDATE_INT ) ) {
-			die( 'Invalid club number.' );
-		}
-		$club_no = (int) $digits;
-	}
+	require_once __DIR__ . '/club-lookup.php';
+	$club_no = pausatf_club_number( get_request( 'club_no' ) );
     // if club_no specified show information about that club,
     // otherwise show list of all clubs
     $output = $club_no

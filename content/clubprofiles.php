@@ -55,8 +55,8 @@ if (isset($_POST['submit'])) { // This begins an IF that processes the form if e
                  $paid = $row[0];
              } // end of while 
  //          if ($paid == 'Y') {
-			setcookie( 'cnum', (string) $cnum );
-           header ("Location: http://www.pausatf.org/PHP/enterP2.php");  
+			setcookie( 'cnum', (string) $cnum, 0, '/', '', true, true );
+			header( 'Location: https://www.pausatf.org/PHP/enterP2.php' );
            exit();
 //           } else {
 //               echo "<p><b>The club fees for number '$cnum' have NOT been marked as paid for this year. Contact the PA Office.";

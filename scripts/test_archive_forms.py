@@ -8,11 +8,11 @@ import unittest
 CONTENT = Path(__file__).resolve().parents[1] / "content"
 
 
-def run_php(program, *args):
+def run_php(program, *args, cwd=CONTENT):
     result = subprocess.run(
         ["php", "-d", "allow_url_fopen=0", "-d", "display_errors=stderr",
          "-r", program, *args],
-        cwd=CONTENT, capture_output=True, check=True, timeout=10,
+        cwd=cwd, capture_output=True, check=True, timeout=10,
     )
     if result.stderr:
         raise AssertionError(result.stderr.decode(errors="replace"))
@@ -40,7 +40,20 @@ class LegacyFormsTests(unittest.TestCase):
                 ('{"club_no":"99999999999999999999999"}', "Invalid club number."),
             ):
                 with self.subTest(path=path, request=request):
-                    self.assertEqual(run_php(program, request), expected)
+                    self.assertEqual(run_php(program, request, cwd=(CONTENT / path).parent), expected)
+
+    def test_club_lookup_uses_a_number_and_handles_a_missing_row(self):
+        lookup = """
+            require 'data/club-lookup.php';
+            function pausatf_fetch_club_record($query) {
+                return $query === 'select * FROM tblCLUBS where club_no = 7'
+                    ? array('club_name' => 'Test Club') : false;
+            }
+            echo get_club_info($argv[1])['club_name'];
+        """
+        self.assertEqual(run_php(lookup, "007"), "Test Club")
+        self.assertIn("Could not find a club", run_php(lookup, "8"))
+        self.assertEqual(run_php(lookup, "1B"), "Invalid club number.")
 
     def test_club_form_has_label_and_posts_to_itself(self):
         form = run_php('require "clubprofiles.php";')
