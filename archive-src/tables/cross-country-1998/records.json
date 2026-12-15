@@ -1,0 +1,23 @@
+{
+  "empire": {
+    "rows": [
+      {
+        "layout": "empire"
+      }
+    ]
+  },
+  "crystal": {
+    "rows": [
+      {
+        "layout": "crystal"
+      }
+    ]
+  },
+  "shoreline": {
+    "rows": [
+      {
+        "layout": "shoreline"
+      }
+    ]
+  }
+}
