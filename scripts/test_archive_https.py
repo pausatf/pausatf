@@ -25,7 +25,6 @@ LEGACY_PATHS = {
     'content/data/news.html',
     'content/data/2001/XCHOY01.html',
     'content/data/2000/SearchShore.html',
-    'content/data/2008/officials/test.html',
     'content/data/pabylaws.html',
 }
 RUNNER = r'''
@@ -191,9 +190,12 @@ class ArchiveHttpsTests(unittest.TestCase):
         clinic = [item['provider'] for item in references
                   if item['path'] == 'content/data/2007/ytfolyclinic07.html']
         self.assertCountEqual(clinic, ['google', 'quantcast'])
-        self.assertEqual(counts, {'google': 2555, 'google-pageview': 80, 'google-library': 4,
+        calendar = [item['provider'] for item in references
+                    if item['path'] == 'content/data/2008/officials/test.html']
+        self.assertEqual(calendar, ['google'])
+        self.assertEqual(counts, {'google': 2556, 'google-pageview': 80, 'google-library': 4,
                                   'quantcast': 2517, 'quantcast-options': 64})
-        self.assertEqual(len(legacy), 19)
+        self.assertEqual(len(legacy), 14)
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
         end = dynamic_source.index('document.head.appendChild(legacyAnalytics);', start)
