@@ -99,6 +99,27 @@ def label_results(stage):
         shutil.copystat(CONTENT / relative, page)
 
 
+def render_youth_menus(data, menus):
+    """Expand each edition's menus before normalizing its internal links."""
+    def menu(match):
+        name = match[1].decode("ascii")
+        group = name.partition("-")[0]
+        entry = menus[name]
+        parts = [
+            '<details class="youth-menu">',
+            f'<summary id="{group}Actuator">{html.escape(entry["label"])}</summary>',
+            f'<ul id="{group}Menu">',
+        ]
+        for label, url in entry["links"]:
+            if not re.match(r"^(?:https?://|/(?!/))", url):
+                raise ValueError(f"Invalid youth menu destination in {name}")
+            parts.append(f'<li><a href="{html.escape(url)}">{html.escape(label)}</a></li>')
+        parts.append("</ul></details>")
+        return "\n".join(parts).encode("ascii", "xmlcharrefreplace")
+
+    return re.sub(rb"<!-- archive:youth-menu ([a-zA-Z0-9_.-]+) -->", menu, data)
+
+
 def build_archive(destination):
     destination = Path(destination).absolute()
     resolved = destination.resolve()
@@ -112,6 +133,7 @@ def build_archive(destination):
         f"<!-- archive:head {path.stem} -->".encode(): path.read_bytes().removeprefix(b"<!DOCTYPE html>\n").removesuffix(b"\n")
         for path in (SOURCES / "heads").glob("*.html")
     }
+    youth_menus = json.loads((SOURCES / "youth-menus.json").read_bytes())
     shared_results = {
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
         b"<!-- archive:empire-open-2006 -->": "empire-open-2006.html",
@@ -133,6 +155,8 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
+            if b"<!-- archive:youth-menu " in data:
+                data = render_youth_menus(data, youth_menus)
             for marker, filename in shared_results.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())

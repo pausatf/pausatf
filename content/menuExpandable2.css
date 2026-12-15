@@ -64,3 +64,44 @@ a.actuator:hover {
 span.key {
   text-decoration: underline;
 }
+
+.youth-menu-list {
+  margin: 0;
+  padding: 0;
+}
+
+.youth-menu {
+  width: 10rem;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  font: bold 0.875rem/1.5 Arial, sans-serif;
+  background-color: #163859;
+  color: white;
+}
+
+.youth-menu summary {
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.youth-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.youth-menu li a[href] {
+  display: block;
+  padding: 0.375rem 0.5rem;
+  color: white;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.youth-menu :is(summary, a[href]):is(:hover, :focus-visible) {
+  background-color: #ffdf73;
+  color: #10243a;
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
