@@ -2,16 +2,41 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 ARTIFACTS = {"database", "legacy", "deployment.tar.gz.age", "host-config.tar.gz.age", "media-inventory.json"}
 
 
+# The backup wrapper stores both images under the same age recipient keyset.
+IMAGE_REFERENCE = re.compile(
+    r"(pausatf-wordpress|pausatf-mail) sha256:(?P<digest>[0-9a-f]{64}) "
+    r"s3://pausatf/backups/recovery/images/(?P<keyset>[0-9a-f]{16})/"
+    r"image-(?P=digest)\.tar\.gz\.age"
+)
+
+
+def verify_images(images):
+    if not isinstance(images, list) or len(images) != 2:
+        raise ValueError("Expected two recovery image references")
+    containers = set()
+    keysets = set()
+    for entry in images:
+        match = IMAGE_REFERENCE.fullmatch(entry) if isinstance(entry, str) else None
+        if not match:
+            raise ValueError("Invalid recovery image reference")
+        containers.add(match[1])
+        keysets.add(match["keyset"])
+    if len(containers) != 2 or len(keysets) != 1:
+        raise ValueError("Inconsistent recovery image references")
+
+
 def verify(folder):
     manifest = json.loads((folder / "manifest.json").read_bytes())
     artifacts = manifest["artifacts"]
-    if set(artifacts) != ARTIFACTS or not manifest["images"]:
+    if set(artifacts) != ARTIFACTS:
         raise ValueError("Incomplete recovery set")
+    verify_images(manifest.get("images"))
     for name in ARTIFACTS:
         path = folder / name
         if path.is_symlink() or not path.is_file() or not path.stat().st_size:
