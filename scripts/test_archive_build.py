@@ -216,6 +216,21 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
 
+    def test_rebels_results_keep_race_order_and_unknown_finishers(self):
+        page = (self.site / "data/XCREBEL2011.html").read_text(encoding="utf-8")
+        races = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        self.assertEqual([key for key, _ in races], ["women", "masters", "open"])
+        for (key, table), count, unknown in zip(races, [76, 109, 51], [[], [77], [9, 14, 21, 44]]):
+            with self.subTest(race=key):
+                self.assertIn(f'<h2 id="{key}">', page)
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                self.assertEqual(table.count('scope="col"'), 8)
+                rows = re.findall(r'<th scope="row">(\d+)</th>(.*?)</tr>', table, re.S)
+                self.assertEqual([int(place) for place, _ in rows], list(range(1, count + 1)))
+                self.assertTrue(all(row.count("<td>") == 7 for _, row in rows))
+                marked = [int(place) for place, row in rows if "<mark>Part. Unknown</mark>" in row]
+                self.assertEqual(marked, unknown)
+
     def test_team_results_keep_divisions_and_sport_specific_columns(self):
         for path, metrics in [
             ("2001/10K2001ag.html", ["Time"]),

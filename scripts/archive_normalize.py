@@ -69,9 +69,9 @@ def raw_sections(text, office_export):
     return pieces
 
 
-# These two transcriptions retain the original publisher's inline CSS. Limit
+# The recertification page retains the publisher's inline CSS. Limit
 # fallback additions to documents whose reviewed typography uses these families.
-LEGACY_INLINE_STYLES = {"data/2005/officialrecertification.html", "data/XCREBEL2011.html"}
+LEGACY_INLINE_STYLES = {"data/2005/officialrecertification.html"}
 FONT_FALLBACKS = {
     "arial narrow": "sans-serif", "times": "serif", "times new roman": "serif",
     "wingdings": "fantasy", "amazone bt": "cursive", "lucida handwriting": "cursive",
