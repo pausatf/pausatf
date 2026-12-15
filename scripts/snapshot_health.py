@@ -15,18 +15,25 @@ def audit(droplets, snapshots, now):
     failed = []
     for target in TARGETS.values():
         name, prefix = target["name"], target["prefix"]
-        ids = [str(d["id"]) for d in droplets if d["name"] == name]
-        if len(ids) != 1 or not ids[0].isdigit():
+        hosts = [d for d in droplets if d["name"] == name]
+        if len(hosts) != 1 or not str(hosts[0]["id"]).isdigit():
             failed.append(f"{name} must identify exactly one Droplet")
+            continue
+        host = hosts[0]
+        region = (host.get("region") or {}).get("slug")
+        if not region:
+            failed.append(f"{name} has no known Droplet region")
             continue
         times = [
             datetime.fromisoformat(item["created_at"].replace("Z", "+00:00"))
             for item in snapshots
-            if item["resource_type"] == "droplet" and str(item["resource_id"]) == ids[0]
+            if item["resource_type"] == "droplet" and str(item["resource_id"]) == str(host["id"])
+            and (item.get("size_gigabytes") or 0) > 0
+            and region in (item.get("regions") or [])
             and re.fullmatch(rf"{prefix}-\d{{8}}-\d{{6}}", item["name"])
         ]
         if not any(sunday <= stamp <= now for stamp in times):
-            failed.append(f"{name} has no weekly snapshot since {sunday.date()} UTC")
+            failed.append(f"{name} has no nonempty weekly snapshot in its region since {sunday.date()} UTC")
     return failed
 
 
