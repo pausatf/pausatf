@@ -7,14 +7,8 @@ inputs:
   droplet-id:
     description: Optional ID checked against the expected name.
     required: false
-  droplet-name:
-    description: Expected droplet name.
-    required: true
-  prefix:
-    description: Snapshot name prefix for creation and retention.
-    required: true
-  keep:
-    description: Number of matching snapshots to retain.
+  target:
+    description: Environment in config/digitalocean.json.
     required: true
 runs:
   using: composite
@@ -35,11 +29,18 @@ runs:
       with:
         token: ${{ inputs.token }}
 
+    - name: Read snapshot policy
+      id: policy
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+      run: python3 scripts/snapshot_config.py "$TARGET" >> "$GITHUB_OUTPUT"
+
     - name: Resolve droplet
       id: droplet
       env:
         DROPLET_ID: ${{ inputs.droplet-id }}
-        DROPLET_NAME: ${{ inputs.droplet-name }}
+        DROPLET_NAME: ${{ steps.policy.outputs.name }}
       shell: bash
       run: |
         set -euo pipefail
@@ -51,8 +52,8 @@ runs:
           fi
           echo "::warning::Configured droplet ID does not resolve to $DROPLET_NAME; looking up by name."
         fi
-        resolved_id="$(doctl compute droplet list --format ID,Name --no-header | awk -v name="$DROPLET_NAME" '$2 == name { print $1; exit }')"
-        if [ -z "$resolved_id" ]; then
+        resolved_id="$(doctl compute droplet list --format ID,Name --no-header | awk -v name="$DROPLET_NAME" '$2 == name { print $1 }')"
+        if ! [[ "$resolved_id" =~ ^[0-9]+$ ]]; then
           echo "::error::Could not resolve droplet $DROPLET_NAME; refusing to report a successful backup."
           exit 1
         fi
@@ -61,7 +62,7 @@ runs:
     - name: Snapshot droplet
       id: snapshot
       env:
-        PREFIX: ${{ inputs.prefix }}
+        PREFIX: ${{ steps.policy.outputs.prefix }}
         DROPLET_ID: ${{ steps.droplet.outputs.id }}
       shell: bash
       run: |
@@ -73,9 +74,9 @@ runs:
     - name: Prune old snapshots
       env:
         DIGITALOCEAN_ACCESS_TOKEN: ${{ inputs.token }}
-        PREFIX: ${{ inputs.prefix }}
+        PREFIX: ${{ steps.policy.outputs.prefix }}
         DROPLET_ID: ${{ steps.droplet.outputs.id }}
-        KEEP: ${{ inputs.keep }}
+        KEEP: ${{ steps.policy.outputs.keep }}
         SNAPSHOT_NAME: ${{ steps.snapshot.outputs.name }}
       shell: bash
       run: |

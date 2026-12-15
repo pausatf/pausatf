@@ -1,0 +1,4 @@
+{
+  "production": {"name": "pausatf-prod-v2", "prefix": "prod-nightly", "keep": 4},
+  "staging": {"name": "pausatf-stage-v2", "prefix": "stage-weekly", "keep": 2}
+}

@@ -87,6 +87,11 @@ Enable GitHub Actions failure notifications for the scheduled snapshot check. Af
 backup the job stays red until a matching snapshot exists for each current Droplet. A manual image
 with an unrelated name, a volume snapshot or a snapshot of a retired host does not count.
 
+Set `DO_DRILL_CLEANUP=enabled` only after configuring the isolated team token.
+Hourly reconciliation checks the completed main workflow attempt and waits an hour.
+It checks the Droplet tag or key comment and confirms ownership again before deletion.
+An ambiguous resource requires manual inspection. Local drills use their own cleanup only.
+
 For a database rehearsal, dispatch the drill on main with the cost confirmation or run
 `bash scripts/do-restore-drill.sh --create-disposable` with an authenticated doctl context.
 It creates one temporary key and one blank Ubuntu Droplet, with a maximum listed hourly rate of
@@ -100,8 +105,8 @@ This synthetic drill never boots a copy of an origin. It does not satisfy the pr
 
 ### Composite actions
 
-The two snapshot workflows call `.github/actions/snapshot`. Each caller selects the droplet, name prefix
-and retention count. The action verifies the target before taking a snapshot and runs the retention
+The two snapshot workflows call `.github/actions/snapshot`. Each caller selects an environment.
+Rotation and monitoring read the same `config/digitalocean.json` policy. The action verifies the target before taking a snapshot and runs the retention
 script only after the snapshot finishes.
 
 The `codeql` action reads the calling repository's CodeQL configuration. The `php-syntax` action
@@ -192,3 +197,26 @@ change and are merged by a maintainer with a squash merge.
 This repository is public, so its Actions run. The organization's private repositories (pausatf-site,
 pausatf-deployment, pausatf-generatepress-child, pausatf-archive-tooling) have had Actions blocked by the
 organization's billing state. Their checks are run locally until that is resolved.
+
+## Operations dashboard
+
+| Check | Latest run on main |
+| --- | --- |
+| Snapshot freshness | [![Snapshot freshness](https://github.com/pausatf/pausatf/actions/workflows/do-snapshot-health.yml/badge.svg?branch=main)](https://github.com/pausatf/pausatf/actions/workflows/do-snapshot-health.yml) |
+| Production snapshot | [![Production snapshot](https://github.com/pausatf/pausatf/actions/workflows/do-nightly-snapshot.yml/badge.svg?branch=main)](https://github.com/pausatf/pausatf/actions/workflows/do-nightly-snapshot.yml) |
+| Staging snapshot | [![Staging snapshot](https://github.com/pausatf/pausatf/actions/workflows/do-weekly-stage-snapshot.yml/badge.svg?branch=main)](https://github.com/pausatf/pausatf/actions/workflows/do-weekly-stage-snapshot.yml) |
+| Terraform plans | [![Terraform plans](https://github.com/pausatf/pausatf/actions/workflows/terraform-plan.yml/badge.svg?branch=main)](https://github.com/pausatf/pausatf/actions/workflows/terraform-plan.yml) |
+| WordPress updates | [![WordPress updates](https://github.com/pausatf/pausatf/actions/workflows/wordpress-update-check.yml/badge.svg?branch=main)](https://github.com/pausatf/pausatf/actions/workflows/wordpress-update-check.yml) |
+| Recovery drill | [![Recovery drill](https://github.com/pausatf/pausatf/actions/workflows/do-restore-drill.yml/badge.svg?branch=main)](https://github.com/pausatf/pausatf/actions/workflows/do-restore-drill.yml) |
+
+The private release history in `pausatf-deployment → Actions → WordPress Docker maintenance`
+requires deployment repository access. A build or check alone does not prove deployment.
+
+Run `python3 scripts/do_report.py` locally for estimated monthly managed compute.
+The report requires only Droplet read access. Never publish account billing data here.
+
+For a private preflight, download the five exact artifacts in a trusted production manifest
+into a protected folder alongside `manifest.json`. Name each file after its artifact key,
+including `database` and `legacy`. Run `python3.12 scripts/check_recovery_set.py FOLDER`.
+Verify the image archives and restore the recorded upload versions in isolation before
+accepting a recovery rehearsal. Keep real backup data and decryption keys out of CI.

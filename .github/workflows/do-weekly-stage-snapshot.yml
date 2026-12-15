@@ -27,6 +27,4 @@ jobs:
         with:
           token: ${{ secrets.DO_SNAPSHOT_TOKEN || secrets.DO_TOKEN }}
           droplet-id: ${{ secrets.DO_STAGE_DROPLET_ID }}
-          droplet-name: pausatf-stage-v2
-          prefix: stage-weekly
-          keep: '2'
+          target: staging
