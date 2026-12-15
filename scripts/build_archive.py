@@ -102,7 +102,7 @@ def label_results(stage):
 def render_youth_menus(data, menus):
     """Expand each edition's menus before normalizing its internal links."""
     def menu(match):
-        name = match[1].decode("ascii")
+        name = match["name"].decode("ascii")
         group = name.partition("-")[0]
         entry = menus[name]
         parts = [
@@ -115,9 +115,13 @@ def render_youth_menus(data, menus):
                 raise ValueError(f"Invalid youth menu destination in {name}")
             parts.append(f'<li><a href="{html.escape(url)}">{html.escape(label)}</a></li>')
         parts.append("</ul></details>")
-        return "\n".join(parts).encode("ascii", "xmlcharrefreplace")
+        # Four cells also contain a separate link and supply their own wrapper.
+        markup = "\n".join(parts)
+        if match["cell"]:
+            markup = f'<td class="youth-menu-cell">{markup}</td>'
+        return markup.encode("ascii", "xmlcharrefreplace")
 
-    return re.sub(rb"<!-- archive:youth-menu ([a-zA-Z0-9_.-]+) -->", menu, data)
+    return re.sub(rb"<!-- archive:youth-menu(?P<cell>-cell)? (?P<name>[a-zA-Z0-9_.-]+) -->", menu, data)
 
 
 def build_archive(destination):
@@ -155,7 +159,7 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
-            if b"<!-- archive:youth-menu " in data:
+            if b"<!-- archive:youth-menu" in data:
                 data = render_youth_menus(data, youth_menus)
             for marker, filename in shared_results.items():
                 if marker in data:

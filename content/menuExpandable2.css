@@ -65,9 +65,8 @@ span.key {
   text-decoration: underline;
 }
 
-.youth-menu-list {
-  margin: 0;
-  padding: 0;
+.youth-menu-cell {
+  vertical-align: top;
 }
 
 .youth-menu {

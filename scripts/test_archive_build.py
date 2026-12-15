@@ -145,7 +145,7 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertIn('<a href="', links)
                     self.assertEqual(page.count(f'id="{name}Menu"'), 1)
                     self.assertEqual(page.count(f'id="{name}Actuator"'), 1)
-                self.assertNotIn("<!-- archive:youth-menu ", page)
+                self.assertNotIn("<!-- archive:youth-menu", page)
                 self.assertNotIn("initializeMenu", page)
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("accesskey=", page)
