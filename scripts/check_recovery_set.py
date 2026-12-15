@@ -5,7 +5,10 @@ import json
 import re
 from pathlib import Path
 
-ARTIFACTS = {"database", "legacy", "deployment.tar.gz.age", "host-config.tar.gz.age", "media-inventory.json"}
+SET_FILES = {"deployment.tar.gz.age", "host-config.tar.gz.age", "media-inventory.json"}
+ARTIFACTS = {"database", "legacy"} | SET_FILES
+DATABASE_URI = re.compile(r"(s3://[^/\s]+(?:/.*)?)/prod-db-([0-9]{8}T[0-9]{6}Z)\.sql\.gz\.age")
+SET_URI = re.compile(r"(s3://pausatf/backups/recovery/sets/[0-9]{8}T[0-9]{6}Z)/media-inventory\.json")
 
 
 # The backup wrapper stores both images under the same age recipient keyset.
@@ -31,11 +34,29 @@ def verify_images(images):
         raise ValueError("Inconsistent recovery image references")
 
 
+def verify_receipts(artifacts):
+    if not isinstance(artifacts, dict) or set(artifacts) != ARTIFACTS:
+        raise ValueError("Incomplete recovery set")
+    for name, receipt in artifacts.items():
+        if (not isinstance(receipt, dict) or not isinstance(receipt.get("uri"), str)
+                or type(receipt.get("bytes")) is not int or not isinstance(receipt.get("sha256"), str)):
+            raise ValueError(f"Invalid receipt for {name}")
+
+    # The DB job can finish minutes before the wrapper chooses the set timestamp.
+    db = DATABASE_URI.fullmatch(artifacts["database"]["uri"])
+    if not db or artifacts["legacy"]["uri"] != f"{db[1]}/prod-legacy-{db[2]}.tar.gz.age":
+        raise ValueError("Inconsistent database and legacy receipts")
+    group = SET_URI.fullmatch(artifacts["media-inventory.json"]["uri"])
+    if not group or any(artifacts[name]["uri"] != f"{group[1]}/{name}" for name in SET_FILES):
+        raise ValueError("Inconsistent recovery set receipts")
+
+
 def verify(folder):
     manifest = json.loads((folder / "manifest.json").read_bytes())
-    artifacts = manifest["artifacts"]
-    if set(artifacts) != ARTIFACTS:
-        raise ValueError("Incomplete recovery set")
+    if not isinstance(manifest, dict):
+        raise ValueError("Invalid recovery manifest")
+    artifacts = manifest.get("artifacts")
+    verify_receipts(artifacts)
     verify_images(manifest.get("images"))
     for name in ARTIFACTS:
         path = folder / name
