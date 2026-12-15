@@ -77,6 +77,9 @@ jobs:
       - name: Setup Ansible
         uses: ./.github/actions/setup-ansible
 
+      - name: Test migration checks against local HTTP and HTTPS servers
+        run: python3 ansible/tests/test_migration_http.py
+
       - name: Check playbook syntax
         run: |
           for playbook in playbooks/*.yml; do

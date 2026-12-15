@@ -55,20 +55,32 @@
         file_type: any
       register: uploads
 
-    - name: Verify Apache responds on port 80  # checkov:skip=CKV2_ANSIBLE_1:localhost health check
-      ansible.builtin.uri:
-        url: "http://localhost/"
-        return_content: false
-        status_code: [200, 301, 302, 403]
-      register: http_check
-
-    - name: Verify Apache responds on port 443  # checkov:skip=CKV_ANSIBLE_1:localhost self-signed cert
-      ansible.builtin.uri:
-        url: "https://localhost/"
-        return_content: false
-        validate_certs: false
-        status_code: [200, 301, 302, 403]
-      register: https_check
+    # Connect only to the migration target, using its virtual host and TLS name.
+    - name: Verify local Apache virtual hosts without following redirects
+      ansible.builtin.command:
+        argv:
+          - curl
+          - --disable
+          - --silent
+          - --show-error
+          - --noproxy
+          - "*"
+          - --resolve
+          - "{{ apache_server_name }}:{{ item.port }}:127.0.0.1"
+          - --max-time
+          - "15"
+          - --output
+          - /dev/null
+          - --write-out
+          - "%{http_code}"
+          - "{{ item.scheme }}://{{ apache_server_name }}:{{ item.port }}/"
+      loop:
+        - { scheme: http, port: "{{ apache_listen_port }}" }
+        - { scheme: https, port: "{{ apache_listen_port_ssl }}" }
+      register: apache_check
+      changed_when: false
+      failed_when: apache_check.rc != 0 or apache_check.stdout not in ['200', '301', '302', '403']
+      tags: [migration_http]
 
     - name: Verify UFW is active
       ansible.builtin.command: ufw status
@@ -98,8 +110,8 @@
           wp-config.php: {{ 'EXISTS' if wp_config.stat.exists else 'MISSING' }}
           Legacy content: {{ 'EXISTS' if legacy_content.stat.exists else 'MISSING - run sync-content.yml' }}
           Uploads count: {{ uploads.matched }} files
-          HTTP: {{ http_check.status }}
-          HTTPS: {{ https_check.status }}
+          HTTP: {{ apache_check.results[0].stdout }}
+          HTTPS: {{ apache_check.results[1].stdout }}
           UFW: active
           Post-quantum SSH: configured
           ==========================================
