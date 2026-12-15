@@ -30,7 +30,7 @@
   }
 
   function fail_sql($func, $sql) {
-    die("<pre>Query failed in '$func'\n$sql\n" . mysql_error(). "</pre>");
+	die( 'Unable to load club information.' );
   }
 
 class Option_information {
@@ -454,10 +454,11 @@ Field Type Collation Attributes Null Default Extra Action
   }
 
   function get_club_info($club_no) {
-    $sql = "select * FROM tblCLUBS where club_no = $club_no";
+	$club_no = (int) $club_no;
+	$sql     = "select * FROM tblCLUBS where club_no = $club_no";
     $result = mysql_query($sql) or fail_sql('get_club_info', $sql);
     if(!($row = mysql_fetch_array($result))) {
-      die("Could not find a club with number $club_no in the database.");
+		die( 'Could not find a club with that number in the database.' );
     }
     return($row);
   }
@@ -509,7 +510,18 @@ Field Type Collation Attributes Null Default Extra Action
   }
 
   function main() {
-    $club_no = get_request('club_no');
+	$number  = get_request( 'club_no' );
+	$club_no = 0;
+	if ( '' !== $number ) {
+		if ( ! is_string( $number ) || ! ctype_digit( $number ) ) {
+			die( 'Invalid club number.' );
+		}
+		$digits = ltrim( $number, '0' );
+		if ( '' !== $digits && false === filter_var( $digits, FILTER_VALIDATE_INT ) ) {
+			die( 'Invalid club number.' );
+		}
+		$club_no = (int) $digits;
+	}
     // if club_no specified show information about that club,
     // otherwise show list of all clubs
     $output = $club_no

@@ -102,7 +102,7 @@ function download_members() {
             display_options();
             break;
         default:
-            die("<strong>Unknown command: '$cmd'</strong>");
+			die( 'Unknown command.' );
     }
   }
 

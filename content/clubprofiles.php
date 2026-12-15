@@ -13,6 +13,8 @@
 // profile information by a club into the PAUSATF clubs database.  If the club *
 // number is found on the database, control is transferred to enterP2.         *
 // ----------------------------------------------------------------------------*
+$club_input  = filter_input( INPUT_POST, 'cnum' );
+$club_number = is_string( $club_input ) && ctype_digit( $club_input ) && strlen( $club_input ) <= 10 ? (int) $club_input : null;
 if (isset($_POST['submit'])) { // This begins an IF that processes the form if entered ('submit'),
                                // but just displays a blank form (bottom of code) if not  
 
@@ -21,24 +23,26 @@ if (isset($_POST['submit'])) { // This begins an IF that processes the form if e
     $msg = '';
 
 // Check Club PAUSATF Number  
-    if (strlen($_POST['cnum']) > 0) {
-	$cnum = $_POST['cnum'];
-    } else {
-        $cnum = FALSE;
-        $msg .= '<p><b>You did not enter a club number.</b></p>'; 
-    } 
-      
-    if ($cnum) {   
-        require_once ('db.php');
-// Successful connection.  Check to see if the club number exists.
-        $cnum = 0 + $cnum;               // Make $cnum numeric
+	if ( ! $club_number ) {
+		$msg .= '<p><b>Please enter a valid club number.</b></p>';
+	}
+
+	if ( $club_number ) {
+		if ( false === stream_resolve_include_path( 'db.php' ) ) {
+			die( 'Unable to load club information.' );
+		}
+		require_once 'db.php';
+		if ( ! function_exists( 'mysql_query' ) ) {
+			die( 'Unable to load club information.' );
+		}
+		$cnum  = $club_number;
         $query = "SELECT approved FROM tblCLUBS 
                  WHERE club_no = '$cnum'"; 
          
         $result = @mysql_query ($query);  //Execute the SELECT
        
         if (!($result)) {  // was SELECT succcessful
-            echo "<p>Error in enter pgm on SELECT $cnum</p><p>" . mysql_error() . '</p>';
+			echo '<p>Unable to load club information.</p>';
             exit();
         } else {  
             $num = mysql_num_rows($result);   // if successful, get the number of rows 
@@ -51,7 +55,7 @@ if (isset($_POST['submit'])) { // This begins an IF that processes the form if e
                  $paid = $row[0];
              } // end of while 
  //          if ($paid == 'Y') {
-           setcookie (cnum, $cnum); 
+			setcookie( 'cnum', (string) $cnum );
            header ("Location: http://www.pausatf.org/PHP/enterP2.php");  
            exit();
 //           } else {
@@ -87,11 +91,11 @@ if (isset($_POST['submit'])) { // This begins an IF that processes the form if e
 <h1><font color="blue">PA/USATF Club Profile Entry</font></h1>
 </center> 
 <!-- nm_Form -->
-<form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post">
+<form method="post">
 <fieldset><legend>Club Profile Entry</legend>
 <p><i><b>Before information describing a club (the profile) can be entered,<br>
  the club must be created and approved by the PA Office, which issues the club number.</b></i><br>
-<p><i><b>Enter the Club Number:</b> <input type="text" name="cnum" size="10" maxlength="10" value="<?php if (isset($_POST['cnum'])) {echo $_POST['cnum'];} ?>"/> </i></p>
+<p><i><b><label for="club-number">Enter the Club Number:</label></b> <input id="club-number" type="text" name="cnum" size="10" maxlength="10" value="<?php echo is_int( $club_number ) ? (int) $club_number : ''; ?>"/> </i></p>
 </fieldset>
 <div align="left"><input type="submit" name="submit" value="Submit Information" /></div>
 </form>

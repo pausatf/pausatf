@@ -1,0 +1,73 @@
+"""Check the archived forms without contacting a database or following redirects."""
+
+from pathlib import Path
+import subprocess
+import unittest
+
+
+CONTENT = Path(__file__).resolve().parents[1] / "content"
+
+
+def run_php(program, *args):
+    result = subprocess.run(
+        ["php", "-d", "allow_url_fopen=0", "-d", "display_errors=stderr",
+         "-r", program, *args],
+        cwd=CONTENT, capture_output=True, check=True, timeout=10,
+    )
+    if result.stderr:
+        raise AssertionError(result.stderr.decode(errors="replace"))
+    return result.stdout.decode("latin1")
+
+
+class LegacyFormsTests(unittest.TestCase):
+    def test_club_lookup_routes_before_database_access(self):
+        # Isolate the request and dispatch functions from the retired database bootstrap.
+        stubs = """
+            function show_club_info($number) { return json_encode($number); }
+            function show_list_of_all_clubs() { return 'list'; }
+            $_REQUEST = json_decode($argv[1], true);
+        """
+        for path in ("data/clubs.php", "indexclubsaa.php"):
+            source = (CONTENT / path).read_bytes().decode("latin1")
+            start = source.index("function get_request(")
+            end = source.index("// start everything", start)
+            program = stubs + source[start:end] + "main();"
+            for request, expected in (
+                ("{}", "list"), ('{"club_no":""}', "list"), ('{"club_no":"0"}', "list"),
+                ('{"club_no":"007"}', "7"), ('{"club_no":"123"}', "123"),
+                ('{"club_no":"12B"}', "Invalid club number."),
+                ('{"club_no":[]}', "Invalid club number."),
+                ('{"club_no":"99999999999999999999999"}', "Invalid club number."),
+            ):
+                with self.subTest(path=path, request=request):
+                    self.assertEqual(run_php(program, request), expected)
+
+    def test_club_form_has_label_and_posts_to_itself(self):
+        form = run_php('require "clubprofiles.php";')
+        self.assertIn('<form method="post">', form)
+        self.assertIn('<label for="club-number">', form)
+        self.assertIn('id="club-number"', form)
+        self.assertIn('name="cnum" size="10" maxlength="10" value=""', form)
+
+    def test_redirects_stop_before_database_bootstrap(self):
+        for name in ("clubs.php", "ScoreSheet-broken.php", "score-tools.php"):
+            with self.subTest(name=name):
+                self.assertEqual(run_php('require $argv[1]; echo "continued";', "data/" + name), "")
+
+    def test_score_sheet_fields_and_links(self):
+        # PHP registers the functions before the historical redirect exits.
+        result = run_php("""
+            register_shutdown_function(function () {
+                $_SERVER['SCRIPT_NAME'] = '/data/ScoreSheet.php';
+                $_REQUEST = array('rn' => '4', 'club' => '15', 'team' => 'A & B');
+                echo pass_form_variables('team');
+                echo add_scoresheet_link();
+                $options = array(array('A', 'A & B'), array('B', 'Team "B"'));
+                echo mk_html_select('team', 'A', $options);
+            });
+            require 'data/ScoreSheet-broken.php';
+        """)
+        self.assertIn('name="team" value="A &amp; B"', result)
+        self.assertIn('href="ScoreSheet.php?rn=4&amp;club=15"', result)
+        self.assertIn('<option selected value="A">A &amp; B</option>', result)
+        self.assertIn('Team &quot;B&quot;', result)
