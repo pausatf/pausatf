@@ -112,6 +112,10 @@ def build_archive(destination):
         f"<!-- archive:head {path.stem} -->".encode(): path.read_bytes().removeprefix(b"<!DOCTYPE html>\n").removesuffix(b"\n")
         for path in (SOURCES / "heads").glob("*.html")
     }
+    shared_results = {
+        b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
+        b"<!-- archive:empire-open-2006 -->": "empire-open-2006.html",
+    }
     normalized = set(json.loads((SOURCES / "normalize-paths.json").read_text(encoding="utf-8")))
     typography_pages = set(json.loads((SOURCES / "youth-typography.json").read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".archive-build-") as temporary:
@@ -129,9 +133,9 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
-            if b"<!-- archive:junior-olympics-2008 -->" in data:
-                results = (SOURCES / "junior-olympics-2008.html").read_bytes()
-                data = data.replace(b"<!-- archive:junior-olympics-2008 -->", results)
+            for marker, filename in shared_results.items():
+                if marker in data:
+                    data = data.replace(marker, (SOURCES / filename).read_bytes())
             # Expand shared historical headers before normalizing Office markup and encodings.
             if b"<!-- archive:head " in data:
                 for marker, header in heads.items():
