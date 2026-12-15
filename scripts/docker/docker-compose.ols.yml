@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:13.0
+    image: mariadb:13.1
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 30s
