@@ -40,92 +40,64 @@ class TestInfrastructure:
 
         return hosts
 
-    def _connect(self, host: str) -> paramiko.SSHClient:
-        ssh = paramiko.SSHClient()
-        ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        ssh.connect(
-            hostname=host,
-            username=SSH_USER,
-            key_filename=SSH_KEY,
-            timeout=10,
-        )
-        return ssh
+    def _run(self, host: str, command: str) -> str:
+        try:
+            with paramiko.SSHClient() as ssh:
+                ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+                ssh.connect(
+                    hostname=host,
+                    username=SSH_USER,
+                    key_filename=SSH_KEY,
+                    timeout=10,
+                )
+                _, stdout, _ = ssh.exec_command(command)
+                return stdout.read().decode().strip()
+        except (paramiko.SSHException, OSError, EOFError) as exc:
+            pytest.fail(f"SSH check failed on {host}: {exc}")
 
     def test_droplet_reachable(self, droplet_info):
         """Test that target hosts are reachable via SSH."""
         for name, host in droplet_info.items():
-            try:
-                ssh = self._connect(host)
-                _, stdout, _ = ssh.exec_command("uname -a")
-                output = stdout.read().decode()
-
-                assert "Linux" in output, f"{name} is not running Linux"
-                ssh.close()
-            except Exception as e:
-                pytest.fail(f"Failed to connect to {name} ({host}): {str(e)}")
+            output = self._run(host, "uname -a")
+            assert "Linux" in output, f"{name} is not running Linux"
 
     def test_web_server_running(self, droplet_info):
         """Test that Apache or OpenLiteSpeed is running on web servers."""
         for name, host in droplet_info.items():
-            try:
-                ssh = self._connect(host)
-                _, stdout, _ = ssh.exec_command(
-                    "bash -lc 'systemctl is-active apache2 2>/dev/null || "
-                    "systemctl is-active lsws 2>/dev/null || echo inactive'"
-                )
-                status = stdout.read().decode().strip()
-
-                assert status == "active", f"Web server is not active on {name}"
-                ssh.close()
-            except Exception as e:
-                pytest.fail(f"Failed to check web server on {name}: {str(e)}")
+            status = self._run(
+                host,
+                "bash -lc 'if systemctl is-active --quiet apache2 2>/dev/null || "
+                "systemctl is-active --quiet lsws 2>/dev/null; "
+                "then echo active; else echo inactive; fi'"
+            )
+            assert status == "active", f"Web server is not active on {name}"
 
     def test_php_runtime_running(self, droplet_info):
         """Test that PHP runtime service is available when configured."""
         for name, host in droplet_info.items():
-            try:
-                ssh = self._connect(host)
-                _, stdout, _ = ssh.exec_command(
-                    "bash -lc 'if systemctl list-unit-files | grep -q \"^php8.4-fpm\"; then "
-                    "systemctl is-active php8.4-fpm; "
-                    "elif systemctl list-unit-files | grep -q \"^php8.3-fpm\"; then "
-                    "systemctl is-active php8.3-fpm; "
-                    "else echo skipped; fi'"
-                )
-                status = stdout.read().decode().strip()
-
-                assert status in ("active", "skipped"), (
-                    f"PHP runtime service is not active on {name}: {status}"
-                )
-                ssh.close()
-            except Exception as e:
-                pytest.fail(f"Failed to check PHP runtime on {name}: {str(e)}")
+            status = self._run(
+                host,
+                "bash -lc 'if systemctl list-unit-files | grep -q \"^php8.4-fpm\"; then "
+                "systemctl is-active php8.4-fpm; "
+                "elif systemctl list-unit-files | grep -q \"^php8.3-fpm\"; then "
+                "systemctl is-active php8.3-fpm; "
+                "else echo skipped; fi'"
+            )
+            assert status in ("active", "skipped"), (
+                f"PHP runtime service is not active on {name}: {status}"
+            )
 
     def test_firewall_active(self, droplet_info):
         """Test that UFW firewall is active."""
         for name, host in droplet_info.items():
-            try:
-                ssh = self._connect(host)
-                _, stdout, _ = ssh.exec_command("ufw status")
-                output = stdout.read().decode()
-
-                assert "Status: active" in output, f"UFW is not active on {name}"
-                ssh.close()
-            except Exception as e:
-                pytest.fail(f"Failed to check UFW on {name}: {str(e)}")
+            output = self._run(host, "ufw status")
+            assert "Status: active" in output, f"UFW is not active on {name}"
 
     def test_fail2ban_running(self, droplet_info):
         """Test that fail2ban is running."""
         for name, host in droplet_info.items():
-            try:
-                ssh = self._connect(host)
-                _, stdout, _ = ssh.exec_command("systemctl is-active fail2ban")
-                status = stdout.read().decode().strip()
-
-                assert status == "active", f"fail2ban is not active on {name}"
-                ssh.close()
-            except Exception as e:
-                pytest.fail(f"Failed to check fail2ban on {name}: {str(e)}")
+            status = self._run(host, "systemctl is-active fail2ban")
+            assert status == "active", f"fail2ban is not active on {name}"
 
 
 class TestWebsite:
@@ -216,23 +188,27 @@ class TestDNS:
 
     def test_mx_records_exist(self):
         """Test that MX records are configured."""
+        import dns.exception
         import dns.resolver
 
         root_domain = TEST_DOMAIN[4:] if TEST_DOMAIN.startswith("www.") else TEST_DOMAIN
 
         try:
             mx_records = dns.resolver.resolve(root_domain, "MX")
-            assert len(list(mx_records)) > 0, "MX records should exist"
-
-            mx_hostnames = [str(mx.exchange) for mx in mx_records]
-            google_mx = any("aspmx" in mx for mx in mx_hostnames)
-            assert google_mx, "Google Workspace MX records should exist"
         except dns.resolver.NXDOMAIN:
             pytest.fail("Domain does not exist")
         except dns.resolver.NoAnswer:
             pytest.fail("No MX records found")
-        except Exception as e:
-            pytest.skip(f"Cannot check MX records: {str(e)}")
+        except dns.exception.DNSException as exc:
+            pytest.skip(f"Cannot check MX records: {exc}")
+
+        hosts = {str(mx.exchange).lower().removesuffix(".") for mx in mx_records}
+        # Mirror the MX targets configured in ansible/group_vars/all.yml.
+        expected = {"aspmx.l.google.com"} | {
+            f"alt{i}.aspmx.l.google.com" for i in range(1, 5)
+        }
+        assert hosts, "MX records should exist"
+        assert hosts & expected, "Google Workspace MX records should exist"
 
 
 if __name__ == "__main__":
