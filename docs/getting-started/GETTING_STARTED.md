@@ -91,7 +91,7 @@ echo 'export CLOUDFLARE_API_TOKEN="your-cf-token"' >> ~/.zshrc
 
 Terraform Cloud provides remote state storage with encryption and versioning:
 
-1. Create account at [app.terraform.io](https://app.terraform.io)
+1. [Sign up for HCP Terraform](https://developer.hashicorp.com/terraform/tutorials/cloud-get-started/cloud-sign-up).
 2. Create organization: `thomasvincent-infrastructure`
 3. Create workspaces:
    - `infrastructure-production`
