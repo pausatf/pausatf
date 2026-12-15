@@ -1,0 +1,89 @@
+name: Create and rotate DigitalOcean snapshots
+description: Create and rotate DigitalOcean snapshots.
+inputs:
+  token:
+    description: DigitalOcean API token.
+    required: true
+  droplet-id:
+    description: Optional ID checked against the expected name.
+    required: false
+  droplet-name:
+    description: Expected droplet name.
+    required: true
+  prefix:
+    description: Snapshot name prefix for creation and retention.
+    required: true
+  keep:
+    description: Number of matching snapshots to retain.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Require DigitalOcean token
+      env:
+        DO_TOKEN: ${{ inputs.token }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ -z "$DO_TOKEN" ]; then
+          echo "::error::DO_TOKEN secret is required; refusing to report a successful backup without a snapshot."
+          exit 1
+        fi
+
+    - name: Install doctl
+      uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f  # v2
+      with:
+        token: ${{ inputs.token }}
+
+    - name: Resolve droplet
+      id: droplet
+      env:
+        DROPLET_ID: ${{ inputs.droplet-id }}
+        DROPLET_NAME: ${{ inputs.droplet-name }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ -n "$DROPLET_ID" ]; then
+          resolved_name="$(doctl compute droplet get "$DROPLET_ID" --format Name --no-header 2>/dev/null || true)"
+          if [ "$resolved_name" = "$DROPLET_NAME" ]; then
+            echo "id=$DROPLET_ID" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::warning::Configured droplet ID does not resolve to $DROPLET_NAME; looking up by name."
+        fi
+        resolved_id="$(doctl compute droplet list --format ID,Name --no-header | awk -v name="$DROPLET_NAME" '$2 == name { print $1; exit }')"
+        if [ -z "$resolved_id" ]; then
+          echo "::error::Could not resolve droplet $DROPLET_NAME; refusing to report a successful backup."
+          exit 1
+        fi
+        echo "id=$resolved_id" >> "$GITHUB_OUTPUT"
+
+    - name: Snapshot droplet
+      id: snapshot
+      env:
+        PREFIX: ${{ inputs.prefix }}
+        DROPLET_ID: ${{ steps.droplet.outputs.id }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        snapshot_name="${PREFIX}-$(date -u +%Y%m%d-%H%M%S)"
+        doctl compute droplet-action snapshot "$DROPLET_ID" --snapshot-name "$snapshot_name" --wait
+        echo "name=$snapshot_name" >> "$GITHUB_OUTPUT"
+
+    - name: Prune old snapshots
+      env:
+        DIGITALOCEAN_ACCESS_TOKEN: ${{ inputs.token }}
+        PREFIX: ${{ inputs.prefix }}
+        DROPLET_ID: ${{ steps.droplet.outputs.id }}
+        KEEP: ${{ inputs.keep }}
+        SNAPSHOT_NAME: ${{ steps.snapshot.outputs.name }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        doctl compute snapshot list --resource droplet --output json > snapshots.json
+        python3 scripts/snapshot-retention.py --droplet-id "$DROPLET_ID" \
+          --completed-name "$SNAPSHOT_NAME" --name-prefix "$PREFIX" --keep "$KEEP" < snapshots.json > prune.txt
+        while IFS= read -r snap_id; do
+          [ -n "$snap_id" ] || continue
+          doctl compute snapshot delete "$snap_id" --force
+        done < prune.txt

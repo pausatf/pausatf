@@ -1,0 +1,39 @@
+name: Generate and upload the PHP SBOM
+description: Generate and upload the PHP SBOM.
+inputs:
+  directory:
+    description: Directory containing the locked project manifest.
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      run: composer install --no-interaction --prefer-dist
+
+    - name: Generate and verify CycloneDX JSON and XML
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      run: |
+        composer sbom
+        composer sbom:xml
+        test -s sbom.cdx.json
+        test -s sbom.cdx.xml
+
+    - name: Run security audit (best effort)
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      run: composer security:audit
+      continue-on-error: true
+
+    - name: Upload PHP SBOM artifacts
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: sbom-php
+        path: |
+          ${{ inputs.directory }}/sbom.cdx.json
+          ${{ inputs.directory }}/sbom.cdx.xml
+          ${{ inputs.directory }}/security-audit.json
+        if-no-files-found: error
+        retention-days: 90
