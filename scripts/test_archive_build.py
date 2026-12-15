@@ -250,6 +250,40 @@ class ArchiveBuildTests(unittest.TestCase):
                 headings, _ = self.check_race_table(page, key, table, count, 10)
                 self.assertEqual(headings[club], "Club")
 
+    def test_walk_results_separate_team_points_from_individual_times(self):
+        page = (self.site / "data/2005/RWteamresults2005b.html").read_text(encoding="utf-8")
+        tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        self.assertEqual([label for label, _ in tables], ["aptos", "sacramento", "reno"])
+        for (_, table), count in zip(tables, [2, 3, 3]):
+            headers = re.findall(r'<th scope="col">([^<]+)</th>', table)
+            self.assertEqual(headers, ["Place", "Team / Athlete", "Time", "Score", "Points"])
+            rows = re.findall(r'<tr><td>(.*?)</td><th scope="row">.*?</th>(.*?)</tr>', table)
+            self.assertEqual(len(rows), count * 4)
+            for place, cells in rows:
+                time, score, points = re.findall(r"<td>(.*?)</td>", cells)
+                self.assertRegex(score, r"^\d+\.\d+$")
+                self.assertEqual(bool(time), not place)
+                self.assertEqual(points.endswith(" Points"), bool(place))
+
+    def test_coach_directories_label_every_region(self):
+        for name in ("coachlist", "coachlist2006", "coachlistB6", "coachlistB7"):
+            with self.subTest(name=name):
+                page = (self.site / f"data/{name}.html").read_text(encoding="utf-8")
+                self.assertIn('<table role="presentation" width="700"', page)
+                headers = re.findall(r'<th [^>]*scope="col"[^>]*>\s*<p>(.*?)</p>', page)
+                self.assertEqual(headers, ["name", "school or club", "e-mail address"] * 4)
+
+    def test_cross_country_comp_lists_preserve_divisions_and_empty_places(self):
+        for path in ("data/2008/xccomplist2008.html", "xccomplist2010.html"):
+            page = (self.site / path).read_text(encoding="utf-8")
+            divisions = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+            self.assertEqual([key for key, _ in divisions], ["men", "women"])
+            for key, table in divisions:
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                self.assertEqual(table.count('scope="col"'), 6)
+                self.assertEqual(table.count('scope="row"'), 5)
+                self.assertEqual(table.count("<td></td>"), 16)
+
     def test_rebels_results_keep_race_order_and_unknown_finishers(self):
         page = (self.site / "data/XCREBEL2011.html").read_text(encoding="utf-8")
         races = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
