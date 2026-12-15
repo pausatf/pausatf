@@ -46,12 +46,16 @@ def verify(folder):
         if path.stat().st_size != artifacts[name]["bytes"] or digest != artifacts[name]["sha256"]:
             raise ValueError(f"Integrity check failed for {name}")
     media = json.loads((folder / "media-inventory.json").read_bytes())
-    entries = media["inventory"]
-    if not entries or len(entries) != media["objects"]:
+    if not isinstance(media, dict):
+        raise ValueError("Invalid uploads inventory")
+    entries = media.get("inventory")
+    count = media.get("objects")
+    if not isinstance(entries, dict) or not entries or type(count) is not int or count != len(entries):
         raise ValueError("Incomplete uploads inventory")
-    if not all(isinstance(v.get("destination_version"), str) and
-               v["destination_version"].strip() not in ("", "null") for v in entries.values()):
-        raise ValueError("Missing independent uploads version")
+    for name, entry in entries.items():
+        version = entry.get("destination_version") if isinstance(entry, dict) else None
+        if not name.strip() or not isinstance(version, str) or version.strip() in ("", "null"):
+            raise ValueError("Missing independent uploads version")
     return len(entries)
 
 
