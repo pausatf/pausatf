@@ -24,7 +24,8 @@ class NewsletterTests(unittest.TestCase):
                 self.assertIn(b'action="https://visitor.constantcontact.com/d.jsp" target="_blank" method="post"', html)
                 self.assertIn(b'</label>' + before_address + b'<input id="newsletter-email"', html)
                 self.assertIn(before_button + b'<input type="submit"', html)
-                self.assertTrue(html.endswith(b"\n\t</form>"))
+                self.assertIn(b'\n\t</form>\n\t<div class="youth-newsletter-badge">', html)
+                self.assertEqual(html.count(b'alt="Constant Contact SafeSubscribe"'), 1)
 
     def test_all_editions_use_the_shared_form_without_spacer_images(self):
         pages = []

@@ -317,3 +317,8 @@ table {
   outline: 3px solid #8a0808;
   outline-offset: 2px;
 }
+
+.youth-newsletter-badge {
+  padding-top: 5px;
+  text-align: left;
+}
