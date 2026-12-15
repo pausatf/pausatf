@@ -1,5 +1,15 @@
 name: Disposable MySQL recovery drill
 on:
+  pull_request:
+    paths: &restore-paths
+      - .github/workflows/do-restore-drill.yml
+      - scripts/mysql-restore-drill.sh
+      - scripts/do-restore-drill.sh
+      - scripts/backup/pausatf-db-backup.sh
+      - scripts/backup/pausatf-recovery-backup.sh
+  push:
+    branches: [main]
+    paths: *restore-paths
   workflow_dispatch:
     inputs:
       approved:
@@ -11,19 +21,28 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: do-restore-drill
-  cancel-in-progress: false
-
 jobs:
+  docker-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify a synthetic MySQL restore in isolated containers
+        run: bash scripts/mysql-restore-drill.sh
+
   rehearsal:
-    if: github.ref == 'refs/heads/main' && inputs.approved
+    needs: docker-restore
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approved
+    concurrency:
+      group: do-restore-drill
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
+      - *checkout
       - name: Require a dedicated drill token
         env:
           CLEANUP: ${{ vars.DO_DRILL_CLEANUP }}
