@@ -125,6 +125,22 @@ def _render_mile_section(section_path, records, templates):
     return first + "\n" + "\n\n".join(remaining)
 
 
+def render_xc_points(text, sources):
+    """Only link divisions present after the Masters edition overrides."""
+    targets = set(re.findall(r'<a name="([a-zA-Z-]+)">', text))
+    links = []
+    for division in ("Open", "Masters", "Seniors", "Super-Seniors", "Veterans"):
+        for group in ("Men", "Women"):
+            key = group.lower() + division.upper()
+            if key in targets:
+                links.append(f'<a href="#{key}">{division} {group}</a>')
+    if len(links) != text.count('class="xc-points"'):
+        raise ValueError("Expected one division link per cross-country points table")
+    nav = '<nav aria-label="Divisions">' + " | ".join(links) + "</nav>"
+    header = (sources / "tables/xc-points-header.html").read_text(encoding="utf-8").rstrip()
+    return text.replace("<!-- archive:xc-points-nav -->", nav).replace("<!-- archive:xc-points-header -->", header)
+
+
 def render_xc_standings(text, sources):
     """Use each edition's race order for the division headers."""
     seasons = json.loads((sources / "tables/xc-races.json").read_text(encoding="utf-8"))

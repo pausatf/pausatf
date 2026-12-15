@@ -160,3 +160,12 @@ table {
 .jo-list th {
   font-weight: bold;
 }
+
+.xc-points {
+  overflow-wrap: anywhere;
+}
+
+.xc-points th[scope="row"] {
+  text-align: left;
+  font-weight: normal;
+}

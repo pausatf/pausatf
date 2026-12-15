@@ -10,7 +10,7 @@ START = b"<!-- archive:region "
 END = b"<!-- /archive:region -->\n"
 REGIONS = {
     b"featured-player", b"social-badge", b"menu-initialization", b"season-navigation",
-    b"results-heading", b"results-footer", b"masters-break", b"entry-list",
+    b"scoring-title", b"results-heading", b"results-footer", b"masters-break", b"entry-list",
     b"senior-name", b"senior-places", b"open-men", b"masters-men", b"masters-women",
     b"masters-scores", b"masters-award", b"open-divisions", b"open-women", b"senior-men", b"senior-women",
     b"super-senior-men", b"super-senior-women",

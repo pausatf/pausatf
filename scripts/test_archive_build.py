@@ -215,6 +215,32 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
 
+    def test_individual_points_label_each_score_and_division(self):
+        for path, title in [
+            ("2002/XCUCD2002div.html", "2002 Aggie Open, Davis"),
+            ("2005/XCEMP2005pa.html", "2005 Phil Widener Empire Open, Windsor"),
+            ("2007/XCChamps2007pa.html", "2007 PA Championships, San Francisco"),
+            ("2007/XCEMP2007pa.html", "2007 Phil Widener Empire Open, Windsor"),
+            ("2007/XCEMPM2007pa.html", "2007 Phil Widener Empire Open, Santa Rosa"),
+            ("2004/2005/XCSHORE2005pa.html", "2005 Shoreline Open, Mountain View"),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                self.assertIn(f"<title>{title} - ", page)
+                tables = re.findall(r'<TABLE class="xc-points" aria-label="([^"]+)" width=400>(.*?)</TABLE>', page, re.S)
+                self.assertTrue(tables)
+                self.assertEqual(len(tables), page.count("<TABLE"))
+                targets = re.findall(r'<a name="([^"]+)">', page)
+                self.assertCountEqual(re.findall(r'href="#([^"]+)"', page), targets)
+                self.assertEqual(len(targets), len(tables))
+                for label, table in tables:
+                    columns = re.findall(r'scope="col"[^>]*><b>([^<>]+)</b>', table, re.I)
+                    self.assertEqual(columns, ["Place", "Name/Age", "Points"], label)
+                    self.assertEqual(table.count('scope="row"'), table.lower().count("<tr>") - 1, label)
+                if path == "2005/XCEMP2005pa.html":
+                    self.assertIn('<a name="menVETERANS">', page)
+                    self.assertEqual([name for name, _ in tables[-2:]], ["Veterans Women", "Veterans Men"])
+
     def test_cross_country_standings_label_races_and_runners(self):
         for path, divisions in [
             ("2002/XCMensStand2002.html", 5),
