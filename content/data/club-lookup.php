@@ -34,18 +34,3 @@ function pausatf_club_number( $number ) {
 function fail_sql() {
 	die( 'Unable to load club information.' );
 }
-
-/**
- * Fetch a single club using the current directory's database adapter.
- *
- * @param int|string $number Club identifier.
- * @return array
- */
-function get_club_info( $number ) {
-	$club_no = pausatf_club_number( $number );
-	$row     = pausatf_fetch_club_record( 'select * FROM tblCLUBS where club_no = ' . (int) $club_no );
-	if ( ! $row ) {
-		die( 'Could not find a club with that number in the database.' );
-	}
-	return $row;
-}

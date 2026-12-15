@@ -43,17 +43,31 @@ class LegacyFormsTests(unittest.TestCase):
                     self.assertEqual(run_php(program, request, cwd=(CONTENT / path).parent), expected)
 
     def test_club_lookup_uses_a_number_and_handles_a_missing_row(self):
-        lookup = """
-            require 'data/club-lookup.php';
-            function pausatf_fetch_club_record($query) {
-                return $query === 'select * FROM tblCLUBS where club_no = 7'
-                    ? array('club_name' => 'Test Club') : false;
-            }
-            echo get_club_info($argv[1])['club_name'];
-        """
-        self.assertEqual(run_php(lookup, "007"), "Test Club")
-        self.assertIn("Could not find a club", run_php(lookup, "8"))
-        self.assertEqual(run_php(lookup, "1B"), "Invalid club number.")
+        for path, driver in (("data/clubs.php", "mysqli"), ("indexclubsaa.php", "mysql")):
+            source = (CONTENT / path).read_bytes().decode("latin1")
+            lookup = source[source.index("function get_club_info("):source.index("function make_link(")]
+            stubs = """
+                namespace ArchivedDirectory;
+                require 'data/club-lookup.php';
+                $GLOBALS['___mysqli_ston'] = null;
+                function mysql_query($query) { return array('mysql', $query); }
+                function mysqli_query($connection, $query) { return array('mysqli', $query); }
+                function club_row($result, $driver) {
+                    list($source, $query) = $result;
+                    if ($source !== $driver || $source !== $GLOBALS['argv'][2]) {
+                        throw new LogicException('Unexpected directory driver');
+                    }
+                    return $query === 'select * FROM tblCLUBS where club_no = 7'
+                        ? array('club_name' => 'Test Club') : false;
+                }
+                function mysql_fetch_array($result) { return club_row($result, 'mysql'); }
+                function mysqli_fetch_array($result) { return club_row($result, 'mysqli'); }
+            """
+            program = stubs + lookup + "echo get_club_info($argv[1])['club_name'];"
+            with self.subTest(driver=driver):
+                self.assertEqual(run_php(program, "007", driver), "Test Club")
+                self.assertIn("Could not find a club", run_php(program, "8", driver))
+                self.assertEqual(run_php(program, "1B", driver), "Invalid club number.")
 
     def test_club_form_has_label_and_posts_to_itself(self):
         form = run_php('require "clubprofiles.php";')
@@ -66,6 +80,17 @@ class LegacyFormsTests(unittest.TestCase):
         for name in ("clubs.php", "ScoreSheet-broken.php", "score-tools.php"):
             with self.subTest(name=name):
                 self.assertEqual(run_php('require $argv[1]; echo "continued";', "data/" + name), "")
+
+    def test_score_sheet_link_round_trips_query_components(self):
+        link = run_php("""
+            register_shutdown_function(function () {
+                $_SERVER['SCRIPT_NAME'] = '/data/Score Sheet.php';
+                $_REQUEST = array('rn' => 'A & B', 'club' => '7+2');
+                echo add_scoresheet_link();
+            });
+            require 'data/ScoreSheet-broken.php';
+        """)
+        self.assertIn('href="Score%20Sheet.php?rn=A%20%26%20B&amp;club=7%2B2"', link)
 
     def test_score_sheet_fields_and_links(self):
         # PHP registers the functions before the historical redirect exits.

@@ -457,16 +457,15 @@ Field Type Collation Attributes Null Default Extra Action
     return($tbl);
   }
 
-/**
- * Read the first result with the directory's database driver.
- *
- * @param string $sql Validated club lookup.
- * @return array|false|null
- */
-function pausatf_fetch_club_record( $sql ) {
+  function get_club_info($club_no) {
+	$club_no = (int) pausatf_club_number( $club_no );
+    $sql = "select * FROM tblCLUBS where club_no = $club_no";
     $result = mysqli_query($GLOBALS["___mysqli_ston"], $sql) or fail_sql('get_club_info', $sql);
-	return mysqli_fetch_array( $result );
-}
+    if(!($row = mysqli_fetch_array($result))) {
+      die("Could not find a club with number $club_no in the database.");
+    }
+    return($row);
+  }
 
   function make_link($title, $link) {
     $menu = "<a href=\"$link\">$title</a>";
@@ -516,7 +515,7 @@ function pausatf_fetch_club_record( $sql ) {
 
   function main() {
 	require_once __DIR__ . '/club-lookup.php';
-	$club_no = pausatf_club_number( get_request( 'club_no' ) );
+	$club_no = (int) pausatf_club_number( get_request( 'club_no' ) );
     // if club_no specified show information about that club,
     // otherwise show list of all clubs
     $output = $club_no
