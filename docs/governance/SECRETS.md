@@ -16,7 +16,11 @@ line. The workflow-by-workflow mapping is in [GITHUB-ACTIONS.md](GITHUB-ACTIONS.
 | `STAGING_SSH_PRIVATE_KEY` | `deploy-staging`, `deploy-prod` (staging validation) | SSH key for staging. |
 | `DEV_SSH_PRIVATE_KEY` | `deploy-dev` | SSH key for dev. |
 | `PROD_SERVER_IP`, `STAGE_SERVER_IP`, `DEV_SERVER_IP` | Matching deploy workflows | Target address. The deploy job exports it under the inventory variable named by the caller's `host_env_name`. |
-| `DO_TOKEN` | Snapshot workflows, `infra-staging`, `terraform-plan` | DigitalOcean API token. The snapshot workflows need droplet snapshot write access, so treat it as a write token. |
+| `DO_MONITOR_TOKEN` | Snapshot freshness | Read Droplets and snapshots. |
+| `DO_SNAPSHOT_TOKEN` | Weekly rotation | Read Droplets, create snapshots and list and remove expired snapshots. |
+| `DO_PLAN_TOKEN` | Terraform plans | Read only the resources used by the plan workspaces. |
+| `DO_DRILL_TOKEN` | Manual rehearsal | Read sizes and images, create, read and delete disposable Droplets and SSH keys. Use an isolated team. |
+| `DO_TOKEN` | Migration fallback | Existing token for monitoring, rotation and plans only. The billable rehearsal never falls back. |
 | `DO_PROD_DROPLET_ID`, `DO_STAGE_DROPLET_ID` | Snapshot workflows | Optional numeric droplet IDs. When unset or inaccessible, the workflow looks the droplet up by name. |
 | `CLOUDFLARE_API_TOKEN` | `infra-staging`, `terraform-plan` | Cloudflare API token for Terraform plans. |
 | `HCP_TERRAFORM_API_TOKEN` | `infra-staging`, `terraform-plan` | HCP Terraform token, exported as `TF_TOKEN_app_terraform_io`. |
@@ -60,6 +64,13 @@ password in their own keychain or password manager. The deploy workflows rebuild
 - Remove temporary files that hold keys. The deploy jobs delete the SSH key, vault password and decoded vault file in an
   `always()` step.
 - If a value was exposed, rotate it first and clean up second.
+
+## DigitalOcean token rotation
+
+Create expiring tokens using [custom scopes](https://docs.digitalocean.com/reference/api/create-personal-access-token/).
+Store each directly in the matching GitHub Actions secret. Select only the operations above and their
+provider-required dependencies. Test monitoring, plans and the next approved rotation before removing
+the legacy secret. The fallback only handles an absent token. An invalid configured token fails the job.
 
 ## Rotation
 

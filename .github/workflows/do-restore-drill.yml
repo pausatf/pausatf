@@ -1,0 +1,35 @@
+name: Disposable MySQL recovery drill
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        type: boolean
+        required: true
+        default: false
+        description: Create one billable disposable Droplet and remove it after testing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: do-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    if: github.ref == 'refs/heads/main' && inputs.approved
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Require a dedicated drill token
+        env:
+          TOKEN: ${{ secrets.DO_DRILL_TOKEN }}
+        run: test -n "$TOKEN"
+      - uses: digitalocean/action-doctl@3cb3953159719656269e044e0e24ca16dd2a690f
+        with:
+          token: ${{ secrets.DO_DRILL_TOKEN }}
+      - name: Restore a synthetic dump into an empty MySQL data directory
+        run: bash scripts/do-restore-drill.sh --create-disposable

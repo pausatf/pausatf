@@ -103,6 +103,16 @@ jobs:
             -e "ansible_controller_cidr=${RUNNER_IP}/32" \
             --vault-password-file ../vault.pass
 
+      - name: Check the deployed development or staging origin
+        if: inputs.environment == 'development' || inputs.environment == 'staging'
+        env:
+          TARGET: ${{ secrets.TARGET_SERVER_IP }}
+          SITE: ${{ inputs.environment }}
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+            -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "somethingwithproof@$TARGET" \
+            bash -s -- "$SITE" < scripts/check-deployed-origin.sh
+
       - name: Healthcheck
         if: ${{ inputs.healthcheck_host != '' }}
         env:

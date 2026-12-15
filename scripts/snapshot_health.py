@@ -1,0 +1,44 @@
+"""Require this week's completed snapshots after Sunday's grace period."""
+import json
+import re
+import subprocess
+from datetime import datetime, timedelta, timezone
+
+TARGETS = {"pausatf-prod-v2": "prod-nightly", "pausatf-stage-v2": "stage-weekly"}
+
+
+def audit(droplets, snapshots, now):
+    sunday = (now - timedelta(days=(now.weekday() + 1) % 7)).replace(
+        hour=0, minute=0, second=0, microsecond=0)
+    if now < sunday + timedelta(hours=13):
+        sunday -= timedelta(days=7)
+    failed = []
+    for name, prefix in TARGETS.items():
+        ids = [str(d["id"]) for d in droplets if d["name"] == name]
+        if len(ids) != 1 or not ids[0].isdigit():
+            failed.append(f"{name} must identify exactly one Droplet")
+            continue
+        times = [
+            datetime.fromisoformat(item["created_at"].replace("Z", "+00:00"))
+            for item in snapshots
+            if item["resource_type"] == "droplet" and str(item["resource_id"]) == ids[0]
+            and re.fullmatch(rf"{prefix}-\d{{8}}-\d{{6}}", item["name"])
+        ]
+        if not any(sunday <= stamp <= now for stamp in times):
+            failed.append(f"{name} has no weekly snapshot since {sunday.date()} UTC")
+    return failed
+
+
+def read_list(resource, *args):
+    return json.loads(subprocess.check_output(
+        ["doctl", "compute", resource, "list", *args, "--output", "json"], timeout=90))
+
+
+if __name__ == "__main__":
+    problems = audit(read_list("droplet"), read_list("snapshot", "--resource", "droplet"),
+                     datetime.now(timezone.utc))
+    for problem in problems:
+        print(f"::error::{problem}")
+    if problems:
+        raise SystemExit(1)
+    print("Production and staging both have current Droplet snapshots.")

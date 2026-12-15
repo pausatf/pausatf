@@ -70,7 +70,7 @@ jobs:
         if: matrix.env == 'production'
         env:
           TF_TOKEN_app_terraform_io: ${{ secrets.HCP_TERRAFORM_API_TOKEN }}
-          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
+          TF_VAR_do_token: ${{ secrets.DO_PLAN_TOKEN || secrets.DO_TOKEN }}
           TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_ssh_public_key: ${{ vars.PROD_TF_SSH_PUBLIC_KEY }}
         run: |
@@ -93,7 +93,7 @@ jobs:
         if: matrix.env != 'production'
         env:
           TF_TOKEN_app_terraform_io: ${{ secrets.HCP_TERRAFORM_API_TOKEN }}
-          TF_VAR_do_token: ${{ secrets.DO_TOKEN }}
+          TF_VAR_do_token: ${{ secrets.DO_PLAN_TOKEN || secrets.DO_TOKEN }}
           TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_zone_id: 67b87131144a68ad5ed43ebfd4e6d811
           TF_VAR_ssh_allowed_ips: ${{ secrets.TF_VAR_SSH_ALLOWED_IPS }}
