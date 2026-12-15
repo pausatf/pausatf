@@ -215,6 +215,25 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
 
+    def test_road_points_keep_age_grade_labels_and_only_link_scored_divisions(self):
+        for path, grade, divisions in [
+            ("RR5KSanJ2014pa.html", "Age-Graded%", 2),
+            ("data/RR5KSF2018pa.html", "Age-Grade", 12),
+            ("data/2004/RWRes2004-05-30pa.html", "Age-Graded%", 0),
+            ("data/2004/2005/RR10Kh2005pa.html", "Age-Graded%", 10),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                links = re.findall(r'href="#([^"]+)"', page)
+                self.assertEqual(len(links), divisions)
+                self.assertCountEqual(links, re.findall(r'<a name="([^"]+)">', page))
+                tables = re.findall(r'<table class="road-points".*?>(.*?)</table>', page, re.S)
+                self.assertEqual(len(tables), divisions or 1)
+                for table in tables:
+                    columns = re.findall(r'scope="col"><b>([^<>]+)</b>', table)
+                    self.assertEqual(columns, ["Place", "Name/Age", "Time", grade, "Points"])
+                    self.assertEqual(table.count('scope="row"'), table.lower().count("<tr>") - 1)
+
     def test_individual_points_label_each_score_and_division(self):
         for path, title in [
             ("2002/XCUCD2002div.html", "2002 Aggie Open, Davis"),
