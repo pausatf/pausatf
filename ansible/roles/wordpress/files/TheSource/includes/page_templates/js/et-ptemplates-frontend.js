@@ -73,10 +73,10 @@ jQuery(document).ready(function() {
 
 				if ( $this_frame.length ) {
 					// delete autoplay after closing the fancybox window to prevent videos from playing in background
-					frame_src = $this_frame.attr( 'src' ).replace( /autoplay=1/g, '' );
+					this_frame_src = $this_frame.attr( 'src' ).replace( /autoplay=1/g, '' );
 					$this_frame
 						.attr( 'src', '' )
-						.attr( 'src', frame_src );
+						.attr( 'src', this_frame_src );
 				}
 			}
 		},
@@ -168,7 +168,7 @@ jQuery(document).ready(function() {
 		});
 
 		if ( !et_contact_error ) {
-			$href = jQuery(this).attr('action');
+			var $href = jQuery(this).attr('action');
 
 			$et_contact_container.fadeTo('fast',0.2).load($href+' #et-contact', jQuery(this).serializeArray(), function() {
 				$et_contact_container.fadeTo('fast',1);
@@ -183,7 +183,7 @@ jQuery(document).ready(function() {
 		return false;
 	});
 
-	var $et_searchinput = jQuery('#et-searchinput');
+	var $et_searchinput = jQuery('#et-searchinput'),
 		etsearchvalue = $et_searchinput.val();
 
 	$et_searchinput.focus(function(){

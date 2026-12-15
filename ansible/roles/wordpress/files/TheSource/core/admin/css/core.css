@@ -147,7 +147,6 @@ body button.et-core-button {
 	margin: 0;
 	font-size: 12px !important;
 	font-weight: 700;
-	font-family: inherit;
 	line-height: 30px;
 	height: 30px;
 	margin-right: 0;
@@ -359,10 +358,10 @@ body.rtl.et-db:not(.et-fb-no-rtl) .et-core-modal-close {
 }
 
 .et-core-modal-close:before {
-	font-family: 'ETmodules';
+	font-family: 'ETmodules', sans-serif;
 	font-weight: 800;
 	content: '\4d';
-	speak: none;
+	speak: never;
 	color: #fff;
 	font-variant: normal;
 	text-transform: none;
@@ -521,7 +520,6 @@ body.rtl.et-db:not(.et-fb-no-rtl) .et-core-modal-two-buttons .et-core-modal-acti
 
 .et-core-modal-action {
 	display: block;
-	color: white;
 	font-size: 14px;
 	line-height: 40px;
 	width: 100%;
@@ -736,14 +734,14 @@ body.rtl.et-db:not(.et-fb-no-rtl) .et-core-tabs li.ui-state-default {
 .et-core-loader-success,
 .et-core-loader-fail {
 	opacity: 0;
-	animation: et-core-bounce-in 1s;
+	animation: et-core-bounce-in 1s cubic-bezier(0.215, 0.610, 0.355, 1.000);
 	animation-delay: 0.3s;
 	animation-fill-mode: forwards;
 }
 
 .et-core-loader-success:before,
 .et-core-loader-fail:before{
-	font-family: 'ETmodules';
+	font-family: 'ETmodules', sans-serif;
 	font-weight: 600;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -868,13 +866,13 @@ body.rtl.et-db:not(.et-fb-no-rtl) .et-core-tabs li.ui-state-default {
 	background-color: rgb(169, 233, 0);
 	box-shadow: rgba(0, 0, 0, 0) 0 0 40px;
 	opacity: 1;
-	animation: et-core-bounce-in 1s;
+	animation: et-core-bounce-in 1s cubic-bezier(0.215, 0.610, 0.355, 1.000);
 }
 
 #et-ajax-saving.success-animation:before {
 	background: none;
-	font-family: 'etbuilder';
-	speak: none;
+	font-family: 'etbuilder', sans-serif;
+	speak: never;
 	font-weight: normal;
 	font-variant: normal;
 	text-transform: none;
@@ -936,10 +934,6 @@ body.rtl.et-db:not(.et-fb-no-rtl) .et-core-tabs li.ui-state-default {
 }
 
 @keyframes et-core-bounce-in {
-	from, 20%, 40%, 60%, 80%, to {
-		animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
-	}
-
 	0% {
 		opacity: 0;
 		transform: scale3d(.3, .3, .3);
@@ -969,10 +963,6 @@ body.rtl.et-db:not(.et-fb-no-rtl) .et-core-tabs li.ui-state-default {
 }
 
 @-webkit-keyframes et-core-bounce-in {
-	from, 20%, 40%, 60%, 80%, to {
-		animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
-	}
-
 	0% {
 		opacity: 0;
 		transform: scale3d(.3, .3, .3);

@@ -75,8 +75,6 @@ textarea.input { width: 478px; height:130px; }
 
 	#et_search_submit { background: url(images/et_search_submit.png) no-repeat; border: medium none !important; color: #4c4b4b; font-size: 12px; padding: 7px 0 9px; text-shadow: 1px 1px 0px #fff; width: 73px; text-transform: uppercase; }
 
-	p#et_choose_date select, p#et_choose_cat select { width: 145px\9; }
-
 #et_pt_portfolio_gallery { padding: 15px 0px 0px 0px; margin-left: -70px; }
 	.et_pt_portfolio_row { margin-bottom: 45px; }
 		.et_pt_portfolio_item { float: left; margin-left: 70px; width: 272px; }
@@ -84,7 +82,7 @@ textarea.input { width: 478px; height:130px; }
 			.et_pt_portfolio_entry { border: 1px solid #dadada; border-bottom: 1px solid #b7b7b7; background: #fff; padding: 5px; -moz-box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1);-webkit-box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1); box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1); margin-bottom: 7px; }
 				.et_pt_portfolio_image { position: relative; }
 					.et_pt_portfolio_image img { display: block; }
-					.et_portfolio_more_icon, .et_portfolio_zoom_icon { display: block; height: 37px; position: absolute; top: 68px; width: 37px; text-indent: -9999px; display: none; }
+					.et_portfolio_more_icon, .et_portfolio_zoom_icon { height: 37px; position: absolute; top: 68px; width: 37px; text-indent: -9999px; display: none; }
 					.et_portrait_layout .et_portfolio_more_icon, .et_portrait_layout .et_portfolio_zoom_icon { top: 142px; }
 					.et_portfolio_more_icon { background: url(images/portfolio-more-icon.png) no-repeat; left: 94px; }
 					.et_portfolio_zoom_icon { background: url(images/portfolio-zoom-icon.png) no-repeat; left: 134px; }

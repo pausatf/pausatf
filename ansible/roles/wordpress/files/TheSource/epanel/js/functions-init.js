@@ -54,7 +54,7 @@
 			},
 			selected: 0,
 			activate: function( event, ui ) {
-				$epanel = $('#epanel');
+				var $epanel = $('#epanel');
 
 				if ( $epanel.hasClass('onload') ) {
 					$epanel.removeClass('onload');
