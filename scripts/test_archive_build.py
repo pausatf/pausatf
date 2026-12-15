@@ -54,6 +54,25 @@ class ArchiveBuildTests(unittest.TestCase):
         cls.site = cls.work / "published"
         subprocess.run([sys.executable, BUILD, cls.site], cwd=cls.work, check=True)
 
+    def test_junior_olympics_editions_share_all_results_and_link_to_each_division(self):
+        pages = ["ytfperflista.html", "ytfperflistb.html", "data/2008/ytfperflist.html"]
+        results = []
+        for path in pages:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertEqual(page.count('<p class="jo-entry">'), 834)
+                self.assertEqual(page.count("<h3>"), 87)
+                self.assertEqual(page.count('<th scope="row">'), 4)
+                self.assertEqual(page.count("<table"), 1)
+                self.assertNotIn("<font", page)
+                targets = re.findall(r'<h2><a name="([^"]+)">', page)
+                self.assertEqual(targets, ["Young Men", "Intermediate Boys", "Young Women", "Intermediate Girls"])
+                self.assertEqual(re.findall(r'href="#([^"]+)"', page), targets)
+                self.assertEqual("Jump to:" in page, path.startswith("data/"))
+                self.assertEqual("pausatf-legacy-analytics.js" in page, path == "ytfperflista.html")
+                results.append(page.split("</nav>")[-1].split("</main>")[0])
+        self.assertEqual(len(set(results)), 1)
+
     def test_result_links_name_the_event_and_match_the_page_title(self):
         index = (self.site / INDEX).read_text(encoding="utf-8")
         self.assertNotIn(">Results</a>", index)
