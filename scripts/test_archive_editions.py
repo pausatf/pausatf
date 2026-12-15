@@ -31,6 +31,19 @@ class ArchiveEditionTests(unittest.TestCase):
         self.assertEqual(pages[0].split(b"<TABLE BORDER >", 1)[1].split(b"</TABLE>")[0],
                          pages[1].split(b"<TABLE BORDER >", 1)[1].split(b"</TABLE>")[0])
 
+    def test_masters_editions_keep_the_shared_standings(self):
+        folder = Path(__file__).resolve().parents[1] / "content/data/2007"
+        for event, kind in (("XCGGP", "pa"), ("XCEMP", "pa"), ("XCEMP", "ag")):
+            with self.subTest(event=event, kind=kind):
+                full, masters = [
+                    render_edition((folder / f"{event}{suffix}2007{kind}.html").read_bytes(), folder)
+                    for suffix in ("", "M")
+                ]
+                self.assertIn(b'name="menOPEN"', full)
+                self.assertNotIn(b'name="menOPEN"', masters)
+                self.assertIn(b'name="menMASTERS"', masters)
+                self.assertIn(masters[masters.index(b'name="menMASTERS"'):], full)
+
     def test_calendar_editions_keep_their_original_listings(self):
         folder = Path(__file__).resolve().parents[1] / "content/data/2007"
         track, officials = [
