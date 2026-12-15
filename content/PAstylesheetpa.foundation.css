@@ -7,14 +7,6 @@ body {
 	color:#021625;
 	background-position: top left;
 	background-repeat: no-repeat;
-	scrollbar-face-color:blue;
-	scrollbar-shadow-color: #021625;
-	scrollbar-highlight-color: white;
-	scrollbar-3dlight-color:white;
-	scrollbar-darkshadow-color:#021625;
-	scrollbar-track-color:#ffffff;
-	scrollbar-base-color:#021625;
-	scrollbar-arrow-color:white
 }
 
 P { color: black;
@@ -27,12 +19,9 @@ menu {
 
 td {
 	padding: 10px;
-	border-left: 5;
-	border-right: 5;
-    border-top: 5;
 	empty-cells: show;
 	font-size:14px;
-	font-family:Verdana;
+	font-family:Verdana, sans-serif;
 	font-variant: none;
 	color:#021625}
 
@@ -76,14 +65,12 @@ ul {list-style-image:url(____.gif);list-style-position:outside}
 
 tt,pre {
 	font-size:12px;
-	font-family:Courier New, Courier;
+	font-family:Courier New, Courier, monospace;
 	font-variant: normal;
 	color:#000000;
 	background-color:#ffffff}
 
 td.photos {border:none}
-
-a:href {border:none}
 
 H1, H2, H3, H4, H5 {
 	font-weight: bold;
@@ -92,7 +79,6 @@ H1, H2, H3, H4, H5 {
 	 }
 
 TH {
-	font-size:  14 px;
 	font-weight:bold;
 	color: white;
 	background-color: blue;

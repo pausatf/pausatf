@@ -56,11 +56,6 @@ a:hover {
 	color: #E6B715;
 }
 
-a.quantcast {
-    target : "_blank";
-}
-
-
 /* Header */
 
 #header {
@@ -143,11 +138,11 @@ a.quantcast {
 }
 
 
-d.alcenter {
+div.alcenter {
     text-align:   center;
 }
 
-d.alleft {
+div.alleft {
     text-align:   left;
 }
 

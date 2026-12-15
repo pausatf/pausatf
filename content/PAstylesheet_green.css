@@ -2,20 +2,13 @@ body {
 	margin-left:20px;
 	margin-top:30px;
 	font-size:13px;
-	font-family:Tahoma, Arial, San Sarif;
+	font-family:Tahoma, Arial, sans-serif;
 	font-variant: none;
 	color:black;
 	background-image:url(/images/USATFlogoBG.jpg);
-	background-position: top-left;
+	background-position: top left;
 	background-repeat: no-repeat;
-	scrollbar-face-color:#D81C3F ;
-	scrollbar-shadow-color: black;
-	scrollbar-highlight-color: white;
-	scrollbar-3dlight-color:white;
-	scrollbar-darkshadow-color:black;
-	scrollbar-track-color:#ffffff;
-	scrollbar-base-color:#D81C3F 0;
-	scrollbar-arrow-color:white}
+}
 
 P {
 	color: black;
@@ -31,9 +24,8 @@ td {	border: 1px blue solid;
 	border-left:0;
 	border-right:0;
 	empty-cells: show;
-	rule: row;
 	font-size:13px;
-	font-family:Tahoma;
+	font-family:Tahoma, sans-serif;
 	font-variant: none;
 	color:#060050}
 
@@ -64,21 +56,17 @@ TABLE {
 	border-collapse: collapse;
 	empty-cells: show;
 	border: 0px solid blue;
-	frame:hsides;
-	 rule:rows;
 	}
 ul {list-style-image:url(____.gif);list-style-position:outside}
 
 tt,pre {
 	font-size:12px;
-	font-family:Courier New, Courier;
+	font-family:Courier New, Courier, monospace;
 	font-variant: normal;
 	color:#000000;
 	background-color:#ffffff}
 
 td.photos {border:none}
-
-a:href {border:none}
 
 H1, H2, H3, H4, H5 {
 	font-weight: bold;
