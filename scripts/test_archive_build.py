@@ -76,6 +76,16 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn(f"<title>{title}</title>", page)
                 self.assertEqual(page.lower().count('<html lang="en"'), count)
 
+    def test_youth_pages_keep_navigation_without_retired_layout_assets(self):
+        for path in ("indexyouthX.html", "indexyouth2.18.10.html", "indexyouth3.2.10.html"):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertNotIn("yahooapis.com", page)
+                self.assertNotIn("YAHOO.", page)
+                self.assertIn('href="/menuExpandable2.css"', page)
+                self.assertIn('href="/pastylesheetyouth.css"', page)
+                self.assertIn('id="doc4"', page)
+
     def test_youth_archive_titles_describe_the_linked_pages(self):
         index = (self.site / "data/index.html").read_text(encoding="utf-8")
         for name, topic in [
