@@ -395,6 +395,18 @@ class ArchiveBuildTests(unittest.TestCase):
                 marked = [int(place) for place, row in rows if "<mark>Part. Unknown</mark>" in row]
                 self.assertEqual(marked, unknown)
 
+    def test_subbantam_rankings_keep_ties_and_fractional_scores(self):
+        page = (self.site / "data/2004/YTFMay0804R.htm").read_text()
+        self.assertIn("Team Rankings - Through Event 18", page)
+        tables = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
+        self.assertEqual(len(tables), 2)
+        for table, count in zip(tables, (14, 17)):
+            self.assertEqual(table.count('<th scope="row">'), count)
+        self.assertIn("<td>OPAL</td><td>102.50</td>", tables[0])
+        self.assertIn("<td>LTC</td><td>11.50</td>", tables[1])
+        self.assertEqual(tables[0].count("<tr><td>8</td>"), 2)
+        self.assertEqual(tables[1].count("<tr><td>16</td>"), 2)
+
     def test_road_team_results_preserve_every_division_and_score(self):
         folder = ROOT / "archive-src/tables/road-teams"
         names = {path.stem for path in folder.glob("*.json")}
