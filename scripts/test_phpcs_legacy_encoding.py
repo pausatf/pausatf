@@ -90,6 +90,13 @@ class LegacyEncodingTests(unittest.TestCase):
         self.git('commit', '-q', '-s', '-m', 'delete')
         self.assertEqual(checker.changed_lines('HEAD~1', self.root), {})
 
+    def test_only_one_resolvable_base_commit_is_accepted(self):
+        for ref in ('', 'unknown-branch', 'HEAD\nHEAD', 'HEAD^{tree}', 'HEAD\r', '--help'):
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                checker.comparison_base(ref, self.root)
+        self.assertEqual(checker.comparison_base('HEAD~1', self.root), self.base)
+        self.assertEqual(checker.comparison_base(self.base, self.root), self.base)
+
     def test_baseline_uses_branch_point_when_target_advances(self):
         self.git('branch', 'feature')
         self.git('checkout', '-q', '-b', 'target', self.base)

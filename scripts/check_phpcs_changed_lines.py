@@ -20,10 +20,16 @@ HUNK = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 def comparison_base(ref: str, root: Path) -> str:
     """Use the same merge base for the diff and its baseline findings."""
+    # Batch mode reads one revision per line and keeps the ref out of command arguments.
+    if not ref or any(char in ref for char in "\r\n\0"):
+        raise ValueError("Expected a single base revision")
     commit = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"],
-        cwd=root, text=True,
+        ["git", "cat-file", "--batch-check=%(objectname)"],
+        input=f"{ref}^{{commit}}\n", cwd=root, text=True, stderr=subprocess.PIPE,
     ).strip()
+    # Missing or ambiguous objects produce a diagnostic on stdout with exit status zero.
+    if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", commit):
+        raise ValueError("Base revision does not resolve to one commit")
     return subprocess.check_output(
         ["git", "merge-base", commit, "HEAD"], cwd=root, text=True,
     ).strip()
@@ -182,7 +188,10 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
-    base = comparison_base(args.base, root)
+    try:
+        base = comparison_base(args.base, root)
+    except ValueError as error:
+        parser.error(str(error))
     changed = changed_lines(base, root)
     if not changed:
         print("No PHP lines changed; PHPCS check skipped.")
