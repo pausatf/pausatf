@@ -36,26 +36,18 @@ window.etCore.versionRollback = {
     }).bind(this);
 
     var error = (function(response) {
-      var data;
-      if ( response.responseJSON !== undefined ) {
-        data = response.responseJSON.data;
-      } else {
-        data = {
-          errorIsUnrecoverable: false,
-          error: etCoreVersionRollbackI18n.unknownError
-        };
-      }
-
+      var data = response.responseJSON?.data;
+      var message = data?.error || etCoreVersionRollbackI18n.unknownError;
       var removeTempContent = true;
       etCore.modalContent( '<div class="et-core-loader et-core-loader-fail"></div>', false, 2000, '#et-core-version-rollback-modal-content' );
 
-      if (undefined !== typeof data.errorIsUnrecoverable && data.errorIsUnrecoverable) {
+      if (data?.errorIsUnrecoverable) {
         removeTempContent = false;
         this.removeActions();
       }
 
       setTimeout(function() {
-        var content = $('<div></div>').append($('<p></p>').html(data.error)).html();
+        var content = $('<div></div>').append($('<p></p>').html(message)).html();
         etCore.modalContent(content, true, removeTempContent, '#et-core-version-rollback-modal-content');
       }, 2000)
     }).bind(this);
