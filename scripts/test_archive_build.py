@@ -335,7 +335,9 @@ class ArchiveBuildTests(unittest.TestCase):
 
     def test_road_results_keep_all_four_printed_sections(self):
         page = (self.site / "data/2006/RR5Kw2006.html").read_text()
-        self.assertIn('role="region" aria-label="5K results" tabindex="0"', page)
+        self.assertIn('id="susan-anthony"', page)
+        self.assertIn('role="region" aria-labelledby="susan-anthony" tabindex="0"', page)
+        self.assertIn('<table aria-labelledby="susan-anthony"', page)
         self.assertNotIn("<font", page)
         labels = ["Place", "Name", "City", "Age", "Age Group", "Time", "Pace"]
         sections = page.split('<tr bgcolor="#C0C0C0">')[1:]
