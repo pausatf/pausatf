@@ -270,3 +270,50 @@ table {
     text-align: left;
   }
 }
+
+.youth-newsletter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  width: 175px;
+  max-width: 100%;
+  padding: .625rem;
+  background: white;
+  border: 1px solid #006699;
+  border-radius: .5rem;
+  color: #182946;
+  font: .875rem/1.4 Arial, sans-serif;
+  text-align: left;
+}
+
+.youth-newsletter strong {
+  color: #006699;
+}
+
+.youth-newsletter input {
+  scroll-margin: .5rem;
+  min-height: 2.25rem;
+  max-width: 100%;
+  font: inherit;
+}
+
+.youth-newsletter input[type="text"] {
+  width: 100%;
+  font-size: 1rem;
+  border: 1px solid #526476;
+}
+
+.youth-newsletter input[type="submit"] {
+  padding: .25rem 1rem;
+  color: white;
+  background: #006699;
+  border: 0;
+  border-radius: .25rem;
+  cursor: pointer;
+}
+
+.youth-newsletter input:focus-visible {
+  outline: 3px solid #8a0808;
+  outline-offset: 2px;
+}
