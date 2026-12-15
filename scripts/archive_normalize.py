@@ -69,73 +69,20 @@ def raw_sections(text, office_export):
     return pieces
 
 
-# The recertification page retains the publisher's inline CSS. Limit
-# fallback additions to documents whose reviewed typography uses these families.
-LEGACY_INLINE_STYLES = {"data/2005/officialrecertification.html"}
-FONT_FALLBACKS = {
-    "arial narrow": "sans-serif", "times": "serif", "times new roman": "serif",
-    "wingdings": "fantasy", "amazone bt": "cursive", "lucida handwriting": "cursive",
-}
-
-
-def reviewed_declaration(field):
-    name, colon, value = field.partition(":")
-    name = name.strip().lower()
-    if not colon:
-        return field
-    if name == "text-align" and value.strip().lower() == "general":
-        return None
-    if name == "font-family":
-        family = value.strip().strip("'\"").lower()
-        if family in FONT_FALLBACKS:
-            body = field.rstrip()
-            return body + ", " + FONT_FALLBACKS[family] + field[len(body):]
-    return field
-
-
-def css_fields(value):
-    """Keep quoted strings and function arguments together when splitting declarations."""
-    fields = []
-    start = 0
-    quote = ""
-    depth = 0
-    for index, char in enumerate(value):
-        if quote:
-            if char == quote:
-                quote = ""
-        elif char in ("'", '"'):
-            quote = char
-        elif char == "(":
-            depth += 1
-        elif char == ")" and depth:
-            depth -= 1
-        elif char == ";" and not depth:
-            fields.append(value[start:index])
-            start = index + 1
-    fields.append(value[start:])
-    return fields
-
-
-def clean_style(value, office_export, repair_styles):
-    # Removing a Word declaration retains its leading line breaks and the
-    # semicolon belonging to the preceding standard declaration.
-    # Leave complex escapes and CSS comments as written in these transcriptions.
-    repair_styles = repair_styles and "\\" not in value and "/*" not in value
-    fields = css_fields(value) if repair_styles else value.split(";")
+def clean_style(value):
+    """Drop Word declarations without changing surrounding line breaks."""
+    fields = value.split(";")
     result = []
     for index, field in enumerate(fields):
         name, colon, _ = field.partition(":")
-        published = reviewed_declaration(field) if repair_styles else field
-        if published is None or (office_export and colon and OFFICE_PROPERTY_NAME.fullmatch(name.strip())):
+        if colon and OFFICE_PROPERTY_NAME.fullmatch(name.strip()):
             result.append(field[:len(field) - len(field.lstrip())])
         else:
-            result.append(published)
+            result.append(field)
             if index + 1 < len(fields):
                 result.append(";")
     value = "".join(result)
-    if office_export:
-        value = value.strip().strip(";").strip()
-    return value
+    return value.strip().strip(";").strip()
 
 
 def skip_space(tag, offset):
@@ -177,7 +124,7 @@ def schedule_font(tag):
     raise ValueError(f"Unrecognized meet schedule font: {tag}")
 
 
-def clean_tag(tag, office_export, repair_styles, schedule_fonts=False):
+def clean_tag(tag, office_export, schedule_fonts=False):
     if schedule_fonts and SCHEDULE_FONT_NAME.match(tag):
         return schedule_font(tag)
     pieces = []
@@ -192,11 +139,10 @@ def clean_tag(tag, office_export, repair_styles, schedule_fonts=False):
         attribute = tag[space.start():offset]
         if office_export and OFFICE_NAMESPACE.fullmatch(attribute):
             replacement = ""
-        elif tag[name.start():name.end() + 2].lower() in ('style="', "style='"):
+        elif office_export and tag[name.start():name.end() + 2].lower() in ('style="', "style='"):
             quote = tag[name.end() + 1]
-            value = clean_style(tag[name.end() + 2:offset - 1], office_export, repair_styles)
-            prefix = f" style={quote}" if office_export else tag[space.start():name.end() + 2]
-            replacement = prefix + value + quote if value or not office_export else ""
+            value = clean_style(tag[name.end() + 2:offset - 1])
+            replacement = f" style={quote}{value}{quote}" if value else ""
         else:
             continue
         pieces.extend((tag[previous:space.start()], replacement))
@@ -211,7 +157,7 @@ def is_attribute_quote(text, offset):
     return offset > 0 and text[offset - 1] == "="
 
 
-def clean_tags(text, office_export, repair_styles, schedule_fonts=False):
+def clean_tags(text, office_export, schedule_fonts=False):
     # Visit delimiters once, including those embedded in quoted attribute
     # values. A broken start tag cannot cause retries at earlier positions.
     pieces = []
@@ -231,7 +177,7 @@ def clean_tags(text, office_export, repair_styles, schedule_fonts=False):
             start = marker.start() if is_tag or is_font_end else None
         elif start is not None:
             if symbol == ">":
-                pieces.extend((text[previous:start], clean_tag(text[start:marker.end()], office_export, repair_styles, schedule_fonts)))
+                pieces.extend((text[previous:start], clean_tag(text[start:marker.end()], office_export, schedule_fonts)))
                 previous = marker.end()
                 start = None
             elif is_attribute_quote(text, marker.start()):
@@ -259,19 +205,19 @@ def remove_legacy_charset(text):
     return "".join(pieces)
 
 
-def clean_markup(text, office_export, repair_styles, schedule_fonts=False):
+def clean_markup(text, office_export, schedule_fonts=False):
     text = GENERATED_HEAD.sub(r"\1", text, count=1)
     text = remove_legacy_charset(text)
     if office_export:
         text = OFFICE_METADATA.sub("", text)
         text = re.sub(r"<o:p>(?:\s|&nbsp;)*</o:p>", "", text, flags=re.IGNORECASE)
         text = re.sub(r"</?o:p>", "", text, flags=re.IGNORECASE)
-    if office_export or repair_styles or schedule_fonts:
-        text = clean_tags(text, office_export, repair_styles, schedule_fonts)
+    if office_export or schedule_fonts:
+        text = clean_tags(text, office_export, schedule_fonts)
     return text
 
 
-def publish_markup(text, office_export, repair_styles, schedule_fonts=False):
+def publish_markup(text, office_export, schedule_fonts=False):
     # Store raw text segments separately so markup-like strings in scripts,
     # embedded CSS or comments do not become elements or metadata.
     pieces = raw_sections(text, office_export)
@@ -279,7 +225,7 @@ def publish_markup(text, office_export, repair_styles, schedule_fonts=False):
         retire_movie(pieces)
     head = html = None
     for index in range(0, len(pieces), 2):
-        fragment = clean_markup(pieces[index], office_export, repair_styles, schedule_fonts)
+        fragment = clean_markup(pieces[index], office_export, schedule_fonts)
         pieces[index] = fragment
         if head is None and (match := HEAD_TAG.search(fragment)):
             head = (index, match.end())
@@ -311,7 +257,7 @@ def normalize_page(relative_path, raw_bytes):
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"\A\s*<!doctype\b[^>]*>\s*", "", text, count=1, flags=re.IGNORECASE)
     office_export = any(OFFICE_PRODUCER.search(tag[0]) for tag in META_TAG.finditer(text))
-    text = publish_markup(text, office_export, relative_path in LEGACY_INLINE_STYLES,
+    text = publish_markup(text, office_export,
                           schedule_fonts=relative_path == "data/2007/ytfschedule2007.html")
     text = SITE_URL.sub(lambda url: "/" if url[1].lower() == "http" else url[0], text)
     return DOCTYPE + text

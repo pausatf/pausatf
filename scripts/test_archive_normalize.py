@@ -108,20 +108,6 @@ class ArchiveNormalizationTests(unittest.TestCase):
         ).encode()
         self.assertIn('<td id="time" style="color:blue">29:15</td>', normalize_page('race.htm', source))
 
-    def test_reviewed_inline_css_preserves_strings_and_only_changes_real_style_attributes(self):
-        unchanged = '<style>.note {font-family:Times}</style><!-- text-align: general; -->'
-        source = (
-            '<html><head>' + unchanged + '</head><body>'
-            '<td title="font-family:Times"  STYLE="text-align: general; font-family:Times">12:04</td>'
-            """<td style='content:"x;text-align: general;y"; font-family:Arial Narrow'>Veteran</td>"""
-            '</body></html>'
-        ).encode()
-        result = normalize_page('data/2005/officialrecertification.html', source)
-        self.assertIn(unchanged, result)
-        self.assertIn('<td title="font-family:Times"  STYLE=" font-family:Times, serif">12:04</td>', result)
-        self.assertIn('content:"x;text-align: general;y"; font-family:Arial Narrow, sans-serif', result)
-        self.assertIn('STYLE="text-align: general; font-family:Times"', normalize_page('other.htm', source))
-
     def test_unknown_source_encoding_reports_public_path(self):
         with self.assertRaisesRegex(ValueError, 'meet.html'):
             normalize_page('2005/meet.html', b'<pre>\x81</pre>')
