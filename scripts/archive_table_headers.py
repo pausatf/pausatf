@@ -26,8 +26,7 @@ PRINTED_ROW_LABELS = {
     "data/2005/RWteamresults2005.html": 2,
     "data/2006/YTFVolunteers2006.html": 2,
 }
-ROAD_RESULTS = "data/2006/RR5Kw2006.html"
-HEADER_SHEETS = CROSS_COUNTRY_HEAT_SHEETS | PRINTED_ROW_LABELS.keys() | {ROAD_RESULTS}
+HEADER_SHEETS = CROSS_COUNTRY_HEAT_SHEETS | PRINTED_ROW_LABELS.keys()
 
 
 class SourceEdits(HTMLParser):
@@ -155,35 +154,7 @@ class TableHeaders(SourceEdits):
             self.tables.pop()
 
 
-def prepare_road_results(source):
-    """Adapt the four printed sections of the 2006 Susan B. Anthony 5K export."""
-    opening = '<table border="0" width="100%" style="border: medium none" cellspacing="0">'
-    heading = '<tr bgcolor="#C0C0C0">'
-    before, start, rest = source.partition(opening)
-    rows, end, after = rest.partition("</table>")
-    if not start or not end or rows.count(heading) != 4 or "</HEAD>" not in before:
-        raise ValueError("Unexpected road results table structure")
-    for section in rows.split(heading)[1:]:
-        labels = re.findall(r'<font face="Arial">([^<>]*)</font>', section.partition("</tr>")[0])
-        if labels != ["Place", "Name", "City", "Age", "Age Group", "Time", "Pace"]:
-            raise ValueError("Unexpected road results column names")
-
-    # The historical stylesheet sets a different font and border on each cell.
-    # Keep the printed overrides once for this sheet, including promoted headers.
-    style = ("<style>.archive-road-results :is(td, th) "
-             "{border: none; font-family: Arial, sans-serif}</style>\n")
-    before = before.replace("</HEAD>", style + "</HEAD>", 1)
-    rows = rows.replace(heading, '<tr bgcolor="#C0C0C0" data-archive-header-row="keep-cell-style">')
-    rows = rows.replace(' style="border: medium none"', "")
-    rows = re.sub(r'<font face="Arial">([^<>]*)</font>', r"\1", rows)
-    region = ('<div class="archive-road-results" role="region" aria-label="5K results" '
-              'tabindex="0" style="overflow-x: auto">')
-    return before + region + opening + rows + end + "</div>" + after
-
-
 def render_table_headers(source, page=""):
-    if page == ROAD_RESULTS:
-        source = prepare_road_results(source)
     parser = HeatSheetHeaders(source) if page in CROSS_COUNTRY_HEAT_SHEETS else TableHeaders(source, PRINTED_ROW_LABELS.get(page))
     parser.feed(source)
     parser.close()
