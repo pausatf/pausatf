@@ -1,6 +1,7 @@
 """Exercise the published archive as a standalone static site."""
 
 import csv
+import re
 from functools import partial
 from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -108,6 +109,19 @@ class ArchiveBuildTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join()
+
+    def test_track_exports_keep_all_rows(self):
+        for page, count in (
+            ("2002/YTFResults042702.html", 1081),
+            ("2003/YTF042603R.html", 1032),
+            ("2006/YTFVolunteers2006.html", 222),
+            ("2008/tfgppoints6.28.08.html", 252),
+        ):
+            with self.subTest(page=page):
+                markup = (self.site / "data" / page).read_text(encoding="utf-8")
+                self.assertEqual(len(re.findall(r"<tr\b", markup, re.IGNORECASE)), count)
+                self.assertNotIn("<!-- archive-rows:", markup)
+                self.assertNotIn("data-archive-header-row=", markup)
 
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
