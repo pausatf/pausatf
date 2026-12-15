@@ -89,8 +89,9 @@ def build_archive(destination):
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Output already exists: {destination}")
     head = (SOURCES / "document-head.html").read_bytes().removesuffix(b"\n")
+    # Embedded documents share the outer page doctype.
     heads = {
-        f"<!-- archive:head {path.stem} -->".encode(): path.read_bytes().removesuffix(b"\n")
+        f"<!-- archive:head {path.stem} -->".encode(): path.read_bytes().removeprefix(b"<!DOCTYPE html>\n").removesuffix(b"\n")
         for path in (SOURCES / "heads").glob("*.html")
     }
     normalized = set(json.loads((SOURCES / "normalize-paths.json").read_text(encoding="utf-8")))

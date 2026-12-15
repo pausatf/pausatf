@@ -66,11 +66,13 @@ class ArchiveBuildTests(unittest.TestCase):
         for path, title, count in [
             ("indexpa11.16.10.html", "Pacific Association USATF", 1),
             ("indexyouthX.html", "PA Youth Cross Country &amp; Track and Field", 1),
+            ("data/2007/YTFMar24Results.html", "C. A. Track Club Youth Meet Results, March 24, 2007", 2),
             ("data/2007/ytfschedule2007.html", "PACIFIC ASSOCIATION", 3),
         ]:
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
                 self.assertNotIn("<!-- archive:head ", page)
+                self.assertEqual(page.lower().count("<!doctype"), 1)
                 self.assertIn(f"<title>{title}</title>", page)
                 self.assertEqual(page.lower().count('<html lang="en"'), count)
 
