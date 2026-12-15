@@ -124,7 +124,7 @@ for yr in years_sorted:
         esc_title = html.escape(title)
         esc_disc = html.escape(disc)
         rows.append(
-            f'<li data-y="{html.escape(yr)}" data-d="{esc_disc}" data-q="{html.escape((title + " " + rel_path + " " + disc).lower())}">'
+            f'<li data-path="{html.escape(rel_path)}">'
             f'<a href="{esc_url}">{esc_title}</a> '
             f'<span class="badge">{esc_disc}</span> <span class="kind">{html.escape(kind)}</span>'
             f"</li>"
@@ -153,24 +153,32 @@ index_html = f"""<!DOCTYPE html>
   header .wrap, main {{ max-width: 1080px; margin: 0 auto; }}
   header h1 {{ margin: 0 0 0.25rem; font-size: 1.5rem; }}
   header p {{ margin: 0; opacity: 0.9; font-size: 0.95rem; }}
-  .controls {{ position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; z-index: 10; }}
+  .controls {{ background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; z-index: 10; }}
   .controls-inner {{ max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }}
-  .controls input, .controls select {{ padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.95rem; }}
+  .controls input, .controls select, .controls button {{ min-width: 0; max-width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #6c757d; border-radius: 4px; font-size: 0.95rem; }}
   .controls input {{ flex: 1 1 240px; }}
+  .controls button {{ color: #fff; background: var(--primary); cursor: pointer; }}
+  :focus-visible {{ outline: 3px solid var(--accent); outline-offset: 2px; }}
+  header a:focus-visible {{ outline-color: #fff; }}
+  @media (min-width: 58rem) and (min-height: 30rem) {{
+    html {{ scroll-padding-top: 7rem; }}
+    .controls {{ position: sticky; top: 0; }}
+  }}
   .status {{ font-size: 0.85rem; color: #495057; margin-left: auto; }}
   main {{ padding: 1rem; }}
   .year-group {{ background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1rem; }}
   .year-group h2 {{ margin: 0 0 0.75rem; font-size: 1.2rem; color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 0.35rem; }}
-  .count {{ font-weight: 400; font-size: 0.9rem; color: #6c757d; }}
+  .count {{ font-weight: 400; font-size: 0.9rem; color: #495057; }}
   ul {{ list-style: none; padding: 0; margin: 0; }}
   li {{ padding: 0.35rem 0; border-bottom: 1px solid #f1f3f5; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }}
   li:last-child {{ border-bottom: 0; }}
-  li a {{ color: var(--primary); text-decoration: none; font-weight: 500; flex: 1 1 300px; }}
+  li a {{ overflow-wrap: anywhere; color: var(--primary); text-decoration: none; font-weight: 500; flex: 1 1 300px; }}
   li a:hover {{ text-decoration: underline; color: var(--accent); }}
   .badge {{ font-size: 0.75rem; background: #e9ecef; color: #343a40; padding: 0.1rem 0.45rem; border-radius: 999px; }}
-  .kind {{ font-size: 0.72rem; color: #6c757d; font-family: monospace; }}
-  .hidden {{ display: none !important; }}
+  .kind {{ font-size: 0.72rem; color: #495057; font-family: monospace; }}
+  [hidden] {{ display: none !important; }}
 </style>
+<noscript><style>.controls {{ display: none; }}</style></noscript>
 </head>
 <body>
 <header>
@@ -179,41 +187,81 @@ index_html = f"""<!DOCTYPE html>
     <p>{total_items} archived pages and documents &middot; <a href="/" style="color:#fff;text-decoration:underline;">Back to PAUSATF Home</a></p>
   </div>
 </header>
-<div class="controls">
+<div class="controls" role="search" aria-label="Historical archive">
   <div class="controls-inner">
     <input type="search" id="q" placeholder="Search race, meet, club, or keyword..." aria-label="Search archive">
     <select id="yr" aria-label="Filter by year"><option value="">All Years</option>{year_opts}</select>
     <select id="disc" aria-label="Filter by discipline"><option value="">All Disciplines</option>{disc_opts}</select>
-    <span class="status" id="status">Showing {total_items} items</span>
+    <button id="clear" type="button">Clear filters</button>
+    <span class="status" id="status" role="status" aria-atomic="true">Showing {total_items} {'item' if total_items == 1 else 'items'}</span>
   </div>
 </div>
 <main id="archive">
 {"".join(sections_html)}
 </main>
 <script>
-(function() {{
-  var q = document.getElementById('q'), yr = document.getElementById('yr'), disc = document.getElementById('disc'), status = document.getElementById('status');
-  var groups = Array.prototype.slice.call(document.querySelectorAll('.year-group'));
+(() => {{
+  const search = document.getElementById('q');
+  const year = document.getElementById('yr');
+  const discipline = document.getElementById('disc');
+  const status = document.getElementById('status');
+  const groups = Array.from(document.querySelectorAll('.year-group'), group => ({{
+    group,
+    count: group.querySelector('.count'),
+    items: Array.from(group.querySelectorAll('li'), row => {{
+      const category = row.querySelector('.badge').textContent;
+      const title = row.querySelector('a').textContent;
+      return {{ row, category, text: [title, row.dataset.path, category].join(' ').toLowerCase() }};
+    }}),
+  }}));
+
   function filter() {{
-    var needle = q.value.trim().toLowerCase(), yVal = yr.value, dVal = disc.value, shown = 0;
-    groups.forEach(function(g) {{
-      var gy = g.getAttribute('data-year');
-      if (yVal && gy !== yVal) {{ g.classList.add('hidden'); return; }}
-      var items = g.querySelectorAll('li'), gShown = 0;
-      for (var i = 0; i < items.length; i++) {{
-        var li = items[i];
-        var ok = (!dVal || li.getAttribute('data-d') === dVal) && (!needle || li.getAttribute('data-q').indexOf(needle) !== -1);
-        li.classList.toggle('hidden', !ok);
-        if (ok) {{ gShown++; shown++; }}
+    const needle = search.value.trim().toLowerCase();
+    const selectedYear = year.value;
+    const category = discipline.value;
+    let shown = 0;
+    for (const {{ group, count, items }} of groups) {{
+      if (selectedYear && group.dataset.year !== selectedYear) {{
+        group.hidden = true;
+        continue;
       }}
-      g.classList.toggle('hidden', gShown === 0);
-      g.querySelector('.count').textContent = '(' + gShown + ')';
-    }});
-    status.textContent = 'Showing ' + shown + ' items';
+      let matches = 0;
+      for (const item of items) {{
+        const hidden = (category !== '' && item.category !== category) || !item.text.includes(needle);
+        if (item.row.hidden !== hidden) item.row.hidden = hidden;
+        if (!hidden) matches++;
+      }}
+      group.hidden = matches === 0;
+      const label = '(' + matches + ')';
+      if (count.textContent !== label) count.textContent = label;
+      shown += matches;
+    }}
+    const message = shown
+      ? 'Showing ' + shown + (shown === 1 ? ' item' : ' items')
+      : 'No matches. Try clearing the filters.';
+    if (status.textContent !== message) status.textContent = message;
   }}
-  q.addEventListener('input', filter);
-  yr.addEventListener('change', filter);
-  disc.addEventListener('change', filter);
+
+  let pending = false;
+  function scheduleFilter() {{
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {{
+      pending = false;
+      filter();
+    }});
+  }}
+  search.addEventListener('input', scheduleFilter);
+  year.addEventListener('change', scheduleFilter);
+  discipline.addEventListener('change', scheduleFilter);
+  document.getElementById('clear').addEventListener('click', () => {{
+    search.value = '';
+    year.value = '';
+    discipline.value = '';
+    search.focus();
+    scheduleFilter();
+  }});
+  window.addEventListener('pageshow', scheduleFilter);
 }})();
 </script>
 </body>
