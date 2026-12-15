@@ -1,9 +1,30 @@
+import re
 import unittest
+from pathlib import Path
 
-from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers
+from archive_normalize import normalize_page
+from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, ROAD_RESULTS, render_table_headers
 
 
 class PrintedFormHeadersTests(unittest.TestCase):
+    def test_road_results_keep_every_printed_cell_and_label(self):
+        original = Path(__file__).resolve().parents[1] / "content" / ROAD_RESULTS
+        source = normalize_page(ROAD_RESULTS, original.read_bytes())
+        result = render_table_headers(source, ROAD_RESULTS)
+
+        def cells(markup):
+            return [re.sub(r"<[^>]+>", "", cell) for cell in
+                    re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", markup, re.S)]
+
+        self.assertEqual(cells(result), cells(source))
+        self.assertEqual(result.count('<th data-archive-cell scope="col"'), 28)
+        self.assertIn('role="region" aria-label="5K results" tabindex="0"', result)
+        self.assertNotIn("<font", result)
+        self.assertNotIn("data-archive-header-row", result)
+        self.assertEqual(render_table_headers(source, "unrelated.html"), source)
+        with self.assertRaisesRegex(ValueError, "column names"):
+            render_table_headers(source.replace(">Pace<", ">Other<", 1), ROAD_RESULTS)
+
     def test_publish_role_column_preserving_printed_form_cells(self):
         row = '<tr><td>•</td><td width="120"><b>Finish line</b></td><td>10</td></tr>'
         empty = '<tr><td></td><td>---</td><td></td></tr>'
