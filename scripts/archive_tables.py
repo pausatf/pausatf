@@ -139,6 +139,24 @@ def division_navigation(text, table_class):
     return '<nav aria-label="Divisions">' + " | ".join(links) + "</nav>"
 
 
+def render_team_results(text):
+    if "<!-- archive:team-nav -->" in text:
+        text = text.replace("<!-- archive:team-nav -->", division_navigation(text, "team-results"))
+    metrics = {
+        "road": ("Time",),
+        "cross-country": ("Score / Place",),
+        "walk": ("Time", "Age Grade"),
+        "hour-walk": ("Distance", "Age Grade"),
+    }
+    for kind, labels in metrics.items():
+        columns = ("Place", "Team / Athlete", *labels, "Points")
+        header = "".join(f'<th scope="col">{label}</th>' for label in columns)
+        text = text.replace(f"<!-- archive:team-header {kind} -->", f"<tr>{header}</tr>")
+    if "<!-- archive:team-" in text:
+        raise ValueError("Unknown team results marker")
+    return text
+
+
 def render_road_points(text, sources):
     if "<!-- archive:road-points-nav -->" in text:
         text = text.replace("<!-- archive:road-points-nav -->", division_navigation(text, "road-points"))
