@@ -3,7 +3,7 @@
 import re
 
 
-MARKER = re.compile(rb"<!-- archive:youth-newsletter (spaced|compact) -->")
+MARKER = re.compile(rb"<!-- archive:youth-newsletter (spaced|compact)( email-list)? -->")
 
 
 def render_newsletter(data, sources):
@@ -19,7 +19,9 @@ def render_newsletter(data, sources):
         if layout == b"spaced":
             field_gap += child_line
             button_gap = child_line + button_gap + child_line
-        content = template.replace(b"\n", b"\n" + indent)
+        title = b"Join Our PA/USATF Youth Email List" if match[2] else b"Join our PA/USATF Youth Newsletter"
+        content = template.replace(b"{{title}}", title)
+        content = content.replace(b"\n", b"\n" + indent)
         return content.replace(b"{{field-gap}}", field_gap).replace(b"{{button-gap}}", button_gap)
 
     output = MARKER.sub(form, data)
