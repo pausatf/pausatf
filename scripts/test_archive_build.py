@@ -54,6 +54,24 @@ class ArchiveBuildTests(unittest.TestCase):
         cls.site = cls.work / "published"
         subprocess.run([sys.executable, BUILD, cls.site], cwd=cls.work, check=True)
 
+    def test_result_links_name_the_event_and_match_the_page_title(self):
+        index = (self.site / INDEX).read_text(encoding="utf-8")
+        self.assertNotIn(">Results</a>", index)
+        for path, title in [
+            ("1997/15K97.html", "1997 Reno Air 15K Results"),
+            ("1997/30K97.html", "1997 Clarksburg 30K Results"),
+            ("1997/XCNat97.html", "1997 USATF Cross Country Championships Results"),
+            ("1998/15K98.html", "1998 Reno Air Showdown 15K Race Preview and Prize Purse"),
+            ("1998/15K98ag.html", "1998 Reno Air 15K Team Results"),
+        ]:
+            with self.subTest(path=path):
+                self.assertIn(f'href="{path}">{title}</a>', index)
+                page = (self.site / "data" / path).read_bytes()
+                self.assertIn(f"<title>{title}</title>".encode(), page)
+        cross_country = (self.site / "data/1997/XCNat97.html").read_bytes()
+        self.assertNotIn(b"\x00", cross_country)
+        self.assertIn(b"December 7 1997", cross_country)
+
     def test_all_declared_mirrors_match_their_canonical_file(self):
         with (ROOT / "archive-src/aliases.csv").open(encoding="utf-8", newline="") as source:
             for row in csv.DictReader(source):

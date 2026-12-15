@@ -3,8 +3,10 @@
 
 import argparse
 import csv
+import html
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -81,6 +83,20 @@ def copy_tracked_content(stage):
             shutil.copy2(shared, alias)
 
 
+def label_results(stage):
+    titles = json.loads((SOURCES / "result-titles.json").read_text(encoding="utf-8"))
+    for relative, title in titles.items():
+        page = archive_path(stage, relative)
+        data = page.read_bytes()
+        label = html.escape(title, quote=False).encode("ascii", errors="xmlcharrefreplace")
+        updated, count = re.subn(b"<title>Results</title>", lambda _: b"<title>" + label + b"</title>",
+                                 data, flags=re.IGNORECASE)
+        if count != 1:
+            raise ValueError(f"Expected one generic results title in {relative}")
+        page.write_bytes(updated)
+        shutil.copystat(CONTENT / relative, page)
+
+
 def build_archive(destination):
     destination = Path(destination).absolute()
     resolved = destination.resolve()
@@ -135,6 +151,7 @@ def build_archive(destination):
             shutil.copystat(CONTENT / relative, page)
         if normalized:
             raise ValueError(f"Missing source pages: {sorted(normalized)}")
+        label_results(stage)
         materialize_aliases(stage)
         subprocess.run([sys.executable, str(ROOT / "scripts/generate_data_index.py"), str(stage / "data"), "--omit-lastmod"], check=True)
         # mkdir exclusively claims the destination, even if two builds finish together.

@@ -297,6 +297,9 @@ def publish_markup(text, office_export, repair_styles, schedule_fonts=False):
 
 def normalize_page(relative_path, raw_bytes):
     """Return the reviewed publication format for a listed archival source."""
+    # This export has a binary prefix before its complete HTML document.
+    if relative_path == "data/1997/XCNat97.html" and raw_bytes.startswith(bytes.fromhex("d0cf11e0a1b11ae1")):
+        raw_bytes = raw_bytes[raw_bytes.index(b'<HTML lang="en">'):]
     try:
         text = raw_bytes.decode("utf-8-sig")
     except UnicodeDecodeError:
