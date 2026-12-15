@@ -89,6 +89,10 @@ def build_archive(destination):
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Output already exists: {destination}")
     head = (SOURCES / "document-head.html").read_bytes().removesuffix(b"\n")
+    heads = {
+        f"<!-- archive:head {path.stem} -->".encode(): path.read_bytes().removesuffix(b"\n")
+        for path in (SOURCES / "heads").glob("*.html")
+    }
     normalized = set(json.loads((SOURCES / "normalize-paths.json").read_text(encoding="utf-8")))
     typography_pages = set(json.loads((SOURCES / "youth-typography.json").read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".archive-build-") as temporary:
@@ -106,6 +110,12 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
+            # Expand shared historical headers before normalizing Office markup and encodings.
+            if b"<!-- archive:head " in data:
+                for marker, header in heads.items():
+                    data = data.replace(marker, header)
+                if b"<!-- archive:head " in data:
+                    raise ValueError(f"Unknown archive header in {relative}")
             if relative.as_posix() in normalized:
                 data = normalize_page(relative.as_posix(), data).encode("utf-8")
                 normalized.remove(relative.as_posix())

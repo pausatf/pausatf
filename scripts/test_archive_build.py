@@ -62,6 +62,18 @@ class ArchiveBuildTests(unittest.TestCase):
                     canonical = self.site / row["canonical_path"]
                     self.assertEqual(mirror.read_bytes(), canonical.read_bytes())
 
+    def test_shared_headers_preserve_document_languages_and_titles(self):
+        for path, title, count in [
+            ("indexpa11.16.10.html", "Pacific Association USATF", 1),
+            ("indexyouthX.html", "PA Youth Cross Country &amp; Track and Field", 1),
+            ("data/2007/ytfschedule2007.html", "PACIFIC ASSOCIATION", 3),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:head ", page)
+                self.assertIn(f"<title>{title}</title>", page)
+                self.assertEqual(page.lower().count('<html lang="en"'), count)
+
     def test_public_pages_and_stylesheet(self):
         handler = partial(QuietHandler, directory=str(self.site))
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
