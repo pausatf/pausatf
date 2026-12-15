@@ -20,6 +20,11 @@ path. For example, results under `data/2004/2005/` also appear under
 `data/2005/`. Serving each URL directly preserves its original base URL
 for images, stylesheets and links.
 
+The 2007 officials calendar uses the track and field calendar as its source.
+Their headings, Novato listing, Eugene contact information and footers differ.
+Edit shared dates in `data/2007/TFcalendar2007.html`. Named `archive:region`
+comments in `officialscalendar2007.html` replace only those sections.
+
 Some youth editions share one historical page. The edition declaration names
 its source and any section with different content, such as a featured video.
 When editing a shared page, build the archive and check each edition that
