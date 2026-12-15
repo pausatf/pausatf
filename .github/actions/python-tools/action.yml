@@ -1,0 +1,23 @@
+name: Install verified Python tools
+description: Install the locked lint or integration tools from binary wheels.
+inputs:
+  group:
+    description: Tool group (yaml or integration).
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: '3.12'
+    - name: Verify and install wheels
+      shell: bash
+      env:
+        GROUP: ${{ inputs.group }}
+      run: |
+        case "$GROUP" in
+          yaml|integration) ;;
+          *) echo "Unknown Python tool group" >&2; exit 1 ;;
+        esac
+        python -m pip install --only-binary=:all: --require-hashes \
+          -r "$GITHUB_ACTION_PATH/../../requirements/$GROUP.txt"
