@@ -1,6 +1,7 @@
 """Exercise the published archive as a standalone static site."""
 
 import csv
+import json
 import re
 from functools import partial
 from html import unescape
@@ -123,6 +124,47 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn('href="/menuExpandable2.css"', page)
                 self.assertIn('href="/pastylesheetyouth.css"', page)
                 self.assertIn('id="doc4"', page)
+
+    def test_youth_menus_use_native_controls_and_unique_fragments(self):
+        menu = re.compile(
+            r'<details class="youth-menu">\s*<summary id="([a-z]+)Actuator">[^<>]+</summary>'
+            r'\s*<ul id="\1Menu">(.*?)</ul></details>',
+            re.S,
+        )
+        catalog = json.loads((ROOT / "archive-src/youth-menus.json").read_bytes())
+        editions = {}
+        for layout in catalog["navigation"]:
+            expected = [key.partition("-")[0] for key in layout["items"] if key in catalog["menus"]]
+            for path in layout["pages"]:
+                editions[path] = expected
+        self.assertEqual(len(editions), 42)
+        self.assertEqual(editions["indexyouthCSS.html"], ["tf", "xc", "info", "meetings", "links"])
+        self.assertEqual(editions["yfxcountry2010.html"], ["tf", "archive", "info", "links"])
+        for path, expected in editions.items():
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                groups = menu.findall(page)
+                self.assertEqual([name for name, _ in groups], expected)
+                for name, links in groups:
+                    self.assertIn('<a href="', links)
+                    self.assertEqual(page.count(f'id="{name}Menu"'), 1)
+                    self.assertEqual(page.count(f'id="{name}Actuator"'), 1)
+                self.assertEqual(page.count('<nav class="youth-nav"'), 1)
+                self.assertNotIn("initializeMenu", page)
+                self.assertNotIn("menuExpandable2.js", page)
+                self.assertNotIn("accesskey=", page)
+
+    def test_youth_menu_destinations_stay_local(self):
+        for path, destination in [
+            ("indexyouth.4.6.2012.html", "indexyouth033009.html"),
+            ("youthtrackandfield2012.html", "indexyouth033009.html"),
+            ("indexyouth033009.html", "data/2008/ytflists2008.html"),
+            ("data/2007/indexyouth.html", "data/2007/youthannouncements.html"),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertIn(f'href="/{destination}"', page)
+                self.assertTrue((self.site / destination).is_file())
 
     def test_youth_archive_titles_describe_the_linked_pages(self):
         index = (self.site / "data/index.html").read_text(encoding="utf-8")

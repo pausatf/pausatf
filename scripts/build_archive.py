@@ -99,6 +99,44 @@ def label_results(stage):
         shutil.copystat(CONTENT / relative, page)
 
 
+def youth_link(label, url):
+    if not re.match(r"^(?:https?://|/(?!/))", url):
+        raise ValueError(f"Invalid youth menu destination {url}")
+    return f'<a href="{html.escape(url)}">{html.escape(label)}</a>'
+
+
+def youth_navigation(catalog):
+    """Share menu lists and preserve the order of each edition's standalone links."""
+    controls = {key: youth_link(*link) for key, link in catalog["links"].items()}
+    for key, entry in catalog["menus"].items():
+        group = key.partition("-")[0]
+        items = "".join(f"<li>{youth_link(*link)}</li>" for link in entry["links"])
+        controls[key] = (
+            '<details class="youth-menu">'
+            f'<summary id="{group}Actuator">{html.escape(entry["label"])}</summary>'
+            f'<ul id="{group}Menu">{items}</ul></details>'
+        )
+
+    pages = {}
+    for layout in catalog["navigation"]:
+        body = "\n".join(controls[key] for key in layout["items"])
+        nav = f'<nav class="youth-nav" aria-label="Youth">{body}</nav>\n'
+        for path in layout["pages"]:
+            if path in pages:
+                raise ValueError(f"Duplicate youth navigation for {path}")
+            pages[path] = nav.encode("ascii", "xmlcharrefreplace")
+    return pages
+
+
+def insert_youth_navigation(data, nav, path):
+    # Early editions mark the body table with a comment. YUI editions use #bd.
+    anchors = list(re.finditer(rb'<div id="bd">|<!--[-= ]*body table', data, re.I))
+    if len(anchors) != 1:
+        raise ValueError(f"Expected one youth body in {path}")
+    offset = anchors[0].start()
+    return data[:offset] + nav + data[offset:]
+
+
 def build_archive(destination):
     destination = Path(destination).absolute()
     resolved = destination.resolve()
@@ -112,6 +150,7 @@ def build_archive(destination):
         f"<!-- archive:head {path.stem} -->".encode(): path.read_bytes().removeprefix(b"<!DOCTYPE html>\n").removesuffix(b"\n")
         for path in (SOURCES / "heads").glob("*.html")
     }
+    navigation = youth_navigation(json.loads((SOURCES / "youth-menus.json").read_bytes()))
     shared_results = {
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
         b"<!-- archive:empire-open-2006 -->": "empire-open-2006.html",
@@ -133,6 +172,8 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
+            if relative.as_posix() in navigation:
+                data = insert_youth_navigation(data, navigation[relative.as_posix()], relative)
             for marker, filename in shared_results.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())
