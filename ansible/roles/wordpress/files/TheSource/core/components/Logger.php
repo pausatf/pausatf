@@ -32,7 +32,7 @@ class ET_Core_Logger {
 		}
 
 		$message = (string) $message;
-		$hash    = md5( $message );
+		$hash    = hash( 'sha256', $message );
 
 		if ( ! $log_ajax && wp_doing_ajax() ) {
 			return;
