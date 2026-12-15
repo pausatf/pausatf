@@ -67,7 +67,7 @@ for container in pausatf-wordpress pausatf-mail; do
   printf '%s %s %s\n' "$container" "$image" "$DEST/images/$KEYSET/$filename" >> "$work/images.txt"
 done
 for artifact in deployment.tar.gz.age host-config.tar.gz.age media-inventory.json; do
-  test -s "$work/$artifact"
+  [[ -s "$work/$artifact" ]]
   s3cmd put --acl-private "$work/$artifact" "$DEST/sets/$stamp/$artifact" >/dev/null
   object_exists "$DEST/sets/$stamp/$artifact"
 done
