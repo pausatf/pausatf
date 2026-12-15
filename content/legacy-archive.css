@@ -161,11 +161,25 @@ table {
   font-weight: bold;
 }
 
-.xc-points {
+.xc-points,
+.road-points {
   overflow-wrap: anywhere;
 }
 
-.xc-points th[scope="row"] {
+.xc-points th[scope="row"],
+.road-points th[scope="row"] {
   text-align: left;
   font-weight: normal;
+}
+
+.road-scoring :is(h1, h2, h3) {
+  line-height: 1.35;
+}
+
+.road-scoring nav a[href] {
+  text-decoration: underline;
+}
+
+.road-scoring nav a[href]:hover {
+  color: #a00;
 }

@@ -125,18 +125,33 @@ def _render_mile_section(section_path, records, templates):
     return first + "\n" + "\n\n".join(remaining)
 
 
-def render_xc_points(text, sources):
+def division_navigation(text, table_class):
     """Only link divisions present after the Masters edition overrides."""
-    targets = set(re.findall(r'<a name="([a-zA-Z-]+)">', text))
+    targets = set(re.findall(r'<a name="([a-zA-Z0-9+-]+)">', text))
     links = []
-    for division in ("Open", "Masters", "Seniors", "Super-Seniors", "Veterans"):
+    for division in ("Open", "Masters", "Seniors", "Super-Seniors", "Veterans", "40+", "50+", "60+", "70+", "80+"):
         for group in ("Men", "Women"):
             key = group.lower() + division.upper()
             if key in targets:
                 links.append(f'<a href="#{key}">{division} {group}</a>')
-    if len(links) != text.count('class="xc-points"'):
-        raise ValueError("Expected one division link per cross-country points table")
-    nav = '<nav aria-label="Divisions">' + " | ".join(links) + "</nav>"
+    if len(links) != text.count(f'class="{table_class}"'):
+        raise ValueError("Expected one division link per scoring table")
+    return '<nav aria-label="Divisions">' + " | ".join(links) + "</nav>"
+
+
+def render_road_points(text, sources):
+    if "<!-- archive:road-points-nav -->" in text:
+        text = text.replace("<!-- archive:road-points-nav -->", division_navigation(text, "road-points"))
+    header = (sources / "tables/road-points-header.html").read_text(encoding="utf-8").rstrip()
+    for label in ("Age-Grade", "Age-Graded%"):
+        text = text.replace(f"<!-- archive:road-points-header {label} -->", header.replace("{{grade}}", label))
+    if "<!-- archive:road-points" in text:
+        raise ValueError("Unknown road points heading")
+    return text
+
+
+def render_xc_points(text, sources):
+    nav = division_navigation(text, "xc-points")
     header = (sources / "tables/xc-points-header.html").read_text(encoding="utf-8").rstrip()
     return text.replace("<!-- archive:xc-points-nav -->", nav).replace("<!-- archive:xc-points-header -->", header)
 
