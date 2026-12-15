@@ -333,6 +333,22 @@ class ArchiveBuildTests(unittest.TestCase):
                 headings, _ = self.check_race_table(page, key, table, count, 10)
                 self.assertEqual(headings[club], "Club")
 
+    def test_road_results_keep_all_four_printed_sections(self):
+        page = (self.site / "data/2006/RR5Kw2006.html").read_text()
+        self.assertIn('role="region" aria-label="5K results" tabindex="0"', page)
+        self.assertNotIn("<font", page)
+        labels = ["Place", "Name", "City", "Age", "Age Group", "Time", "Pace"]
+        sections = page.split('<tr bgcolor="#C0C0C0">')[1:]
+        self.assertEqual(len(sections), 4)
+        for section, count in zip(sections, (100, 100, 100, 84)):
+            heading, _, body = section.partition("</tr>")
+            cells = re.findall(r'<th [^>]*scope="col"[^>]*>(.*?)</th>', heading)
+            self.assertEqual([re.sub(r"<[^>]+>", "", cell) for cell in cells], labels)
+            rows = re.findall(r"<tr>(.*?)</tr>", body, re.S)
+            results = [row for row in rows if 'colspan="7"' not in row]
+            self.assertEqual(len(results), count)
+            self.assertTrue(all(row.count("<td ") == len(labels) for row in results))
+
     def test_walk_results_separate_team_points_from_individual_times(self):
         page = (self.site / "data/2005/RWteamresults2005b.html").read_text(encoding="utf-8")
         tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
