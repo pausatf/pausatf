@@ -281,13 +281,11 @@ if ( ! class_exists( 'ET_Core_CompatibilityWarning' ) ) :
 					sprintf( __( 'View version %s details.' ), $plugin_data->update->new_version )
 				);
 
-				$checkbox_id = 'checkbox_' . md5( $plugin_name );
-
 				// Plugin template properties. There is no compatible_wp property passed here.
 				$plugin_processed[ $plugin_file ] = array(
 					'plugin_file'    => esc_attr( $plugin_file ),
 					'name'           => esc_attr( $plugin_name ),
-					'checkbox_id'    => esc_attr( 'checkbox_' . md5( $plugin_name ) ),
+					'checkbox_id'    => esc_attr( 'checkbox_' . hash( 'sha256', $plugin_name ) ),
 					'icon'           => et_core_intentionally_unescaped( $icon, 'html' ),
 					'version'        => esc_attr( $plugin_version ),
 					'new_version'    => esc_attr( $plugin_data->update->new_version ),
@@ -391,7 +389,7 @@ if ( ! class_exists( 'ET_Core_CompatibilityWarning' ) ) :
 				$theme_processed[ $stylesheet ] = array(
 					'stylesheet'     => esc_attr( $stylesheet ),
 					'name'           => esc_attr( $theme->display( 'Name' ) ),
-					'checkbox_id'    => esc_attr( 'checkbox_' . md5( $theme->get( 'Name' ) ) ),
+					'checkbox_id'    => esc_attr( 'checkbox_' . hash( 'sha256', $theme->get( 'Name' ) ) ),
 					'screenshot'     => esc_url( $theme->get_screenshot() ),
 					'version'        => esc_attr( $theme->display( 'Version' ) ),
 					'new_version'    => esc_attr( et_()->array_get( $theme->update, 'new_version', '' ) ),

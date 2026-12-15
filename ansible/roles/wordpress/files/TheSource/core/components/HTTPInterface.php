@@ -353,7 +353,7 @@ class ET_Core_HTTPInterface {
 			$url .= $body;
 		}
 
-		return 'et-core-http-response-' . md5( $url );
+		return 'et-core-http-response-' . hash( 'sha256', $url );
 	}
 
 	/**

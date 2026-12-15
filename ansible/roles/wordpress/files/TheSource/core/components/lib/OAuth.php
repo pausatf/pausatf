@@ -308,7 +308,7 @@ class ET_Core_LIB_OAuthRequest extends ET_Core_LIB_OAuthBase {
 	 *
 	 * @return ET_Core_LIB_OAuthRequest
 	 */
-	public static function from_consumer_and_token( $consumer, $token = null, $http_method, $http_url, $parameters = array() ) {
+	public static function from_consumer_and_token( $consumer, $token, $http_method, $http_url, $parameters = array() ) {
 		$defaults = array(
 			"oauth_version"      => ET_Core_LIB_OAuthRequest::$version,
 			"oauth_nonce"        => ET_Core_LIB_OAuthRequest::generate_nonce(),
@@ -503,6 +503,6 @@ class ET_Core_LIB_OAuthRequest extends ET_Core_LIB_OAuthBase {
 	 * @return string
 	 */
 	public static function generate_nonce() {
-		return md5( microtime() . mt_rand() );
+		return bin2hex( random_bytes( 16 ) );
 	}
 }

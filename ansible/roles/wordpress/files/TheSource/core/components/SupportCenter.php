@@ -2663,7 +2663,7 @@ class ET_Core_SupportCenter {
 	function set_safe_mode_cookie() {
 		if ( et_core_is_safe_mode_active() ) {
 			// This random string ensures old cookies aren't used to view the site in Safe Mode
-			$passport = md5( rand() );
+			$passport = bin2hex( random_bytes( 16 ) );
 
 			update_option( 'et-support-center-safe-mode-verify', $passport );
 			setcookie( 'et-support-center-safe-mode', $passport, time() + DAY_IN_SECONDS, SITECOOKIEPATH, false, is_ssl() );

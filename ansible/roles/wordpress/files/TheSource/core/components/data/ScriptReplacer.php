@@ -13,7 +13,7 @@ class ET_Core_Data_ScriptReplacer {
 
 	public function replace( $matches ) {
 		$script            = $matches[0];
-		$id                = md5( $script );
+		$id                = hash( 'sha256', $script );
 		$this->_map[ $id ] = $script;
 		return $id;
 	}
