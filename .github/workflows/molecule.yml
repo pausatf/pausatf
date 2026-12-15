@@ -2,15 +2,13 @@ name: Molecule Tests
 
 "on":
   pull_request:
-    paths:
+    paths: &roles
       - 'ansible/roles/**'
       - '.github/workflows/molecule.yml'
   push:
     branches:
       - main
-    paths:
-      - 'ansible/roles/**'
-      - '.github/workflows/molecule.yml'
+    paths: *roles
 
 permissions:
   contents: read

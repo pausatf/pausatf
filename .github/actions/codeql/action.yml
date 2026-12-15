@@ -1,0 +1,24 @@
+name: Run PAUSATF CodeQL analysis
+description: Run PAUSATF CodeQL analysis.
+inputs:
+  language:
+    description: Language selected by the calling workflow.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+      with:
+        languages: ${{ inputs.language }}
+        config-file: ./.github/codeql/codeql-config.yml
+        queries: security-and-quality
+
+    - name: Autobuild
+      if: inputs.language == 'javascript'
+      uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+
+    - name: Analyze
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+      with:
+        category: '/language:${{ inputs.language }}'

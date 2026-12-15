@@ -1,0 +1,32 @@
+name: Lint all tracked PHP files
+description: Lint all tracked PHP files.
+inputs:
+  strict:
+    description: Also reject compile-time notices, warnings and deprecations.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Check every tracked PHP file
+      shell: bash
+      env:
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -euo pipefail
+        files=$(mktemp)
+        trap 'rm -f "$files"' EXIT
+        git ls-files -z '*.php' > "$files"
+        test -s "$files"
+        while IFS= read -r -d '' file; do
+          if [[ "$STRICT" == true ]]; then
+            # A compile-time notice is printed before any header. Where errors are
+            # displayed it stops WordPress setting cookies, so fail on one here.
+            output=$(php -d error_reporting=E_ALL -d display_errors=1 -l "./$file" 2>&1) || { echo "$output"; exit 1; }
+            if grep -qE '^(PHP )?(Deprecated|Warning|Notice):' <<<"$output"; then
+              echo "$output"
+              exit 1
+            fi
+          else
+            php -l "./$file"
+          fi
+        done < "$files"

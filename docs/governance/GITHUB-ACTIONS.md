@@ -1,6 +1,6 @@
 # GitHub Actions workflows
 
-This is the reference for the workflows in `.github/workflows/` and the composite action in `.github/actions/`.
+This is the reference for the workflows in `.github/workflows/` and the composite actions in `.github/actions/`.
 The YAML is the source of truth. This page records what each workflow does, what triggers it, and which secrets and
 variables it reads, so you can tell what a run needs before you dispatch it. Secret and variable values are never
 recorded here; only their names.
@@ -68,7 +68,7 @@ These playbook runs configure the host web stack. The Docker stack that runs on 
 
 | Workflow | Triggers | What it does |
 | --- | --- | --- |
-| `do-nightly-snapshot.yml` | Daily 10:00 UTC; manual | Snapshots the production droplet with `doctl` and keeps the seven newest. |
+| `do-nightly-snapshot.yml` | Sundays 10:00 UTC; manual | Snapshots the production droplet with `doctl` and keeps the four newest. |
 | `do-weekly-stage-snapshot.yml` | Sundays 11:00 UTC; manual | Snapshots the staging droplet and keeps the two newest. |
 | `sync-jetpack-ips.yml` | Mondays 07:00 UTC; manual | Fetches Jetpack's published IPv4 ranges, rewrites the `jetpack_ip_ranges` list when it changed, and opens a pull request. Uses the built-in `GITHUB_TOKEN` with `contents`, `pull-requests` and `issues` write access. |
 | `wordpress-update-check.yml` | Daily 09:17 UTC; manual | Reads installed WordPress core and plugin versions from production and compares them with wordpress.org on the runner. Opens, refreshes or closes one tracking issue labelled `wordpress`, `dependencies` and `ops`. It applies no updates. |
@@ -79,7 +79,16 @@ SSH application with a service token, pins the host key from `PROD_SSH_KNOWN_HOS
 restricts to two read-only reports. The server side is in [`ops/ci-readonly`](../../ops/ci-readonly/README.md). For other
 production diagnostics or an inventory capture, run the playbooks from an operator machine.
 
-### Composite action
+### Composite actions
+
+The two snapshot workflows call `.github/actions/snapshot`. Each caller selects the droplet, name prefix
+and retention count. The action verifies the target before taking a snapshot and runs the retention
+script only after the snapshot finishes.
+
+The `codeql` action reads the calling repository's CodeQL configuration. The `php-syntax` action
+checks tracked files with the caller's PHP version. The `sbom-php` and `sbom-npm` actions generate
+artifacts in read-only jobs. Each repository keeps its own release job and write permissions.
+Pin cross-repository calls to a full commit SHA and update the pins together.
 
 `.github/actions/setup-ansible` installs Python and `ansible-core`, installs the collections in
 `ansible/requirements.yml` with up to three attempts, and by default writes a dummy `ansible/.vault_pass.sh` for lint
