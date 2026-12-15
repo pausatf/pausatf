@@ -37,6 +37,6 @@ sha256sum -c "$work/checksum"
 gzip -dc "$work/dump.gz" | docker exec -i "$db" mysql -uroot
 docker exec "$db" mysql -uroot -Nse 'CHECK TABLE rehearsal.wp_options, rehearsal.wp_posts' |
     awk '$3 != "status" || $4 != "OK" { exit 1 } END { if (NR != 2) exit 1 }'
-test "$(docker exec "$db" mysql -uroot -Nse 'SELECT GROUP_CONCAT(post_title ORDER BY ID) FROM rehearsal.wp_posts')" = Pacific,Races
-test "$(docker exec "$db" mysql -uroot -Nse "SELECT COUNT(*) FROM rehearsal.wp_options WHERE option_value='https://example.invalid'")" = 2
+[[ "$(docker exec "$db" mysql -uroot -Nse 'SELECT GROUP_CONCAT(post_title ORDER BY ID) FROM rehearsal.wp_posts')" == Pacific,Races ]]
+[[ "$(docker exec "$db" mysql -uroot -Nse "SELECT COUNT(*) FROM rehearsal.wp_options WHERE option_value='https://example.invalid'")" == 2 ]]
 echo 'MySQL restore verified in a fresh data directory.'
