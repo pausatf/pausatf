@@ -31,11 +31,14 @@ IMAGE = "data/1995/CIM95f1.gif"
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.ids = []
         self.anchors = set()
         self.styles = set()
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if "id" in values:
+            self.ids.append(values["id"])
         if tag == "a" and values.get("href"):
             self.anchors.add(values["href"])
         if tag == "link" and "stylesheet" in (values.get("rel") or "").lower().split():
@@ -124,6 +127,44 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn('href="/menuExpandable2.css"', page)
                 self.assertIn('href="/pastylesheetyouth.css"', page)
                 self.assertIn('id="doc4"', page)
+
+    def test_legacy_page_fragments_are_unique(self):
+        pages = (
+            "data/scoresheet.html", "data/scoresheet2009.html", "data/tfannouncements.html",
+            "data/marathon09.html", "data/2004/2004MastersTwilight.html",
+            "data/2007/RW072107results.html", "indexjs.html",
+            "data/2008/officials/test.html", "data/2008/XCGGP2008pics.html",
+        )
+        for path in pages:
+            with self.subTest(path=path):
+                links = Links()
+                links.feed((self.site / path).read_text(encoding="utf-8"))
+                self.assertTrue(links.ids)
+                self.assertEqual(len(links.ids), len(set(links.ids)))
+
+    def test_2008_archive_navigation_and_gallery(self):
+        page = (self.site / "indexjs.html").read_text()
+        self.assertNotIn("Documents%20and%20Settings", page)
+        self.assertEqual(page.count("<summary "), 9)
+        self.assertIn('href="/indextf.html"', page)
+        elite = (self.site / "indexelite4.18.11.html").read_text()
+        self.assertNotIn('href="file:', elite)
+        self.assertTrue((self.site / "indextf.html").is_file())
+        gallery = (self.site / "data/2008/XCGGP2008pics.html").read_text()
+        self.assertEqual(gallery.count("<figcaption>"), 17)
+        self.assertIn('src="xc-gallery.js"', gallery)
+        self.assertTrue((self.site / "data/2008/xc-gallery.js").is_file())
+
+    def test_2008_officials_calendar(self):
+        folder = self.site / "data/2008/officials"
+        calendar = (folder / "test.html").read_text()
+        self.assertIn('id="Print_Area"', calendar)
+        self.assertIn('href="tfcal08.mht"', calendar)
+        self.assertTrue((folder / "tfcal08.mht").is_file())
+        self.assertEqual(calendar.count('<th scope="row">'), 146)
+        self.assertEqual(calendar.count('href="mailto:'), 71)
+        self.assertEqual(calendar.count('role="region"'), 5)
+        self.assertIn("11/11/2008", calendar)
 
     def test_youth_menus_use_native_controls_and_unique_fragments(self):
         menu = re.compile(
