@@ -1,4 +1,4 @@
-<html>
+<html lang="en">
 <head>
   <title>List of all clubs</title>
   <link href="http://www.pausatf.org/clubs.css" type="text/css" rel="stylesheet" media="screen" />
