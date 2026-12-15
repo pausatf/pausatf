@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Keep the existing plugin include path.
 /**
  * Scoresheet submission handler.
  *
@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Validates and stores scoresheet submissions. */
 class PAUSATF_Score_Handler {
 
 	public const NONCE_ACTION = 'pausatf_scoresheet_nonce';
@@ -21,6 +22,7 @@ class PAUSATF_Score_Handler {
 	private const RATE_LIMIT      = 10;
 	private const RATE_WINDOW_SEC = 3600;
 
+	/** Create or upgrade the scores table on activation. */
 	public static function install_schema(): void {
 		global $wpdb;
 
@@ -80,6 +82,7 @@ class PAUSATF_Score_Handler {
 			if ( empty( $value ) ) {
 				return new WP_Error(
 					'missing_field',
+					/* translators: %s: Required scoresheet field name. */
 					sprintf( __( 'Required field "%s" is missing.', 'pausatf-membership' ), $field )
 				);
 			}
@@ -112,8 +115,8 @@ class PAUSATF_Score_Handler {
 			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
 		);
 
-		if ( $inserted === false ) {
-			error_log( sprintf( '[PAUSATF] score insert failed: %s', $wpdb->last_error ) );
+		if ( false === $inserted ) {
+			error_log( '[PAUSATF] score insert failed.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational alert without submission data.
 			return new WP_Error( 'db_error', __( 'Could not save your submission. Please try again later.', 'pausatf-membership' ) );
 		}
 
@@ -141,12 +144,13 @@ class PAUSATF_Score_Handler {
 		return true;
 	}
 
+	/** Count a successful submission without extending the first submission window. */
 	private static function increment_rate_count(): void {
 		$key   = self::rate_transient_key();
 		$count = (int) get_transient( $key );
 
 		// set_transient with expiry only when creating; increment after.
-		if ( $count === 0 ) {
+		if ( 0 === $count ) {
 			set_transient( $key, 1, self::RATE_WINDOW_SEC );
 		} else {
 			// Transient already set; bump the value without resetting the window.
@@ -161,9 +165,9 @@ class PAUSATF_Score_Handler {
 		}
 	}
 
+	/** Derive a site-specific key without storing the client address. */
 	private static function rate_transient_key(): string {
-		// Hash the IP to avoid storing it in plain text in the options table.
 		$ip = sanitize_text_field( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' );
-		return 'pausatf_score_rate_' . md5( $ip );
+		return 'pausatf_score_rate_' . hash_hmac( 'sha256', $ip, wp_salt( 'auth' ) );
 	}
 }
