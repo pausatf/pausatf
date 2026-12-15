@@ -100,7 +100,7 @@ def build_archive(destination):
                 continue
             relative = page.relative_to(stage)
             data = page.read_bytes()
-            if b"<!-- archive:edition " in data or b"<!-- archive:region " in data:
+            if b"<!-- archive:" in data:
                 data = render_edition(data, (CONTENT / relative).parent)
             if relative.as_posix() in normalized:
                 data = normalize_page(relative.as_posix(), data).encode("utf-8")

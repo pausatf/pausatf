@@ -25,36 +25,36 @@ class ArchiveEditionTests(unittest.TestCase):
             self.assertNotIn(b"<!-- archive:", page)
 
     def test_public_sources_keep_their_own_features(self):
-        page = (b"Lead<!-- archive:region featured-player -->\n"
-                b"original video<!-- /archive:region -->\nFooter")
+        page = (b"Lead<!-- archive:youth-region featured-player -->\n"
+                b"original video<!-- /archive:youth-region -->\nFooter")
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
             (directory / "meet.html").write_bytes(page)
             self.assertEqual(render_edition(page, directory), b"Leadoriginal videoFooter")
-            edition = b"<!-- archive:edition meet.html featured-player -->\n"
+            edition = b"<!-- archive:youth-edition meet.html featured-player -->\n"
             self.assertEqual(render_edition(edition + b"audio", directory), b"LeadaudioFooter")
             self.assertEqual(render_edition(edition, directory), b"LeadFooter")
-            shared = b"<!-- archive:edition meet.html -->\n"
+            shared = b"<!-- archive:youth-edition meet.html -->\n"
             self.assertEqual(render_edition(shared, directory), b"Leadoriginal videoFooter")
 
     def test_missing_or_mismatched_region_rejects_incomplete_publications(self):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
-            (directory / "meet.html").write_bytes(b"<!-- archive:region social-badge -->\nphoto")
+            (directory / "meet.html").write_bytes(b"<!-- archive:youth-region social-badge -->\nphoto")
             with self.assertRaisesRegex(ValueError, "one complete named region"):
-                render_edition(b"<!-- archive:edition meet.html social-badge -->", directory)
-            (directory / "meet.html").write_bytes(b"<!-- archive:region social-badge -->\nphoto"
-                                                  b"<!-- /archive:region -->\n")
+                render_edition(b"<!-- archive:youth-edition meet.html social-badge -->", directory)
+            (directory / "meet.html").write_bytes(b"<!-- archive:youth-region social-badge -->\nphoto"
+                                                  b"<!-- /archive:youth-region -->\n")
             with self.assertRaisesRegex(ValueError, "different regions"):
-                render_edition(b"<!-- archive:edition meet.html featured-player -->", directory)
+                render_edition(b"<!-- archive:youth-edition meet.html featured-player -->", directory)
 
     def test_independent_menu_options_preserve_the_shared_page(self):
-        start = b"<!-- archive:region "
-        end = b"<!-- /archive:region -->\n"
+        start = b"<!-- archive:youth-region "
+        end = b"<!-- /archive:youth-region -->\n"
         script = start + b"menu-initialization -->\n"
         links = start + b"season-navigation -->\n"
         canonical = b"Lead" + script + b"track first" + end + b"News" + links + b"2011 links" + end + b"Footer"
-        heading = b"<!-- archive:edition track.html -->\n"
+        heading = b"<!-- archive:youth-edition track.html -->\n"
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             (root / "track.html").write_bytes(canonical)
@@ -68,11 +68,11 @@ class ArchiveEditionTests(unittest.TestCase):
     def test_editions_must_resolve_to_a_canonical_sibling(self):
         with tempfile.TemporaryDirectory() as work:
             directory = Path(work)
-            (directory / "edition.html").write_bytes(b"<!-- archive:edition original.html -->")
+            (directory / "edition.html").write_bytes(b"<!-- archive:youth-edition original.html -->")
             with self.assertRaisesRegex(ValueError, "cannot select another edition"):
-                render_edition(b"<!-- archive:edition edition.html -->", directory)
+                render_edition(b"<!-- archive:youth-edition edition.html -->", directory)
             with self.assertRaisesRegex(ValueError, "Invalid archive edition declaration"):
-                render_edition(b"<!-- archive:edition ../original.html -->", directory)
+                render_edition(b"<!-- archive:youth-edition ../original.html -->", directory)
 
 
 if __name__ == "__main__":

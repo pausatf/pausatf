@@ -3,6 +3,8 @@
 import re
 
 
+# Existing youth editions keep their original source directives.
+LEGACY_MARKER = re.compile(rb"(<!-- /?archive:)youth-(?=edition |region )")
 EDITION = re.compile(rb"<!-- archive:edition ([A-Za-z][A-Za-z0-9_.-]*\.html)(?: (featured-player|social-badge))? -->")
 START = b"<!-- archive:region "
 END = b"<!-- /archive:region -->\n"
@@ -22,7 +24,7 @@ def regions(page):
         name, _, body = block.partition(b" -->\n")
         content, closed, following = body.partition(END)
         if name not in REGIONS or name in named or not closed or END in following:
-            raise ValueError("A archive edition must have one complete named region per name")
+            raise ValueError("An archive edition must have one complete named region per name")
         named[name] = (content, following)
     return lead, named
 
@@ -39,6 +41,7 @@ def region_content(page, overrides=None):
 
 
 def render_edition(data, directory):
+    data = LEGACY_MARKER.sub(rb"\1", data)
     heading, _, body = data.partition(b"\n")
     if not heading.startswith(b"<!-- archive:edition "):
         return region_content(data)
@@ -55,8 +58,8 @@ def render_edition(data, directory):
 
     source = directory / edition[1].decode("ascii")
     if source.is_symlink():
-        raise ValueError("A archive edition must use its canonical source")
-    page = source.read_bytes()
+        raise ValueError("An archive edition must use its canonical source")
+    page = LEGACY_MARKER.sub(rb"\1", source.read_bytes())
     if page.startswith(b"<!-- archive:edition "):
-        raise ValueError("A archive edition cannot select another edition")
+        raise ValueError("An archive edition cannot select another edition")
     return region_content(page, overrides)
