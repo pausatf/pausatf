@@ -21,7 +21,7 @@ die();
   function this_script_name() {
     $full_script_name = $_SERVER['SCRIPT_NAME'];  // e.g. /teeters/show-members.php
     $script_name = substr(strrchr($full_script_name, "/"), 1);  // e.g. show-members.php
-    return($script_name);
+	return rawurlencode( $script_name );
   }
 
   function initialize_timezone() {
@@ -35,7 +35,7 @@ die();
 
   function get_request($key, $default = '') {
     $val = (isset($_REQUEST[$key]) ? $_REQUEST[$key] : $default);
-    return ($val);
+	return is_scalar( $val ) ? $val : $default;
   }
 
   function db_select1($sql) {
@@ -48,6 +48,16 @@ die();
     $row = $mysqli->fetch_row($result);
     return($row[0]);  
   }
+
+/**
+ * Escape text and quoted attribute values without transcoding legacy bytes.
+ *
+ * @param string|int $value Scoresheet field.
+ * @return string
+ */
+function scoresheet_html( $value ) {
+	return htmlspecialchars( (string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'ISO-8859-1' );
+}
 
   function pass_form_variables($vars) {
     $output = '';
@@ -62,7 +72,7 @@ die();
           $val = get_request($var);
         }
         if($val != '') {
-          $output .= "<input type=\"hidden\" name=\"$var\" value=\"$val\">\n";
+				$output .= '<input type="hidden" name="' . scoresheet_html( $var ) . '" value="' . scoresheet_html( $val ) . '">' . "\n";
         }
       }
     }
@@ -136,7 +146,7 @@ die();
     $output = 
 '<html>
 <head>
-	<title>' . $title . '</title>
+	<title>' . scoresheet_html( $title ) . '</title>
 	<link href="/PAstylesheetpg2.css" type="text/css" rel="stylesheet">
 </head>
 <body style="max-width:890px;">
@@ -182,13 +192,13 @@ die();
     $club = get_request("club");
     $parms = array();
     if($race_number) {
-      $parms[] = "rn=$race_number";
+		$parms[] = 'rn=' . rawurlencode( $race_number );
     }
     if($club) {
-      $parms[] = "club=$club";
+		$parms[] = 'club=' . rawurlencode( $club );
     }
     if($parms) {
-      $parms = '?' . implode('&', $parms);
+		$parms = '?' . implode( '&amp;', $parms );
     } else {
       $parms = '';
     }
@@ -224,7 +234,7 @@ die();
       // only one race, use that
       $row = $mysqli->fetch_array($result);
       $race_select['single_race'] = $row['Race_Number'];
-      $race_select['select'] = "<input type=\"hidden\" name=\"rn\" value=\"$row[Race_Number]\">\n";  // used only for status() command
+		$race_select['select']    = '<input type="hidden" name="rn" value="' . scoresheet_html( $row['Race_Number'] ) . '">' . "\n";
     } else {
       $race_select['single_race'] = '';
       // more than one possible race, output select form
@@ -233,7 +243,7 @@ die();
         $race_number = $row['Race_Number'];
         $race_name = $row['Race_Name'];
         $race_date = $row['raceDate'];
-        $output .= "<option value=\"$race_number\">$race_name ($race_date)</option>\n";
+			$output .= '<option value="' . scoresheet_html( $race_number ) . '">' . scoresheet_html( "$race_name ($race_date)" ) . "</option>\n";
       }
       $output .= "</select>\n";
       $race_select['select'] = $output;
@@ -318,7 +328,7 @@ die();
     foreach($options as $option) {
       list($key, $text) = $option;
       $selected = ($key == $selected_value ? ' selected' : '');
-      $output .= "<option$selected value=\"$key\">$text</option>";
+		$output        .= "<option$selected value=\"" . scoresheet_html( $key ) . '">' . scoresheet_html( $text ) . '</option>';
     }
     $output .= "</select>\n";
     return($output);
@@ -367,7 +377,7 @@ die();
       $output = "<b><font color=\"green\">Please select " . implode(' and ', $needed) . "!</font></b>";
     } else {
       if(!preg_match('/^([MF])-(Open|\d\d)$/', $division, $matches)) {
-        die("Was not able to match division '$division'");
+			die( 'Unknown division.' );
       }
       $sex = $matches[1];
       $age = $matches[2];
@@ -410,7 +420,7 @@ die();
         $last_name = $row['last_name'];
         $membership_number = $row['membership_number'];
         $member_age = $row['age_on_race'];
-        $output .= "<option value=\"$membership_number\">$first_name $last_name ($member_age)</option>";
+			$output       .= '<option value="' . scoresheet_html( $membership_number ) . '">' . scoresheet_html( "$first_name $last_name ($member_age)" ) . '</option>';
       }
       $output .= '
 				</select>
@@ -748,7 +758,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
       $heading = "<font color=\"red\">Error</font>";
       $output = mk_header($title, $heading)
            . "There was a problem submitting this score sheet!  Please hit the Back button and try again.<br />\n"
-           . "Details: race_number = $race_number, club=$club, division=$division, submitter=$submitter, team_type=$team_type\n"
+			. scoresheet_html( "Details: race_number = $race_number, club=$club, division=$division, submitter=$submitter, team_type=$team_type\n" )
            . mk_footer();
       return($output);
     }
@@ -789,12 +799,12 @@ CREATE TABLE IF NOT EXISTS score_sheet (
     $output = send_mail($to, $subject, $message, $from, $cc, $html, $test);
     //        send_mail($to, $subject, $message, $from, $cc='', $html=false, $test_mode=false) { }    
     if($test) {
-      $output = "<pre>Test mode, email sent:<br />\n$output\n</pre>";
+		$output = "<pre>Test mode, email sent:<br />\n" . scoresheet_html( $output ) . "\n</pre>";
     } else {
       $title = "Score sheet submitted";
       $heading = "Score sheet submitted.";
       $output = mk_header($title, $heading)
-        . "Your scoresheet was submitted. You can confirm the submission <a href=\"$this_script_name?cmd=status&rn=$race_number&club=$club\">here</a>. "
+			. "Your scoresheet was submitted. You can confirm the submission <a href=\"$this_script_name?cmd=status&amp;rn=" . rawurlencode( $race_number ) . '&amp;club=' . rawurlencode( $club ) . '">here</a>. '
         . "Also, you should receive an email "
         . "within 30 minutes showing your submitted scoresheet. "
 	    . "If you do not receive the confirmation email you can email the scorer directly with your team(s) and names."
@@ -814,7 +824,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
         echo "Invalid password.";
         exit(1);
       }
-      return("<input type=\"hidden\" name=\"pw\" value=\"$pw\">\n");
+		return '<input type="hidden" name="pw" value="' . scoresheet_html( $pw ) . '">' . "\n";
     } else {
       $title = "View score sheets - Enter password";
       $heading = "View score sheets";
@@ -837,7 +847,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
     $race_number = get_race_number($title, $heading, 'any');  // have user select race
     $r = &get_race_info($race_number);
     $title = "Score sheets for " . $r['race_abbr'];
-    $heading = "Score sheets for ". $r['race_name'] . ' held ' . $r['race_date'] . ' in ' . $r['location'];
+	$heading = scoresheet_html( 'Score sheets for ' . $r['race_name'] . ' held ' . $r['race_date'] . ' in ' . $r['location'] );
     $output = mk_header($title,$heading);
     $sql = "select \n" .
         "s.submitter, s.submitter_ip, date_format(s.when_submitted, '%b %e, %Y %l:%i%p') as whenSubmitted,\n" .
@@ -863,14 +873,14 @@ CREATE TABLE IF NOT EXISTS score_sheet (
         // $comments = $r['comments'] ? $r['comments'] : 'none';
         $comments = preg_replace("#\n\s*#s", "\n", trim($r['comments']));  // remove any blank lines from comments
         $division = get_division_name($r['division']);
-        $output_tmp .= $r['club_name'] . ' (club #' . $r['club_no'] . ') ' . $division . ' ' . $r['team_type'] . ' team'. "<br />\n"
-          . '  Submitted by ' . $r['submitter'] . ' (ip ' . $r['submitter_ip'] . ') at ' . $r['whenSubmitted'] . "<br />\n"
-          . ($r['cc_emails'] != '' ? "  cc'd: " . $r['cc_emails'] . "<br />\n" : '')
-          . nl2br($r['runners'])
-          . ($comments ? "Comment: " . nl2br($comments) . "<br />\n" : '')
+			$output_tmp .= scoresheet_html( $r['club_name'] . ' (club #' . $r['club_no'] . ') ' . $division . ' ' . $r['team_type'] . ' team' ) . "<br />\n"
+				. scoresheet_html( '  Submitted by ' . $r['submitter'] . ' (ip ' . $r['submitter_ip'] . ') at ' . $r['whenSubmitted'] ) . "<br />\n"
+				. ( '' !== $r['cc_emails'] ? "  cc'd: " . scoresheet_html( $r['cc_emails'] ) . "<br />\n" : '' )
+				. nl2br( scoresheet_html( $r['runners'] ) )
+				. ( $comments ? 'Comment: ' . nl2br( scoresheet_html( $comments ) ) . "<br />\n" : '' )
           . "<br />\n";
       }
-      $output .= "$num_rows Score sheets total.  Last submitted $last_whenSubmitted.</b><br /><br />\n"
+		$output .= scoresheet_html( "$num_rows Score sheets total.  Last submitted $last_whenSubmitted." ) . "</b><br /><br />\n"
            . $output_tmp;
     }
     $output .= mk_footer();
@@ -884,7 +894,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
     $r = &get_race_info($race_number);
     $club_name = get_club_name($club);
     $title = "Score sheet status for club #" . $club . " - " . $r['race_abbr'];
-    $heading = "$club_name (#$club)<br />Submitted score sheets for ". $r['race_name'] . ' held ' . $r['race_date'] . ' in ' . $r['location'];
+	$heading = scoresheet_html( "$club_name (#$club)" ) . '<br />' . scoresheet_html( 'Submitted score sheets for ' . $r['race_name'] . ' held ' . $r['race_date'] . ' in ' . $r['location'] );
     $output = mk_header($title, $heading);
     $sql = "select \n" .
         "s.submitter, s.submitter_ip, date_format(s.when_submitted, '%b %e, %Y %l:%i%p') as whenSubmitted,\n" .
@@ -902,8 +912,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
       while($r = $mysqli->fetch_array($result)) {
         $division = get_division_name($r['division']);
         $submitter = str_replace('@', '[AT]', $r['submitter']);
-        $output .= $division . ' ' . $r['team_type'] . ' team'
-          . '  Submitted by ' . $submitter . ' at ' . $r['whenSubmitted'] . "\n";
+			$output .= scoresheet_html( $division . ' ' . $r['team_type'] . ' team  Submitted by ' . $submitter . ' at ' . $r['whenSubmitted'] ) . "\n";
       }
       $output .= "\n$num_rows Score sheets total.\n</pre>\n";
       $output .= "<center><b>" . add_scoresheet_link() . "</b></center>\n";
@@ -927,7 +936,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
     $race_number = get_race_number($title, $heading);
     $r = &get_race_info($race_number);
     $title = 'Score Sheet - Enter team';
-    $heading = 'Submit team for ' . $r['race_name'] . ' held ' . $r['race_date'] . ' in ' . $r['location'];
+	$heading = scoresheet_html( 'Submit team for ' . $r['race_name'] . ' held ' . $r['race_date'] . ' in ' . $r['location'] );
     $output = mk_header($title, $heading) . mk_form_start("rn=$race_number") . mk_club_select() . mk_division_select() 
          . mk_team_type_select() . mk_email_form() . mk_main_form($race_number) . mk_form_end() . mk_footer()
          . include_java_script();
@@ -969,7 +978,7 @@ CREATE TABLE IF NOT EXISTS score_sheet (
       $msg = "log_event query failed:\n$sql\n" . ((is_object($GLOBALS["___mysql_ston"])) ? $mysqli->error($GLOBALS["___mysql_ston"]) : (($___mysql_res = $mysqli->connect_error()) ? $___mysql_res : false)) . "\n";
       log_to_file($msg);
       email_error($msg);
-      die($msg);
+		die( 'Unable to process the score sheet.' );
     }
   }
 
@@ -1020,8 +1029,8 @@ CREATE TABLE IF NOT EXISTS score_sheet (
 
 
 
-function mail_user($to, $subject, $message, $from, $html=false, $test_mode) {
-  $from = "From: ${from}\nX-Mailer: PHP/" . phpversion();
+function mail_user( $to, $subject, $message, $from, $html, $test_mode ) {
+	$from = "From: {$from}\nX-Mailer: PHP/" . phpversion();
   $sep = $test_mode ? "<br />\n" : "\n";
   if($html) {
     $from = 'MIME-Version: 1.0' . "\n" .
@@ -1045,14 +1054,14 @@ function mail_user($to, $subject, $message, $from, $html=false, $test_mode) {
     $msg = $time_stamp . ": " . $msg . "\n";
     $program_name = $_SERVER['SCRIPT_FILENAME'];
     if(substr($program_name, -3) != 'php') {
-      die("Program name does not have php extension: $program_name\n$msg");
+		die( 'Unable to process the score sheet.' );
     }
     $log_file = substr($program_name, 0, -3) . 'log';
     if(!($fh = fopen($log_file, 'a'))) {
-      die("Unable to open " . $log_file . "\n$msg");
+		die( 'Unable to process the score sheet.' );
     }
     if(!fwrite($fh, $msg)) {
-      die("Unable to write to file $log_file\n$msg");
+		die( 'Unable to process the score sheet.' );
     }
     fclose($fh);
   }
@@ -1065,7 +1074,7 @@ function mail_user($to, $subject, $message, $from, $html=false, $test_mode) {
   function fail($summary, $details='') {
     log_event($summary, $details);
     email_error($summary, $details);
-    die("<pre>\n$summary\n$details</pre>");
+	die( 'Unable to process the score sheet.' );
   }
 
 main();

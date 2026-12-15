@@ -29,10 +29,6 @@
     return($row[0]);  
   }
 
-  function fail_sql($func, $sql) {
-    die("<pre>Query failed in '$func'\n$sql\n" . mysql_error(). "</pre>");
-  }
-
 class Option_information {
   var $form_values = array();
 
@@ -454,6 +450,7 @@ Field Type Collation Attributes Null Default Extra Action
   }
 
   function get_club_info($club_no) {
+	$club_no = (int) pausatf_club_number( $club_no );
     $sql = "select * FROM tblCLUBS where club_no = $club_no";
     $result = mysql_query($sql) or fail_sql('get_club_info', $sql);
     if(!($row = mysql_fetch_array($result))) {
@@ -509,7 +506,8 @@ Field Type Collation Attributes Null Default Extra Action
   }
 
   function main() {
-    $club_no = get_request('club_no');
+	require_once __DIR__ . '/data/club-lookup.php';
+	$club_no = (int) pausatf_club_number( get_request( 'club_no' ) );
     // if club_no specified show information about that club,
     // otherwise show list of all clubs
     $output = $club_no
