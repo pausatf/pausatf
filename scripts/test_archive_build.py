@@ -176,6 +176,30 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn("<font", page.lower())
         self.assertNotIn("<table", page.lower())
 
+    def test_officials_recertification_editions(self):
+        data = self.site / "data"
+        letter = (data / "2005/officialrecertification.html").read_text(encoding="utf-8")
+        self.assertEqual(letter, (data / "2004/2005/officialrecertification.html").read_text(encoding="utf-8"))
+        self.assertIn("<h1>Officials Recertification, 2004–2005</h1>", letter)
+        self.assertNotIn("Click Here", letter)
+        self.assertIn("unavailable", letter)
+        for key, columns in [("clinics", 6), ("reviews", 4)]:
+            with self.subTest(section=key):
+                self.assertIn(f'href="#{key}"', letter)
+                self.assertIn(f'<h2 id="{key}">', letter)
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', letter)
+                table = letter.partition(f'<table aria-labelledby="{key}">')[2].partition("</table>")[0]
+                self.assertEqual(table.count('<th scope="col">'), columns)
+                self.assertEqual(table.count('<th scope="row">'), 12)
+                self.assertEqual(table.count("<td>"), 12 * (columns - 1))
+        self.assertIn("Feb. 12?", letter)
+        self.assertIn("Master Combined Events Referee", letter)
+        update = (data / "officialrecertification.html").read_text(encoding="utf-8")
+        self.assertIn("<h1>Officials Recertification, 2007</h1>", update)
+        self.assertIn('href="/data/pacontacts.html"', update)
+        self.assertIn('href="/data/2007/offrecert07.pdf"', update)
+        self.assertTrue((data / "2007/offrecert07.pdf").read_bytes().startswith(b"%PDF-"))
+
     def test_2008_officials_calendar(self):
         folder = self.site / "data/2008/officials"
         calendar = (folder / "test.html").read_text()
