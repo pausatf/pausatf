@@ -395,9 +395,41 @@ class ArchiveBuildTests(unittest.TestCase):
                 marked = [int(place) for place, row in rows if "<mark>Part. Unknown</mark>" in row]
                 self.assertEqual(marked, unknown)
 
+    def test_road_team_results_preserve_every_division_and_score(self):
+        folder = ROOT / "archive-src/tables/road-teams"
+        names = {path.stem for path in folder.glob("*.json")}
+        self.assertEqual(len(names), 68)
+        tables = rows = 0
+        for path in (self.site / "data").rglob("RR*ag.html"):
+            if path.stem not in names or "2004/2005" in path.as_posix():
+                continue
+            with self.subTest(page=path.name):
+                page = path.read_text()
+                records = json.loads((folder / (path.stem + ".json")).read_bytes())
+                self.assertEqual(re.findall(r'<a name="([^"]+)">', page), list(records))
+                self.assertCountEqual(re.findall(r'href="#([^"]+)"', page), records.keys())
+                individual = re.search(r'href="/([^"]+)">Individual Results', page)
+                self.assertTrue((self.site / individual[1]).is_file())
+                sections = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
+                self.assertEqual(len(sections), len(records))
+                for section, expected in zip(sections, records.values()):
+                    actual = re.findall(r"<tr[^>]*>(.*?)</tr>", section, re.S)
+                    self.assertEqual(len(actual), len(expected))
+                    for row, cells in zip(actual, expected):
+                        values = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row)
+                        self.assertEqual([unescape(value) for value in values], cells)
+                        if cells[1]:
+                            self.assertIn('scope="row"', row)
+                    tables += 1
+                    rows += len(actual)
+        self.assertEqual((tables, rows), (564, 14395))
+
     def test_team_results_keep_divisions_and_sport_specific_columns(self):
         for path, metrics in [
             ("2001/10K2001ag.html", ["Time"]),
+            ("2006/RR5Kw2006ag.html", ["Time"]),
+            ("2004/2005/standings/RR5Kz2005ag.html", ["Time"]),
+            ("RR5KSF2018ag.html", ["Time"]),
             ("2001/XCChamps01ag.html", ["Score / Place"]),
             ("2004/2005/XCSHORE2005ag.html", ["Score / Place"]),
             ("2007/XCEMPM2007ag.html", ["Score / Place"]),
@@ -413,7 +445,7 @@ class ArchiveBuildTests(unittest.TestCase):
                 for table in tables:
                     columns = re.findall(r'<th scope="col">([^<]+)</th>', table)
                     self.assertEqual(columns, ["Place", "Team / Athlete", *metrics, "Points"])
-                    rows = re.findall(r"<tr>(.*?)</tr>", table, re.I | re.S)
+                    rows = re.findall(r'<tr(?: class="team-total")?>(.*?)</tr>', table, re.I | re.S)
                     self.assertGreater(len(rows), 1)
                     for row in rows[1:]:
                         cells = re.findall(r"<(t[dh][^>]*)>(.*?)</t[dh]>", row, re.I | re.S)
