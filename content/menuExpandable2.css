@@ -65,8 +65,20 @@ span.key {
   text-decoration: underline;
 }
 
-.youth-menu-cell {
-  vertical-align: top;
+.youth-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
+  background-color: #163859;
+}
+
+.youth-nav > a[href] {
+  color: white;
+  padding: 0.5rem;
+  text-decoration: underline;
+  font: bold 0.875rem/1.5 Arial, sans-serif;
 }
 
 .youth-menu {
@@ -98,7 +110,7 @@ span.key {
   overflow-wrap: anywhere;
 }
 
-.youth-menu :is(summary, a[href]):is(:hover, :focus-visible) {
+.youth-nav :is(summary, a[href]):is(:hover, :focus-visible) {
   background-color: #ffdf73;
   color: #10243a;
   outline: 2px solid currentColor;

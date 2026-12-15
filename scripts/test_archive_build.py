@@ -1,6 +1,7 @@
 """Exercise the published archive as a standalone static site."""
 
 import csv
+import json
 import re
 from functools import partial
 from html import unescape
@@ -130,22 +131,25 @@ class ArchiveBuildTests(unittest.TestCase):
             r'\s*<ul id="\1Menu">(.*?)</ul></details>',
             re.S,
         )
-        for path, expected in [
-            ("indexyouth.html", "tf archive links"),
-            ("indexyouthCSS.html", "tf xc info meetings links"),
-            ("yfxcountry2010.html", "tf archive info links"),
-            ("data/2007/indexyouth.html", "tf xc info links"),
-            ("indexyouthX.html", "tf xc info links"),
-        ]:
+        catalog = json.loads((ROOT / "archive-src/youth-menus.json").read_bytes())
+        editions = {}
+        for layout in catalog["navigation"]:
+            expected = [key.partition("-")[0] for key in layout["items"] if key in catalog["menus"]]
+            for path in layout["pages"]:
+                editions[path] = expected
+        self.assertEqual(len(editions), 42)
+        self.assertEqual(editions["indexyouthCSS.html"], ["tf", "xc", "info", "meetings", "links"])
+        self.assertEqual(editions["yfxcountry2010.html"], ["tf", "archive", "info", "links"])
+        for path, expected in editions.items():
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
                 groups = menu.findall(page)
-                self.assertEqual([name for name, _ in groups], expected.split())
+                self.assertEqual([name for name, _ in groups], expected)
                 for name, links in groups:
                     self.assertIn('<a href="', links)
                     self.assertEqual(page.count(f'id="{name}Menu"'), 1)
                     self.assertEqual(page.count(f'id="{name}Actuator"'), 1)
-                self.assertNotIn("<!-- archive:youth-menu", page)
+                self.assertEqual(page.count('<nav class="youth-nav"'), 1)
                 self.assertNotIn("initializeMenu", page)
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("accesskey=", page)
