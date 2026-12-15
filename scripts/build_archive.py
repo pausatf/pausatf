@@ -13,7 +13,7 @@ import tempfile
 
 from archive_newsletter import render_newsletter
 from archive_youth_typography import YouthTypography
-from archive_youth_editions import render_youth_edition
+from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
 from archive_tables import render_tables
@@ -100,8 +100,8 @@ def build_archive(destination):
                 continue
             relative = page.relative_to(stage)
             data = page.read_bytes()
-            if b"<!-- archive:youth-edition " in data or b"<!-- archive:youth-region " in data:
-                data = render_youth_edition(data, (CONTENT / relative).parent)
+            if b"<!-- archive:" in data:
+                data = render_edition(data, (CONTENT / relative).parent)
             if relative.as_posix() in normalized:
                 data = normalize_page(relative.as_posix(), data).encode("utf-8")
                 normalized.remove(relative.as_posix())
