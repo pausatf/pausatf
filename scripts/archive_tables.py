@@ -174,6 +174,15 @@ def render_xc_points(text, sources):
     return text.replace("<!-- archive:xc-points-nav -->", nav).replace("<!-- archive:xc-points-header -->", header)
 
 
+def focus_scroll_regions(text, table_class, expected):
+    """Let keyboard users scroll each named results region independently."""
+    region = rf'<div class="{re.escape(table_class)}" role="region" aria-labelledby="[a-zA-Z-]+">'
+    text, count = re.subn(region, lambda m: m[0][:-1] + ' tabindex="0">', text)
+    if count != expected or not count:
+        raise ValueError("Expected one keyboard scrolling region per results table")
+    return text
+
+
 def render_xc_standings(text, sources):
     """Use each edition's race order for the division headers."""
     seasons = json.loads((sources / "tables/xc-races.json").read_text(encoding="utf-8"))
@@ -187,12 +196,9 @@ def render_xc_standings(text, sources):
         return "<thead><tr>\n" + "\n".join(labels) + "\n</tr></thead>"
 
     text, count = re.subn(r"<!-- archive-xc-columns ([a-z0-9-]+) -->", header, text)
-    # The keyboard scroll target belongs on the region around the full season.
-    region = r'<div class="xc-scroll" role="region" aria-labelledby="[a-zA-Z-]+">'
-    text, regions = re.subn(region, lambda m: m[0][:-1] + ' tabindex="0">', text)
-    if count != regions or "<!-- archive-xc-columns" in text:
-        raise ValueError("Expected one race header per standings region")
-    return text
+    if "<!-- archive-xc-columns" in text:
+        raise ValueError("Unknown standings header")
+    return focus_scroll_regions(text, "xc-scroll", count)
 
 
 def render_tables(relative_path, text, sources):

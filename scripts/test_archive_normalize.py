@@ -116,7 +116,7 @@ class ArchiveNormalizationTests(unittest.TestCase):
             """<td style='content:"x;text-align: general;y"; font-family:Arial Narrow'>Veteran</td>"""
             '</body></html>'
         ).encode()
-        result = normalize_page('data/XCREBEL2011.html', source)
+        result = normalize_page('data/2005/officialrecertification.html', source)
         self.assertIn(unchanged, result)
         self.assertIn('<td title="font-family:Times"  STYLE=" font-family:Times, serif">12:04</td>', result)
         self.assertIn('content:"x;text-align: general;y"; font-family:Arial Narrow, sans-serif', result)

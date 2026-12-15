@@ -78,11 +78,13 @@ table {
   font-size: 1.125rem;
 }
 
-.xc-scroll {
+.xc-scroll,
+.race-scroll {
   overflow-x: auto;
 }
 
-.xc-scroll:focus-visible {
+.xc-scroll:focus-visible,
+.race-scroll:focus-visible {
   outline: 3px solid #005a9c;
   outline-offset: 2px;
 }
@@ -184,4 +186,36 @@ table {
 
 :is(.road-scoring, .team-scoring) nav a[href]:hover {
   color: #a00;
+}
+
+.rebels {
+  max-width: 58rem;
+  font-family: Arial, sans-serif;
+}
+
+.rebels h1,
+.rebels h2 {
+  line-height: 1.25;
+}
+
+.race-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.race-scroll :is(th, td) {
+  text-align: left;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  border-bottom: 1px solid #bbb;
+}
+
+.race-scroll thead {
+  color: white;
+  background: #153959;
+}
+
+.race-scroll tbody tr:nth-child(even) {
+  background: #eef4fa;
 }
