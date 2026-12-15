@@ -20,6 +20,12 @@ path. For example, results under `data/2004/2005/` also appear under
 `data/2005/`. Serving each URL directly preserves its original base URL
 for images, stylesheets and links.
 
+The 1999 women's cross-country standings reuse the women's table in
+`data/1999/XCIndivStand99.html`. Some pages under `data/2004/2005/` and
+its `standings/` subdirectory use an `archive:edition 2005/filename.html`
+declaration for the matching source in `data/2005/`. Preserve the local
+regions for edition-specific scoring, spelling, links and footers.
+
 The 2007 officials calendar uses the track and field calendar as its source.
 Their headings, Novato listing, Eugene contact information and footers differ.
 Edit shared dates in `data/2007/TFcalendar2007.html`. Named `archive:region`

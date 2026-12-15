@@ -5,11 +5,13 @@ import re
 
 # Existing youth editions keep their original source directives.
 LEGACY_MARKER = re.compile(rb"(<!-- /?archive:)youth-(?=edition |region )")
-EDITION = re.compile(rb"<!-- archive:edition ([A-Za-z][A-Za-z0-9_.-]*\.html)(?: (featured-player|social-badge))? -->")
+EDITION = re.compile(rb"<!-- archive:edition ((?:2005/)?[A-Za-z][A-Za-z0-9_.-]*\.html)(?: (featured-player|social-badge))? -->")
 START = b"<!-- archive:region "
 END = b"<!-- /archive:region -->\n"
 REGIONS = {
     b"featured-player", b"social-badge", b"menu-initialization", b"season-navigation",
+    b"results-heading", b"results-footer", b"masters-break", b"entry-list",
+    b"senior-name", b"senior-places", b"open-men", b"masters-men", b"masters-women",
     b"calendar-heading", b"novato-meet", b"eugene-contact", b"calendar-footer",
 }
 
@@ -40,7 +42,7 @@ def region_content(page, overrides=None):
     return b"".join(parts)
 
 
-def render_edition(data, directory):
+def render_edition(data, directory, *, results_source=None):
     data = LEGACY_MARKER.sub(rb"\1", data)
     heading, _, body = data.partition(b"\n")
     if not heading.startswith(b"<!-- archive:edition "):
@@ -56,7 +58,13 @@ def render_edition(data, directory):
             raise ValueError("Invalid archive edition declaration")
         overrides = {name: content for name, (content, _) in named.items()}
 
-    source = directory / edition[1].decode("ascii")
+    name = edition[1].decode("ascii")
+    if name.startswith("2005/"):
+        if results_source is None or name != "2005/" + results_source.name:
+            raise ValueError("Expected the matching 2005 results source")
+        source = results_source
+    else:
+        source = directory / name
     if source.is_symlink():
         raise ValueError("An archive edition must use its canonical source")
     page = LEGACY_MARKER.sub(rb"\1", source.read_bytes())

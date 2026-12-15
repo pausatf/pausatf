@@ -10,6 +10,27 @@ from archive_editions import render_edition
 
 
 class ArchiveEditionTests(unittest.TestCase):
+    def test_results_keep_their_edition_specific_scores(self):
+        data = Path(__file__).resolve().parents[1] / "content/data"
+        source = data / "2005/RR10Kh2005pa.html"
+        mirror = data / "2004/2005/RR10Kh2005pa.html"
+        base = render_edition(source.read_bytes(), source.parent)
+        page = render_edition(mirror.read_bytes(), mirror.parent, results_source=source)
+        self.assertIn(b'George "Jory" Hallanan', base)
+        self.assertIn(b'George Hallanan', page)
+        self.assertNotIn(b'George "Jory" Hallanan', page)
+        for wrong in (None, source.with_name("other.html")):
+            with self.assertRaisesRegex(ValueError, "matching 2005"):
+                render_edition(mirror.read_bytes(), mirror.parent, results_source=wrong)
+
+    def test_womens_standings_stop_before_the_mens_table(self):
+        folder = Path(__file__).resolve().parents[1] / "content/data/1999"
+        pages = [render_edition((folder / name).read_bytes(), folder)
+                 for name in ("XCIndivStand99.html", "XCWomensStand1999.html")]
+        self.assertEqual([page.count(b"<TABLE BORDER >") for page in pages], [2, 1])
+        self.assertEqual(pages[0].split(b"<TABLE BORDER >", 1)[1].split(b"</TABLE>")[0],
+                         pages[1].split(b"<TABLE BORDER >", 1)[1].split(b"</TABLE>")[0])
+
     def test_calendar_editions_keep_their_original_listings(self):
         folder = Path(__file__).resolve().parents[1] / "content/data/2007"
         track, officials = [
