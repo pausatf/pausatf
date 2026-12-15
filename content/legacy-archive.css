@@ -114,3 +114,49 @@ table {
 .xc-scroll th[aria-label="Rank"]::before {
   content: attr(aria-label);
 }
+
+.jo-list {
+  max-width: 64rem;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+
+.jo-list :is(h1, h2, h3) {
+  line-height: 1.3;
+  color: #143761;
+}
+
+.jo-list h2 {
+  border-bottom: 2px solid;
+}
+
+.jo-list a[href] {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.jo-list a[href]:hover {
+  color: #a00;
+}
+
+.jo-list p {
+  margin-block: 0.5rem;
+}
+
+.jo-list .jo-entry {
+  border-left: 0.2rem solid #4575a7;
+  background: #eef5fc;
+  padding: 0.25rem 0.75rem;
+}
+
+.jo-list :is(th, td) {
+  background: white;
+  padding: 0.4rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.jo-list th {
+  font-weight: bold;
+}

@@ -127,6 +127,9 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
+            if b"<!-- archive:junior-olympics-2008 -->" in data:
+                results = (SOURCES / "junior-olympics-2008.html").read_bytes()
+                data = data.replace(b"<!-- archive:junior-olympics-2008 -->", results)
             # Expand shared historical headers before normalizing Office markup and encodings.
             if b"<!-- archive:head " in data:
                 for marker, header in heads.items():
