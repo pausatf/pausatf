@@ -36,6 +36,22 @@ class ArchivePublicationTests(unittest.TestCase):
                 for output in (index, sitemap):
                     self.assertEqual(os.stat(output).st_mode & 0o777, mode)
 
+    def test_search_controls_and_links_preserve_special_characters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp)
+            year = archive / "2005"
+            year.mkdir()
+            (year / 'Race "A" & B.html').write_text(
+                "<title>Relay &amp; Field</title>", encoding="utf-8")
+            subprocess.run([sys.executable, GENERATOR, archive], check=True, capture_output=True)
+            markup = (archive / "index.html").read_text(encoding="utf-8")
+            self.assertIn('role="search" aria-label="Historical archive"', markup)
+            self.assertIn('role="status" aria-atomic="true">Showing 1 item<', markup)
+            self.assertIn('type="button">Clear filters</button>', markup)
+            self.assertIn('data-path="2005/Race &quot;A&quot; &amp; B.html"', markup)
+            self.assertIn('href="2005/Race%20%22A%22%20%26%20B.html">Relay &amp; Field</a>', markup)
+            self.assertIn('<span class="badge">Track &amp; Field</span>', markup)
+
     def test_invalid_invocation_leaves_existing_files_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp, "archive")
