@@ -7,6 +7,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 FAMILY_PAGES = {
+    "youth-results-2003": {"data/2003/YTF042603R.html"},
+    "youth-results-2002": {"data/2002/YTFResults042702.html"},
+    "volunteers-2006": {"data/2006/YTFVolunteers2006.html"},
+    "track-points-2008": {"data/2008/tfgppoints6.28.08.html"},
     "road-comp": {"data/2007/rrcomplist2007.html", "data/2008/rrcomplist2008.html"},
     "coach-directory": {
         "data/coachlist.html",

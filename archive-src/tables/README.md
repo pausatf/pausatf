@@ -44,3 +44,12 @@ the ten heats in each original sheet and marks those four cells as column header
 
 Build the site with `python3 scripts/build_archive.py OUTPUT_DIRECTORY` to
 preview the complete published pages.
+
+## Track exports
+
+The 2002 and 2003 youth results, 2006 volunteer assignments and 2008
+track points use numbered groups in page order. Standard youth results
+store the result, event, bib, athlete, division and club. Other layouts
+use numbered text fragments in reading order to preserve the original
+formatting, including breaks within cells. Unique rows stay in the page.
+The build expands groups before assigning table headers.

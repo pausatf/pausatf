@@ -111,10 +111,11 @@ def build_archive(destination):
                 normalized.remove(relative.as_posix())
             elif HEAD_MARKER in data:
                 data = data.replace(HEAD_MARKER, head)
-            if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
-                data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
+            # Header rules need the complete sequence of spreadsheet rows.
             if b"<!-- archive-rows:" in data:
                 data = render_tables(relative, data.decode("utf-8"), SOURCES).encode("utf-8")
+            if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
+                data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive:youth-newsletter" in data:
                 data = render_newsletter(data, SOURCES)
             if relative.as_posix() in typography_pages:
