@@ -55,7 +55,10 @@ PHPCS.
 python3 scripts/check_phpcs_changed_lines.py --base origin/main --phpcs ~/.composer/vendor/bin/phpcs
 ```
 
-Both options are required. The script must run from a checkout where
+Both options are required. Select the PHPCS executable on `PATH` or
+`~/.composer/vendor/bin/phpcs` outside the checkout. The checker compares both
+the line ranges and existing findings against the merge base of the supplied
+ref and `HEAD`. Run it from a checkout where
 `git diff <base>...HEAD` works (the workflow uses `fetch-depth: 0`), and it uses
 `phpcs.xml.dist` at the repository root. It ignores hunks under
 `content/calendar/`. It prints `path:line: TYPE [source] message` for each new

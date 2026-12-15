@@ -4,38 +4,86 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 
-DIFF_FILE = re.compile(r"^diff --git a/.* b/(.*)$")
-HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+HUNK = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
-def changed_lines(base: str, root: Path) -> dict[str, list[tuple[int, int, int, int]]]:
+def comparison_base(ref: str, root: Path) -> str:
+    """Use the same merge base for the diff and its baseline findings."""
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"],
+        cwd=root, text=True,
+    ).strip()
+    return subprocess.check_output(
+        ["git", "merge-base", commit, "HEAD"], cwd=root, text=True,
+    ).strip()
+
+
+def phpcs_executable(requested: str, root: Path) -> str:
+    """Select the installed PHPCS from PATH or Composer's global bin directory."""
+    installed = shutil.which("phpcs")
+    candidates = [Path.home() / ".composer/vendor/bin/phpcs"]
+    if installed:
+        candidates.append(Path(installed))
+    selected = Path(installed if requested == "phpcs" and installed else requested).resolve()
+    for candidate in candidates:
+        if (
+            candidate.is_file()
+            and os.access(candidate, os.X_OK)
+            and candidate.resolve() == selected
+            and not selected.is_relative_to(root.resolve())
+        ):
+            return str(candidate.absolute())
+    raise ValueError("Use PHPCS from PATH or ~/.composer/vendor/bin/phpcs outside the checkout")
+
+
+class ChangedFile(NamedTuple):
+    original: str
+    hunks: list[tuple[int, int, int, int]]
+
+
+def patch_path(header: bytes) -> str:
+    """Decode Git's C-quoted path without splitting on spaces in the path."""
+    path = header[4:].removesuffix(b"\t")
+    if path.startswith(b'"'):
+        path = codecs.escape_decode(path[1:-1])[0]
+    return os.fsdecode(path)
+
+
+def changed_lines(base: str, root: Path) -> dict[str, ChangedFile]:
     """Return old/new line ranges for changed PHP lines by repository-relative path."""
     # Deleted archive lines can use legacy encodings; preserve them while parsing headers.
     result = subprocess.run(
-        ["git", "diff", "--no-ext-diff", "--unified=0", f"{base}...HEAD", "--", "*.php"],
+        ["git", "-c", "core.quotePath=true", "diff", "--no-ext-diff", "--no-textconv",
+         "--no-color", "--no-prefix", "--unified=0", "--end-of-options", f"{base}...HEAD", "--", "*.php"],
         cwd=root,
         check=True,
         capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="surrogateescape",
     )
 
-    files: dict[str, list[tuple[int, int, int, int]]] = {}
+    files: dict[str, ChangedFile] = {}
+    original = "/dev/null"
     current_file: str | None = None
-    for line in result.stdout.splitlines():
-        file_match = DIFF_FILE.match(line)
-        if file_match:
-            current_file = file_match.group(1)
+    for line in result.stdout.split(b"\n"):
+        if line.startswith(b"diff --git "):
+            current_file = None
+            original = "/dev/null"
+        elif current_file is None and line.startswith(b"--- "):
+            original = patch_path(line)
+        elif current_file is None and line.startswith(b"+++ "):
+            current_file = patch_path(line)
+        if not line.startswith(b"@@ "):
             continue
-
         hunk_match = HUNK.match(line)
         if hunk_match and current_file:
             if current_file.startswith("content/calendar/"):
@@ -45,7 +93,7 @@ def changed_lines(base: str, root: Path) -> dict[str, list[tuple[int, int, int, 
             new_start = int(hunk_match.group(3))
             new_count = int(hunk_match.group(4) or "1")
             if new_count:
-                files.setdefault(current_file, []).append(
+                files.setdefault(current_file, ChangedFile(original, [])).hunks.append(
                     (old_start, old_count, new_start, new_count)
                 )
 
@@ -78,14 +126,16 @@ def base_line_for_changed_line(
 
 
 def baseline_violations(
-    base: str, paths: list[str], phpcs: str, root: Path
+    base: str, changed: dict[str, ChangedFile], phpcs: str, root: Path
 ) -> dict[str, dict[tuple[int, str, str], int]]:
     """Index base violations by line, source, and message for each changed file."""
     result: dict[str, dict[tuple[int, str, str], int]] = {}
-    for path in paths:
+    for path, change in changed.items():
+        if change.original == "/dev/null":
+            continue
         # PHPCS must inspect the original bytes rather than a transcoded baseline.
         source = subprocess.run(
-            ["git", "show", f"{base}:{path}"],
+            ["git", "show", "--end-of-options", f"{base}:{change.original}", "--"],
             cwd=root,
             capture_output=True,
             check=False,
@@ -128,19 +178,24 @@ def baseline_violations(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, help="Base commit or ref to compare against")
-    parser.add_argument("--phpcs", required=True, help="Path to the PHPCS executable")
+    parser.add_argument("--phpcs", required=True, help="PHPCS on PATH or in the global Composer bin directory")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
-    changed = changed_lines(args.base, root)
+    base = comparison_base(args.base, root)
+    changed = changed_lines(base, root)
     if not changed:
         print("No PHP lines changed; PHPCS check skipped.")
         return 0
 
     paths = sorted(changed)
-    existing = baseline_violations(args.base, paths, args.phpcs, root)
+    try:
+        phpcs = phpcs_executable(args.phpcs, root)
+    except ValueError as error:
+        parser.error(str(error))
+    existing = baseline_violations(base, changed, phpcs, root)
     report = subprocess.run(
-        [args.phpcs, "-q", "--standard=phpcs.xml.dist", "--report=json", *paths],
+        [phpcs, "-q", "--standard=phpcs.xml.dist", "--report=json", *(f"./{path}" for path in paths)],
         cwd=root,
         capture_output=True,
         text=True,
@@ -159,7 +214,8 @@ def main() -> int:
     total_messages = 0
     for reported_path, file_data in phpcs_report.get("files", {}).items():
         relative_path = normalized_path(reported_path, root)
-        hunks = changed.get(relative_path, [])
+        change = changed.get(relative_path)
+        hunks = change.hunks if change else []
         for item in file_data.get("messages", []):
             total_messages += 1
             line = int(item["line"])

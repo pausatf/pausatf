@@ -1,11 +1,13 @@
 """Keep legacy source bytes intact while comparing PHP coding-standard findings."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location(
     'phpcs_check', Path(__file__).with_name('check_phpcs_changed_lines.py'))
@@ -39,7 +41,7 @@ class LegacyEncodingTests(unittest.TestCase):
 
     def test_changed_line_ranges_accept_legacy_bytes_in_git_diff(self):
         self.assertEqual(checker.changed_lines(self.base, self.root),
-                         {'legacy.php': [(2, 1, 2, 1)]})
+                         {'legacy.php': checker.ChangedFile('legacy.php', [(2, 1, 2, 1)])})
 
     def test_baseline_scanner_receives_exact_original_source_bytes(self):
         executable = self.root / 'phpcs-fixture'
@@ -52,5 +54,69 @@ class LegacyEncodingTests(unittest.TestCase):
             f'print({json.dumps(report)!r})\n')
         executable.chmod(0o700)
         self.assertEqual(checker.baseline_violations(
-            self.base, ['legacy.php'], str(executable), self.root),
+            self.base, checker.changed_lines(self.base, self.root), str(executable), self.root),
             {'legacy.php': {(2, 'Fixture.Copyright', 'Existing warning'): 1}})
+
+    def test_git_paths_are_unambiguous_even_when_patch_text_looks_like_a_header(self):
+        paths = ['a b/name.php', 'résumé.php', 'quoted "file".php', 'with\ttab.php',
+                 '-option.php', 'content/calendar/vendor.php']
+        for name in paths:
+            file = self.root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b'<?php\n++ b/not-a-header.php\n')
+        self.git('add', '--', *paths)
+        self.commit('unusual filenames')
+        expected = {name: checker.ChangedFile("/dev/null", [(0, 0, 1, 2)]) for name in paths[:-1]}
+        expected['legacy.php'] = checker.ChangedFile('legacy.php', [(2, 1, 2, 1)])
+        self.assertEqual(checker.changed_lines(self.base, self.root), expected)
+
+    def test_deleted_and_renamed_files_do_not_steal_other_hunks(self):
+        renamed = self.root / 'révisé.php'
+        (self.root / 'legacy.php').rename(renamed)
+        renamed.write_bytes(renamed.read_bytes() + b'// new\n')
+        self.git('add', '-A')
+        self.git('commit', '-q', '-s', '-m', 'rename and edit')
+        changed = checker.changed_lines('HEAD~1', self.root)
+        self.assertEqual(changed, {'révisé.php': checker.ChangedFile('legacy.php', [(2, 0, 3, 1)])})
+        # The baseline must read the original path and associate the result with the new path.
+        executable = self.root / 'phpcs-fixture'
+        executable.write_text(f'#!{sys.executable}\nprint(dict())\n')
+        executable.chmod(0o700)
+        self.assertEqual(checker.baseline_violations(
+            'HEAD~1', changed, str(executable), self.root), {'révisé.php': {}})
+        executable.unlink()
+        renamed.unlink()
+        self.git('add', '-A')
+        self.git('commit', '-q', '-s', '-m', 'delete')
+        self.assertEqual(checker.changed_lines('HEAD~1', self.root), {})
+
+    def test_baseline_uses_branch_point_when_target_advances(self):
+        self.git('branch', 'feature')
+        self.git('checkout', '-q', '-b', 'target', self.base)
+        (self.root / 'legacy.php').write_bytes(b'<?php\n// target-only change\n')
+        self.commit('target moved')
+        self.git('checkout', '-q', 'feature')
+        self.assertEqual(checker.comparison_base('target', self.root), self.base)
+
+
+class ExecutableTests(unittest.TestCase):
+    def test_only_installed_phpcs_outside_checkout_is_selected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            root = home / 'checkout'
+            installed = home / 'bin/phpcs'
+            composer = home / '.composer/vendor/bin/phpcs'
+            local = root / 'phpcs'
+            other = home / 'other/phpcs'
+            for file in (installed, composer, local, other):
+                file.parent.mkdir(parents=True)
+                file.touch(mode=0o700)
+            with patch.dict(os.environ, HOME=directory, PATH=str(installed.parent)):
+                for name in ('phpcs', str(installed), str(composer)):
+                    self.assertEqual(checker.phpcs_executable(name, root),
+                                     str(composer) if name == str(composer) else str(installed))
+                with self.assertRaises(ValueError):
+                    checker.phpcs_executable(str(other), root)
+            with patch.dict(os.environ, HOME=directory, PATH=str(root)):
+                with self.assertRaises(ValueError):
+                    checker.phpcs_executable(str(local), root)
