@@ -4,7 +4,7 @@ import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 
-from snapshot_config import TARGETS
+from snapshot_config import TARGETS, available_in_region, resolve_droplet
 
 
 def audit(droplets, snapshots, now):
@@ -15,21 +15,16 @@ def audit(droplets, snapshots, now):
     failed = []
     for target in TARGETS.values():
         name, prefix = target["name"], target["prefix"]
-        hosts = [d for d in droplets if d["name"] == name]
-        if len(hosts) != 1 or not str(hosts[0]["id"]).isdigit():
-            failed.append(f"{name} must identify exactly one Droplet")
-            continue
-        host = hosts[0]
-        region = (host.get("region") or {}).get("slug")
-        if not region:
-            failed.append(f"{name} has no known Droplet region")
+        try:
+            host_id, region = resolve_droplet(droplets, name)
+        except ValueError as exc:
+            failed.append(str(exc))
             continue
         times = [
             datetime.fromisoformat(item["created_at"].replace("Z", "+00:00"))
             for item in snapshots
-            if item["resource_type"] == "droplet" and str(item["resource_id"]) == str(host["id"])
-            and (item.get("size_gigabytes") or 0) > 0
-            and region in (item.get("regions") or [])
+            if item["resource_type"] == "droplet" and str(item["resource_id"]) == host_id
+            and available_in_region(item, region)
             and re.fullmatch(rf"{prefix}-\d{{8}}-\d{{6}}", item["name"])
         ]
         if not any(sunday <= stamp <= now for stamp in times):
