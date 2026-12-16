@@ -1,4 +1,4 @@
-"""Exercise the real Bash watcher against a synthetic event stream in offline Docker."""
+"""Exercise the real Bash watcher against a synthetic offline event stream."""
 import os
 from pathlib import Path
 import subprocess
