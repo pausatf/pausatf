@@ -1983,6 +1983,11 @@ class ArchiveBuildTests(unittest.TestCase):
         for path, counts in (
             ("2000/XCChamps00", [126]), ("2000/XCChampsMasters00", [108]),
             ("2000/XCChampsMen00", [97]),
+            ("2000/XCCHAMPS00ag", [74, 20, 13, 64, 42, 33, 4]),
+            ("2000/XCCRY00ag", [50, 41, 22, 3, 35, 17, 3]),
+            ("2000/XCChampsTeam", [74, 20, 13, 64, 42, 33, 4]),
+            ("2000/XCSHORE00ag", [43, 24, 4, 4, 26, 17, 4]),
+            ("2000/XCTAM00ag", [35, 40, 32, 6, 4, 50, 16, 9]),
             ("2000/XCGGP00", [164]),
             ("2000/XCGGPW00", [111]),
             ("2000/XCGGP00ag", [8, 7, 5, 1, 8, 4, 1]),
@@ -1998,7 +2003,7 @@ class ArchiveBuildTests(unittest.TestCase):
                 report = self.site / "data" / (path + ".html")
                 page = report.read_text()
                 stem = report.stem
-                source = "XCTAM2008" if stem == "XCTAM2008a" else stem
+                source = {"XCTAM2008a": "XCTAM2008", "XCChampsTeam": "XCCHAMPS00ag"}.get(stem, stem)
                 events = json.loads((ROOT / f"archive-src/tables/xc-results/{source}.json").read_bytes())
                 self.assertEqual([len(event["rows"]) for event in events], counts)
                 blocks = re.findall(r'<table aria-labelledby="(\w+)">(.*?)</table>', page, re.S)
@@ -2021,6 +2026,20 @@ class ArchiveBuildTests(unittest.TestCase):
                     else:
                         base = self.site if href.startswith("/") else report.parent
                         self.assertTrue((base / href.lstrip("/")).is_file(), href)
+
+    def test_team_rosters_preserve_edition_marks_and_missing_values(self):
+        directory = self.site / "data/2000"
+        for stem, club in (("XCChampsTeam", "CHIPS"), ("XCCHAMPS00ag", "CHIPS*")):
+            page = (directory / f"{stem}.html").read_text()
+            self.assertIn(f'<th scope="row">{club}</th><td>Rinde</td><td>6</td>', page)
+            self.assertIn('<th scope="row">Team not listed</th><td>Naranjo</td><td>11</td>', page)
+            self.assertIn('<th scope="row">Team not listed</th><td></td><td></td><td>103</td>', page)
+            self.assertIn("Chips win 5th runner tie-breaker 23 to 31", page)
+        crystal = (directory / "XCCRY00ag.html").read_text()
+        self.assertIn('<th scope="row">Impala</th><td></td><td>3</td><td></td>', crystal)
+        tamalpa = (directory / "XCTAM00ag.html").read_text()
+        self.assertIn("GVH wins 3rd runner tie-breaker 20 to 25", tamalpa)
+        self.assertIn('<h2 id="VeteranMen">Veteran Men</h2>', tamalpa)
 
     def test_cross_country_team_places_and_tiebreak(self):
         directory = self.site / "data/2000"

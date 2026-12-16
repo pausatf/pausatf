@@ -347,8 +347,8 @@ def build_archive(destination):
                     records = SOURCES / "tables" / f"{meet}.json"
                     data = data.replace(marker, meet_results(records).encode("utf-8"))
             if b"<!-- archive:xc-results -->" in data:
-                # The Tamalpa editions differ in only one entry in the women's race.
-                stem = "XCTAM2008" if relative.stem == "XCTAM2008a" else relative.stem
+                # These editions share rosters but differ in individual cells.
+                stem = {"XCTAM2008a": "XCTAM2008", "XCChampsTeam": "XCCHAMPS00ag"}.get(relative.stem, relative.stem)
                 records = SOURCES / "tables/xc-results" / f"{stem}.json"
                 results = meet_results(records, edition=relative.stem)
                 data = data.replace(b"<!-- archive:xc-results -->", results.encode("utf-8"))
