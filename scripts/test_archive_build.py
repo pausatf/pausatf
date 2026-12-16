@@ -137,8 +137,8 @@ class ArchiveBuildTests(unittest.TestCase):
         page = (self.site / "data/coachlist06.html").read_text(encoding="utf-8")
         source = (ROOT / "content/data/coachlist06.html").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r"<table\b", source, re.I)), 4)
-        self.assertEqual(len(re.findall(r'<table\b[^>]*role="presentation"', source, re.I)), 2)
-        self.assertEqual(len(re.findall(r'<table\b[^>]*role="presentation"', page, re.I)), 2)
+        self.assertEqual(len(re.findall(r'<table\b[^>]*role="presentation"', source, re.I)), 3)
+        self.assertEqual(len(re.findall(r'<table\b[^>]*role="presentation"', page, re.I)), 3)
         headers = ["name", "school or club", "e-mail address"] * 4
         self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', source), headers)
         self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', page), headers)
