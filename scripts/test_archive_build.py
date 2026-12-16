@@ -62,7 +62,9 @@ class ArchiveBuildTests(unittest.TestCase):
 
     def test_home_and_contacts_navigation_preserves_article_tables(self):
         for path in ("youthmin1.24.09.html", "data/coachlinks.html", "data/2005/coachlinks.html",
-                     "data/2004/2005/coachlinks.html"):
+                     "data/2004/2005/coachlinks.html", "data/2005/RRschedule2005.html",
+                     "data/2007/XCtrotter.html", "data/2007/ytfjochamps.html", "data/2008/ytfnicoweiler.html",
+                     "data/2008/XC5Kmastersnationals.html", "data/rrbidform.html", "data/youthresultsarchives.html"):
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
                 nav = re.findall(r'<nav class="archive-links" aria-label="Pacific Association">(.*?)</nav>',
@@ -72,10 +74,50 @@ class ArchiveBuildTests(unittest.TestCase):
                                  [("/", "Home"), ("/data/pacontacts.html", "Contacts")])
                 self.assertNotIn("<table", page.partition(nav[0])[0].lower())
                 self.assertIn("/legacy-archive.css", page)
+                if path == "data/2005/RRschedule2005.html":
+                    self.assertEqual(page.lower().count("<table"), 2)
+                    self.assertIn("2006 Road Race Schedule", page)
+                    self.assertIn("2005 Road Race Schedule", page)
+                if path == "data/2008/ytfnicoweiler.html":
+                    self.assertNotIn("<table", page.lower())
+                    self.assertEqual(re.findall(r'/images/2008/DSC_(\d+).jpg', page),
+                                     ["4544", "4542", "4535", "4534", "4543"])
                 if path == "data/coachlinks.html":
                     self.assertIn("<table", page.partition(nav[0])[2].lower())
                     self.assertIn("PAUSATF Contacts", page)
         self.assertTrue((self.site / "index.html").is_file())
+
+    def test_road_schedule_editions_keep_their_tentative_dates_and_cancellation(self):
+        folder = self.site / "data/2005"
+        current = (folder / "RRschedule2005.html").read_text()
+        earlier = (folder / "rrschedule2005old.html").read_text()
+        for page in (current, earlier):
+            self.assertEqual(page.count('class="race-scroll"'), 2)
+            self.assertEqual(page.count('<th scope="col">'), 12)
+        self.assertIn("Hewlett-Packard 10K", earlier)
+        self.assertIn("05/14", earlier)
+        self.assertIn("04/23", current)
+        self.assertIn("Cancelled or possibly postponed", current)
+        self.assertIn('href="/data/2006/RR5Kw2006.html"', current)
+        self.assertTrue((self.site / "data/2006/RR5Kw2006.html").is_file())
+        self.assertIn("Seagate Elite 5K", current)
+        self.assertNotIn("Seagate Elite 5K", earlier.split('id="road-2005"')[0])
+        self.assertNotIn("Susan B. Anthony", earlier.split('id="road-2005"')[0])
+        self.assertEqual(current.split('id="road-2005"')[1], earlier.split('id="road-2005"')[1])
+
+    def test_modesto_schedule_keeps_field_locations_and_running_information(self):
+        page = (self.site / "data/2007/tf07modestorelays.html").read_text()
+        for key, last_column, count in [("field", "Location", 13), ("running", "Information", 24)]:
+            with self.subTest(section=key):
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                table = page.split(f'<table aria-labelledby="{key}">')[1].split("</table>")[0]
+                self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', table),
+                                 ["Event Time", "Event", "Minimum Mark", "Classification", last_column])
+                rows = re.findall(r"<tr>(.*?)</tr>", table.split("<tbody>")[1])
+                self.assertEqual(len(rows), count)
+                for row in rows:
+                    self.assertEqual(row.count("<td>"), 4)
+                    self.assertEqual(row.count('<th scope="row">'), 1)
 
     def test_combined_youth_pages_keep_both_navigation_sections(self):
         folder = self.site / "data/2007"
