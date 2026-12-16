@@ -1055,6 +1055,9 @@ class ArchiveBuildTests(unittest.TestCase):
 
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
+            ("data/2005/YXC1120Results.html", '<th scope="col" data-archive-cell', 60),
+            ("data/2006/XCTAM2006.html", '<th scope="col" data-archive-cell', 27),
+            ("data/2008/RR8KS2008.html", '<th scope="col" data-archive-cell', 56),
             ("data/2003/YXCResultsNov16.htm", '<th scope="col"', 40),
             ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
             ("data/2005/RWteamresults2005.html", '<th data-archive-cell scope="row"', 64),

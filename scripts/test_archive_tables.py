@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import unittest
 
-from archive_tables import render_tables
+from archive_tables import render_race_columns, render_tables
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "archive-src"
@@ -36,6 +36,23 @@ class ColumnHeadings(HTMLParser):
             self.cell = None
         elif tag == "tr" and self.row:
             self.rows.append(self.row)
+
+
+class SharedRaceColumnsTests(unittest.TestCase):
+    def test_road_forms_keep_their_labels_and_blank_spacers(self):
+        for style in ("plain", "centered-road"):
+            headings = ColumnHeadings()
+            headings.feed(render_race_columns(f"<tr><!-- archive:race-columns road-bib {style} --></tr>", SOURCE))
+            labels = ("Place", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace")
+            self.assertEqual(headings.rows, [[("col", label) for label in labels]])
+        team = render_race_columns("<!-- archive:race-columns golden-gate golden-gate -->", SOURCE)
+        self.assertEqual(team.count("<td "), 3)
+        self.assertEqual(team.count('<th scope="col"'), 6)
+
+    def test_incompatible_column_layouts_fail_the_build(self):
+        for marker in ("road-bib walk", "golden-gate bold", "road-bib"):
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                render_race_columns(f"<!-- archive:race-columns {marker} -->", SOURCE)
 
 
 class MileResultsTests(unittest.TestCase):

@@ -154,6 +154,24 @@ class TableHeaders(SourceEdits):
             self.tables.pop()
 
 
+REPEAT_RACE_HEADER = "<!-- archive:repeat-race-header -->"
+
+
+def repeat_race_header(source):
+    """Repeat the printed labels at page breaks in a single long results table."""
+    tables = re.split(r"(<table\b[^>]*>|</table\s*>)", source, flags=re.I)
+    if len(tables) != 5 or REPEAT_RACE_HEADER not in tables[2]:
+        raise ValueError("Expected one race table containing the repeated headers")
+    first = re.match(r"\s*(?:<tbody\b[^>]*>\s*)?(<tr\b[^>]*>.*?</tr\s*>)", tables[2], re.I | re.S)
+    if not first or '<th scope="col"' not in first[1] or REPEAT_RACE_HEADER in first[1]:
+        raise ValueError("Expected a printed race header in the first row")
+    tables[2] = tables[2].replace(REPEAT_RACE_HEADER, first[1])
+    result = "".join(tables)
+    if REPEAT_RACE_HEADER in result:
+        raise ValueError("Repeated header outside the race table")
+    return result
+
+
 def render_table_headers(source, page=""):
     parser = HeatSheetHeaders(source) if page in CROSS_COUNTRY_HEAT_SHEETS else TableHeaders(source, PRINTED_ROW_LABELS.get(page))
     parser.feed(source)
