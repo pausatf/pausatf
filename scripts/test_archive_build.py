@@ -59,6 +59,24 @@ class ArchiveBuildTests(unittest.TestCase):
         cls.site = cls.work / "published"
         subprocess.run([sys.executable, BUILD, cls.site], cwd=cls.work, check=True)
 
+    def test_racewalk_schedule_keeps_dates_and_links_to_reno_results(self):
+        schedule = self.site / "data/2004/RWSchedule2004.html"
+        page = schedule.read_text(encoding="utf-8")
+        links = Links()
+        links.feed(page)
+        sections = "feb mar apr may jun jul aug sep oct nov dec int".split()
+        self.assertEqual(links.ids, sections)
+        self.assertEqual({href for href in links.anchors if href.startswith("#")},
+                         {"#" + section for section in sections})
+        self.assertEqual(len(re.findall(r"<strong>\d+/", page)), 38)
+        self.assertIn("7/11 Capitol Mile", page)
+        self.assertIn("(tentative)", page)
+        self.assertIn("This event may be cancelled", page)
+        self.assertNotIn("RWapp2004-07-24.pdf", links.anchors)
+        for name in ("RWRes2004-07-24pa.html", "RWRes2004-07-24ag.html", "RWapp2004-08-15.html"):
+            self.assertIn(name, links.anchors)
+            self.assertTrue((schedule.parent / name).is_file())
+
     def test_junior_olympics_editions_share_all_results_and_link_to_each_division(self):
         pages = ["ytfperflista.html", "ytfperflistb.html", "data/2008/ytfperflist.html"]
         results = []

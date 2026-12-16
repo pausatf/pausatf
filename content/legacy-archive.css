@@ -367,3 +367,48 @@ a.youth-media:focus-visible {
 .youth-bulletin li {
   margin-block: .75rem;
 }
+
+.rw-schedule {
+  font: 1rem/1.5 system-ui, sans-serif;
+  max-width: 52rem;
+  overflow-wrap: anywhere;
+}
+
+.rw-schedule nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.rw-schedule nav a {
+  padding-block: .5rem;
+}
+
+.rw-schedule a {
+  scroll-margin: .5rem;
+}
+
+.rw-schedule a:focus-visible {
+  outline: 3px solid #005a9c;
+  outline-offset: 2px;
+}
+
+.rw-schedule li {
+  margin-block: 1rem;
+}
+
+.rw-judged {
+  color: #a01414;
+}
+
+.rw-national {
+  color: #143780;
+}
+
+.rw-fun {
+  color: #006400;
+}
+
+.rw-international {
+  color: #784220;
+}
