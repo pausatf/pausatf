@@ -44,6 +44,8 @@ const reports = new Map([
     ['/data/2008/RR8KS2008.html', 1],
 ]);
 
+const youthBulletin = '/indexyouth.5.18.2011.html';
+
 const banners = new Map([
     ['/data/2001/LDRMinutes20010107.html', '/data/banners/HeaderLDR.gif'],
     ['/data/LDRTravelMenu.html', '/data/banners/HeaderLDRTravel.gif'],
@@ -114,7 +116,7 @@ async function serveArchive(page) {
     ]) assets.set('/data/youth/' + photo + '.jpg', 'image/jpeg');
     for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
-    for (const path of [...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
+    for (const path of [youthBulletin, ...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
         files.set('https://archive.test' + path, {
             contentType: assets.get(path) ?? 'text/html',
             body: await readFile('/site' + path),
@@ -159,6 +161,15 @@ const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
 try {
     const page = await browser.newPage();
     await serveArchive(page);
+    await page.goto('https://archive.test' + youthBulletin);
+    for (const [headline, file] of [
+        ['3M Invitational Results', '3m_results.html'],
+        ['3M Invitational Meet Preview', '3mtc.html'],
+    ]) {
+        const selector = `::-p-aria([name="Read more » — ${headline}"][role="link"])`;
+        assert.equal(await page.$eval(selector, link => link.pathname), '/data/2011/youth/' + file);
+    }
+    console.log('Youth bulletin links have distinct accessible names');
     for (const width of [320, 1200]) {
         await page.setViewport({ width, height: 800 });
         for (const path of homepages) await checkHomepage(page, path, width);

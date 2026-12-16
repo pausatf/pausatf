@@ -69,11 +69,26 @@
     "label": "Read More;",
     "url": "/data/2014/youth/coachharvey.html"
   },
+  "3m-invitational-meet-preview": {
+    "headline": "3M Invitational Meet Preview",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Read more \u00bb",
+    "url": "/data/2011/youth/3mtc.html"
+  },
+  "3m-invitational-results": {
+    "headline": "3M Invitational Results",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Read more \u00bb",
+    "url": "/data/2011/youth/3m_results.html"
+  },
   "a-thank-you-from-big-valley-meet-director": {
     "headline": "A \"Thank You!\" from Big Valley Meet Director Coach E.",
     "icons": [
-      "/lilpointer.png",
-      "/images/new2ani.gif"
+      "/lilpointer.png"
     ],
     "label": "Read now;",
     "url": "http://pausatf.org/data/2014/youth/ytfthankyouBigValleyTC.pdf"
@@ -141,6 +156,14 @@
     ],
     "label": "Read More;",
     "url": "/data/2014/youth/3mharvey.html"
+  },
+  "cif-track-field-championships": {
+    "headline": "CIF Track & Field Championships",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Road To State \u00bb",
+    "url": "http://rise.espn.go.com/track-and-xc/california/2011-track/Road-To-State/Road-To-State.aspx"
   },
   "club-membership-deadline": {
     "headline": "Club Membership Deadline",
@@ -308,6 +331,14 @@
     "label": "Read more...",
     "url": "/data/2010/youth/interview_a1tc.htm"
   },
+  "interviewing-usatf-youth-chair-lionel-leach": {
+    "headline": "Interviewing USATF Youth Chair Lionel Leach",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Read more \u00bb",
+    "url": "http://news.youthrunner.com/news/story/a-talk-with-lionel-leach"
+  },
   "lsi-s-katie-nelms-sign-with-stanford": {
     "headline": "LSI's Katie Nelms sign with Stanford.",
     "icons": [
@@ -323,6 +354,22 @@
     ],
     "label": "Read More \u00bb",
     "url": "http://www.usatf.org/clubs/benefits/travelGrants/?utm_source=delivra&utm_medium=email&utm_campaign=GR.FF.Mark%20Springer%20Travel%20Grant%20Information&mid=665397430&ml=15342476"
+  },
+  "memo-to-all-pausatf-coaches": {
+    "headline": "Memo to all PAUSATF Coaches",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Read More \u00bb",
+    "url": "/data/2011/youth/coachesmemo.html"
+  },
+  "mission-valley-sectional": {
+    "headline": "Mission Valley Sectional",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Results \u00bb",
+    "url": "/data/2011/youth/MVTC_Results.htm"
   },
   "mom-i-m-soooo-sore-today": {
     "headline": "Mom I'm soooo Sore today",
@@ -365,6 +412,22 @@
     ],
     "label": " Results \u00bb",
     "url": "/data/2011/youth/phenom2011_results.htm"
+  },
+  "rebels-and-pacers-meet-preview": {
+    "headline": "Rebels and Pacers Meet Preview",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Read more \u00bb",
+    "url": "/data/2011/youth/rebels.html"
+  },
+  "running-rebels-pepsi-challenge": {
+    "headline": "Running Rebels Pepsi Challenge",
+    "icons": [
+      "pointer.gif"
+    ],
+    "label": " Vote Today! \u00bb",
+    "url": "http://www.refresheverything.com/runningrebels"
   },
   "sac-speed-meet": {
     "headline": "Sac Speed Meet",

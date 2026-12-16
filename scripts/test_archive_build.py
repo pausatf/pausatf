@@ -775,6 +775,26 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn(b"MM_reloadPage", coaches)
         self.assertNotIn(b"initializeMenu(", coaches)
 
+    def test_youth_bulletin_badges_and_descriptive_links(self):
+        for page in self.site.glob("indexyouth*.html"):
+            self.assertNotRegex(page.read_bytes(), rb'/images/new(?:2ani)?\.gif', page.name)
+        for edition, is_new in (("indexyouth.5.18.2011", False), ("indexyouth_twitter", True)):
+            page = (self.site / f"{edition}.html").read_text(encoding="utf-8")
+            self.assertNotIn("<font ", page)
+            self.assertEqual(page.count("<strong>New</strong>"), 5)
+            self.assertEqual("<strong>New</strong> Mission Valley Sectional" in page, is_new)
+            self.assertIn('href="/data/2011/youth/MVTC_Results.htm"', page)
+            self.assertIn('href="/data/2011/youth/qualifiedathletes.html"', page)
+            self.assertIn('aria-label="Read More » — Memo to all PAUSATF Coaches"', unescape(page))
+        page = (self.site / "indexyouth.4.21.2014.html").read_text(encoding="utf-8")
+        self.assertIn('Read now; — A "Thank You!" from Big Valley Meet Director Coach E.', unescape(page))
+
+    def test_simplot_captions_survive_missing_photos(self):
+        page = (self.site / "indexyouth.alex.html").read_text(encoding="utf-8")
+        self.assertNotIn("/images/simplot_", page)
+        for result in ("Ashton Purvis 60M US#1 7.36", "CATC Mens 4x200 US#3", "ISC Iesha Hardiman 400M Gold (55.8)"):
+            self.assertIn(result, page)
+
     def test_youth_highlights_retain_media_without_flash_players(self):
         for page in self.site.glob("indexyouth*.html"):
             with self.subTest(page=page.name):
