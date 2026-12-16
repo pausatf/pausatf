@@ -185,6 +185,48 @@ def render_team_results(text, relative, sources):
     return text
 
 
+def result_table(key, label, columns, rows, *, walk_points=False):
+    """Label each finish by athlete or relay team, even when the place is blank."""
+    headers = "".join(f'<th scope="col">{name}</th>' for name in columns)
+    output = [
+        f'<h2 id="{key}">{html.escape(label, quote=False)}</h2>',
+        f'<div class="race-scroll" role="region" aria-labelledby="{key}">',
+        f'<table aria-labelledby="{key}">',
+        f'<thead><tr>{headers}</tr></thead>',
+        '<tbody>',
+    ]
+    for row in rows:
+        if len(row) != len(columns):
+            raise ValueError(f"Unexpected result width for {label}")
+        place, athlete, *values = map(html.escape, row)
+        if walk_points and values[-1].isdigit():
+            values[-1] = f'<span class="walk-points">{values[-1]}</span>'
+        scores = "".join(f"<td>{value}</td>" for value in values)
+        output.append(f'<tr><td>{place}</td><th scope="row">{athlete}</th>{scores}</tr>')
+    output.append("</tbody></table></div>")
+    return "\n".join(output)
+
+
+def cal_poly_results(sources):
+    """Keep the printed event numbers as fragment targets and preserve meet order."""
+    events = json.loads((sources / "tables/cal-poly-2004.json").read_bytes())
+    columns = {
+        "field": ("Place", "Athlete", "Affiliation", "Mark (m)", "Feet and inches"),
+        "track": ("Place", "Athlete", "Affiliation", "Time"),
+        "relay": ("Place", "Relay team", "Affiliation", "Time"),
+    }
+    links = []
+    tables = []
+    for event in events:
+        key = html.escape(event["id"])
+        label = event["label"]
+        links.append(f'<li><a href="#{key}">{html.escape(label)}</a></li>')
+        tables.append(result_table(key, label, columns[event["kind"]], event["rows"]))
+        tables.append('<p><a href="#top">Top of Page</a> | <a href="#events">Event List</a></p>')
+    opening = '<nav aria-labelledby="events"><ul class="meet-events">'
+    return "\n".join([opening, *links, "</ul></nav>", *tables])
+
+
 def racewalk_results(relative, sources):
     """Keep printed places, including unranked finishers and membership notes."""
     records = sources / "tables/racewalk-2006" / (relative.stem + ".json")
@@ -195,23 +237,7 @@ def racewalk_results(relative, sources):
     for key, label in divisions.items():
         metrics = ("Age %",) if key == "graded" else ("Team", "Time")
         columns = ("Place", "Name/Age", *metrics, "Points")
-        headers = "".join(f'<th scope="col">{name}</th>' for name in columns)
-        output.extend((
-            f'<h2 id="{key}">{label}</h2>',
-            f'<div class="race-scroll" role="region" aria-labelledby="{key}">',
-            f'<table aria-labelledby="{key}">',
-            f'<thead><tr>{headers}</tr></thead>',
-            '<tbody>',
-        ))
-        for row in results[key]:
-            if len(row) != len(columns):
-                raise ValueError(f"Unexpected {key} result width in {relative}")
-            place, athlete, *values, points = map(html.escape, row)
-            scores = "".join(f"<td>{value}</td>" for value in values)
-            if points.isdigit():
-                points = f'<span class="walk-points">{points}</span>'
-            output.append(f'<tr><td>{place}</td><th scope="row">{athlete}</th>{scores}<td>{points}</td></tr>')
-        output.append("</tbody></table></div>")
+        output.append(result_table(key, label, columns, results[key], walk_points=True))
     return "\n".join(output)
 
 
