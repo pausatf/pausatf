@@ -594,6 +594,56 @@ a.youth-media:focus-visible {
   text-align: center;
 }
 
+.youth-spring {
+  max-width: 62rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.youth-spring header img {
+  display: block;
+  margin-inline: auto;
+}
+
+.youth-spring main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.youth-spring main > div:not(.youth-bulletin) {
+  flex: 0 1 14rem;
+}
+
+.youth-spring summary {
+  cursor: pointer;
+  padding: 0.75rem;
+}
+
+.youth-spring main img {
+  max-width: min(100%, 14rem);
+}
+
+.youth-spring .youth-bulletin {
+  flex: 1 1 24rem;
+  padding-inline: 1rem;
+  background: #fff0f5;
+}
+
+.youth-spring h1 {
+  font-size: 1.25rem;
+  color: #8a0808;
+}
+
+.youth-spring a[href] {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
 .youth-bulletin {
   text-align: left;
   line-height: 1.5;

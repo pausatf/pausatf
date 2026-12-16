@@ -185,6 +185,9 @@ def youth_navigation(catalog):
 
 
 def insert_youth_navigation(data, nav, path):
+    marker = b"<!-- archive:youth-navigation -->"
+    if marker in data:
+        return data.replace(marker, nav.rstrip())
     # Early editions mark the body table with a comment. YUI editions use #bd.
     anchors = list(re.finditer(rb'<div id="bd">|<!--[-= ]*body table', data, re.I))
     if len(anchors) != 1:
@@ -238,7 +241,8 @@ def build_archive(destination):
                "article-header", "article-links", "article-panel", "xc-opening", "xc-2011", "xc-schedule",
                "sacramento-intro", "program-intro", "spring-intro", "sacramento-logo", "sacramento-link",
                "simplot-profile", "coach-thanks", "summer-social", "track-july", "cross-fall",
-               "spring-links", "updates-heading", "july-heading", "news-2012", "news-2013", "signings",
+               "june-opening", "june-end", "spring-vault",
+               "spring-opening", "spring-news", "spring-links", "updates-heading", "july-heading", "news-2012", "news-2013", "signings",
            )},
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
         b"<!-- archive:youth-track-social -->": "youth-track-social.html",
@@ -252,9 +256,11 @@ def build_archive(destination):
         stage.mkdir()
         copy_tracked_content(stage)
         for page in stage.rglob("*"):
-            if page.is_symlink() or page.suffix.lower() not in {".html", ".htm"}:
-                continue
             relative = page.relative_to(stage)
+            # These youth editions have static markup and only a PHP file comment.
+            youth_page = relative.as_posix() in navigation and page.suffix == ".php"
+            if page.is_symlink() or (page.suffix.lower() not in {".html", ".htm"} and not youth_page):
+                continue
             data = page.read_bytes()
             if b"<!-- archive:" in data:
                 # Only the two historical mirrors may select their same-name 2005 original.
