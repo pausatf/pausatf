@@ -417,6 +417,23 @@ def render_xc_points(text, sources):
     return text.replace("<!-- archive:xc-points-nav -->", nav).replace("<!-- archive:xc-points-header -->", header)
 
 
+def clearance_list(text):
+    """Repair empty nested rows and two-row spans without changing the source lists."""
+    before, body = text.split("<tbody data-clearance-list>")
+    records, after = body.split("</tbody>")
+    width = before.count('<th scope="col">')
+    output = []
+    for row in re.split(r"<tr\b[^>]*>", records):
+        cells = re.split(r"<td\b[^>]*>", row)[1:]
+        values = [html.unescape(cell.split("<", 1)[0].strip()) for cell in cells]
+        if not any(value.strip() for value in values):
+            continue
+        if len(values) != width:
+            raise ValueError("Unexpected clearance list column count")
+        output.append("<tr>" + "".join(f"<td>{html.escape(value)}</td>" for value in values) + "</tr>")
+    return before + "<tbody>\n" + "\n".join(output) + "\n</tbody>" + after
+
+
 def focus_scroll_regions(text, table_class, expected):
     """Let keyboard users scroll each named results region independently."""
     region = rf'<div class="{re.escape(table_class)}" role="region" aria-labelledby="[a-zA-Z0-9+-]+">'

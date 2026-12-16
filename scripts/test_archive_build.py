@@ -1082,6 +1082,39 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertTrue(all(row.count("<td>") == 7 for row in rows[1:]))
         self.assertNotIn("<spacer", page)
 
+    def test_historical_clearance_lists(self):
+        for path, width, count in (
+            ("data/2007/ybckchks.html", 5, 318),
+            ("data/2007/ybckchks62007.html", 5, 313),
+            ("data/2008/ybckchks.html", 6, 348),
+            ("data/2008/ybckchksbyclub.html", 5, 311),
+            ("data/ybckchks.html", 6, 360),
+            ("data/ybckchksa.html", 5, 361),
+            ("data/ybckchksteam.html", 6, 258),
+            ("data/ybckchksteama.html", 5, 361),
+            ("ybckchks.html", 5, 350),
+        ):
+            with self.subTest(path=path):
+                report = self.site / path
+                page = report.read_text()
+                self.assertTrue("Historical archive" in page)
+                self.assertTrue('<table aria-labelledby="clearance">' in page)
+                self.assertEqual(page.count("<table"), 1)
+                self.assertEqual(page.count('<th scope="col">'), width)
+                rows = re.findall(r"<tr>(.*?)</tr>", page.split("<tbody>")[1], re.S)
+                self.assertEqual(len(rows), count)
+                self.assertTrue(all(row.count("<td>") == width for row in rows))
+                # Compare the ordered values without printing personal records on failure.
+                source = (ROOT / "content" / path).read_text().split("<tbody data-clearance-list>")[1]
+                original = re.findall(r"<td\b[^>]*>([^<]*)", source)
+                published = re.findall(r"<td>([^<]*)</td>", page)
+                self.assertTrue([unescape(v).strip() for v in original if unescape(v).strip()] ==
+                                [unescape(v).strip() for v in published if unescape(v).strip()])
+                for href in re.findall(r'href="([^"]+)"', page):
+                    if not href.startswith(("mailto:", "http:", "https:")):
+                        base = self.site if href.startswith("/") else report.parent
+                        self.assertTrue((base / href.lstrip("/")).exists(), href)
+
     def test_track_exports_keep_all_rows(self):
         for page, count in (
             ("2002/YTFResults042702.html", 1081),
