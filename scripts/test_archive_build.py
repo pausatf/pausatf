@@ -1229,6 +1229,26 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("data-archive-header-row=", markup)
                 self.assertNotIn("data-archive-row-header=", markup)
 
+    def test_archive_table_scope_and_spacers(self):
+        for filename, columns, spacers in (
+            ("2004/WS04.html", 10, 0),
+            ("2006/WS06.html", 14, 0),
+            ("2005/rrstandings2005.html", 13, 3),
+            ("umstandings.html", 13, 5),
+            ("2005/officalcalendar.html", 8, 0),
+        ):
+            with self.subTest(filename=filename):
+                markup = (self.site / "data" / filename).read_text(encoding="utf-8")
+                self.assertEqual(markup.count('<th scope="col"'), columns)
+                self.assertEqual(markup.count('<td data-archive-spacer'), spacers)
+                self.assertNotIn("<!-- archive:repeat-race-header", markup)
+
+        calendar = (self.site / "data/2005/officalcalendar.html").read_text(encoding="utf-8")
+        sections = re.findall(r"<tbody>(.*?)</tbody>", calendar, re.S)
+        self.assertEqual(len(sections), 3)
+        for section, label in zip(sections, ("OPEN AND COLLEGIATE", "HIGH SCHOOL", "YOUTH")):
+            self.assertEqual(re.findall(r'<th scope="rowgroup" colspan="8">([^<]+)</th>', section), [label])
+
     def test_index_and_sitemap_include_both_public_paths(self):
         index = Links()
         index.feed((self.site / INDEX).read_text(encoding="utf-8"))
