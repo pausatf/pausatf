@@ -77,6 +77,18 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertIn("PAUSATF Contacts", page)
         self.assertTrue((self.site / "index.html").is_file())
 
+    def test_combined_youth_pages_keep_both_navigation_sections(self):
+        folder = self.site / "data/2007"
+        for name in ("ytfpafield07", "ytfpr61007", "ytfreg14jophotos07", "ytfrelease52407", "ytfrelease52507"):
+            with self.subTest(page=name):
+                page = (folder / f"{name}.html").read_text(encoding="utf-8")
+                sections = re.findall(r'<nav class="archive-links"[^>]*>(.*?)</nav>', page, re.S)
+                self.assertEqual(len(sections), 2)
+                first = "/indexyouth.html" if name == "ytfreg14jophotos07" else "/"
+                for section, home in zip(sections, (first, "/")):
+                    self.assertEqual(re.findall(r'href="([^"]+)"', section), [home, "/data/pacontacts.html"])
+                    self.assertTrue((self.site / home.lstrip("/")).exists())
+
     def test_contact_redirect_and_fallback_use_the_same_https_destination(self):
         page = (self.site / "data/pacontacts.html").read_text(encoding="utf-8")
         destination = "https://www.pausatf.org/pausatf-contacts/"
