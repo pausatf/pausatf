@@ -38,9 +38,9 @@ error() {
 }
 
 # Check for lock file (prevent concurrent runs)
-if [ -f "$LOCK_FILE" ]; then
+if [[ -f "$LOCK_FILE" ]]; then
     pid=$(cat "$LOCK_FILE" 2>/dev/null || echo "")
-    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
         log "Another sync is already running (PID: $pid)"
         exit 0
     else
@@ -62,9 +62,9 @@ command -v git >/dev/null 2>&1 || error "git not found"
 command -v rsync >/dev/null 2>&1 || error "rsync not found"
 
 # Verify directories exist
-[ -d "$LEGACY_DIR" ] || error "Legacy directory not found: $LEGACY_DIR"
-[ -d "$GIT_REPO_PATH" ] || error "Git repository not found: $GIT_REPO_PATH"
-[ -d "$GIT_REPO_PATH/.git" ] || error "Not a git repository: $GIT_REPO_PATH"
+[[ -d "$LEGACY_DIR" ]] || error "Legacy directory not found: $LEGACY_DIR"
+[[ -d "$GIT_REPO_PATH" ]] || error "Git repository not found: $GIT_REPO_PATH"
+[[ -d "$GIT_REPO_PATH/.git" ]] || error "Not a git repository: $GIT_REPO_PATH"
 
 cd "$GIT_REPO_PATH" || error "Failed to cd to git repo"
 
@@ -93,17 +93,17 @@ rsync -av --delete \
     --exclude='*.tmp' \
     "$LEGACY_DIR/" "$GIT_REPO_PATH/" || error "Rsync failed"
 
-# Check if there are changes
-if git diff --quiet && git diff --cached --quiet; then
+git add -A
+if git diff --cached --quiet; then
     log "No changes to commit"
     log "Sync completed (no changes)"
     exit 0
 fi
 
 # Count changes
-files_modified=$(git diff --name-only | wc -l)
-files_added=$(git ls-files --others --exclude-standard | wc -l)
-files_deleted=$(git diff --diff-filter=D --name-only | wc -l)
+files_modified=$(git diff --cached --no-renames --diff-filter=MT --name-only | wc -l)
+files_added=$(git diff --cached --no-renames --diff-filter=A --name-only | wc -l)
+files_deleted=$(git diff --cached --no-renames --diff-filter=D --name-only | wc -l)
 total_changes=$((files_modified + files_added + files_deleted))
 
 log "Changes detected:"
@@ -111,9 +111,6 @@ log "  Modified: $files_modified"
 log "  Added: $files_added"
 log "  Deleted: $files_deleted"
 log "  Total: $total_changes"
-
-# Stage all changes
-git add -A
 
 # Create commit
 log "Creating commit..."

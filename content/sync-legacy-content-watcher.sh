@@ -41,9 +41,9 @@ command -v inotifywait >/dev/null 2>&1 || error "inotifywait not found. Install 
 command -v git >/dev/null 2>&1 || error "git not found"
 
 # Verify directories exist
-[ -d "$LEGACY_DIR" ] || error "Legacy directory not found: $LEGACY_DIR"
-[ -d "$GIT_REPO_PATH" ] || error "Git repository not found: $GIT_REPO_PATH"
-[ -d "$GIT_REPO_PATH/.git" ] || error "Not a git repository: $GIT_REPO_PATH"
+[[ -d "$LEGACY_DIR" ]] || error "Legacy directory not found: $LEGACY_DIR"
+[[ -d "$GIT_REPO_PATH" ]] || error "Git repository not found: $GIT_REPO_PATH"
+[[ -d "$GIT_REPO_PATH/.git" ]] || error "Not a git repository: $GIT_REPO_PATH"
 
 log "Starting legacy content watcher"
 log "Watching: $LEGACY_DIR"
@@ -71,14 +71,11 @@ sync_to_git() {
         --exclude='Thumbs.db' \
         "$LEGACY_DIR/" "$GIT_REPO_PATH/" || error "Rsync failed"
 
-    # Check if there are changes
-    if git diff --quiet && git diff --cached --quiet; then
+    git add -A
+    if git diff --cached --quiet; then
         log "No changes to commit"
         return 0
     fi
-
-    # Stage all changes
-    git add -A
 
     # Create commit
     local changed_files
@@ -102,29 +99,32 @@ Timestamp: $(date '+%Y-%m-%d %H:%M:%S')
     log "Sync completed successfully"
 }
 
-# Debounce mechanism
-last_change_time=0
+# Keep watching during the quiet period and during sync. Only event types
+# travel over this descriptor, so file names cannot split a notification.
+exec {events}< <(exec inotifywait --monitor --recursive --quiet --format '%e' \
+    -e modify,create,delete,move --exclude "$EXCLUDE_PATTERNS" "$LEGACY_DIR")
+monitor_pid=$!
+stop_monitor() {
+    kill "$monitor_pid" 2>/dev/null || true
+    wait "$monitor_pid" 2>/dev/null || true
+}
+trap stop_monitor EXIT
 
-while true; do
-    # Wait for file system events
-    inotifywait -r -e modify,create,delete,move \
-        --exclude "$EXCLUDE_PATTERNS" \
-        "$LEGACY_DIR" 2>/dev/null
-
-    # Record time of change
-    current_time=$(date +%s)
-    last_change_time=$current_time
-
+while IFS= read -r -u "$events" _; do
     log "Detected changes, waiting for quiet period (${DEBOUNCE_SECONDS}s)..."
-
-    # Wait for debounce period
-    sleep "$DEBOUNCE_SECONDS"
-
-    # Check if more changes occurred during wait
-    if [ "$last_change_time" -eq "$current_time" ]; then
-        # No more changes, safe to sync
-        sync_to_git
-    else
-        log "More changes detected during debounce, extending wait..."
-    fi
+    while true; do
+        if IFS= read -r -u "$events" -t "$DEBOUNCE_SECONDS" _; then
+            continue
+        else
+            status=$?
+        fi
+        # Bash read returns a status greater than 128 on timeout. EOF means
+        # the monitor stopped, so let the service manager restart the watcher.
+        if (( status <= 128 )); then
+            error "File monitor stopped during the quiet period"
+        fi
+        break
+    done
+    sync_to_git
 done
+error "File monitor stopped"

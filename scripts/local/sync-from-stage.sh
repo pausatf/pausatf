@@ -20,7 +20,7 @@ database_volume=$("${compose[@]}" config --format json | python3 -c \
 if docker volume inspect "$database_volume" >/dev/null 2>&1; then
   database_container=$("${compose[@]}" ps -q db)
   database_version=""
-  if [ -n "$database_container" ]; then
+  if [[ -n "$database_container" ]]; then
     database_version=$(docker exec "$database_container" sh -c \
       'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb -h127.0.0.1 -uroot -Nse "SELECT VERSION()"')
   fi

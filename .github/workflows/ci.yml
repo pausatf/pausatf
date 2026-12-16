@@ -137,7 +137,7 @@ jobs:
       - name: Run ShellCheck
         uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38  # 2.0.0
         with:
-          scandir: './scripts'
+          scandir: '.'
           severity: warning
           format: gcc
 
@@ -148,14 +148,19 @@ jobs:
     steps:
       - *checkout
 
-      - name: Check bash syntax
+      - name: Check tracked shell scripts
         run: |
-          shopt -s globstar nullglob
-          for script in **/*.sh; do
+          git ls-files -z '*.sh' | while IFS= read -r -d '' script; do
             echo "Checking $script"
-            bash -n "$script"
+            bash -n "$script" || exit 1
           done
-        working-directory: scripts
+      - name: Test the legacy watcher with an offline event stream
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,exec,size=16m,mode=1777 \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            python:3.13-bookworm@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135 \
+            python -B /repo/scripts/tests/legacy_watcher.py
 
   # --- Markdown ---
 
