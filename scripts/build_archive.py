@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 from archive_newsletter import render_newsletter
+from archive_youth_animation import ARCHIVED_ANIMATION
 from archive_youth_typography import YouthTypography
 from archive_editions import render_edition
 from archive_normalize import normalize_page
@@ -155,7 +156,10 @@ def build_archive(destination):
         f"<!-- archive:youth-media {path.stem} -->".encode(): path.read_bytes().rstrip(b"\n")
         for path in (SOURCES / "youth-media").glob("*.html")
     }
-    shared_results = {
+    media[b"<!-- archive:youth-media animation -->"] = ARCHIVED_ANIMATION.encode("ascii")
+    shared_sections = {
+        b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
+        b"<!-- archive:youth-track-social -->": "youth-track-social.html",
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
         b"<!-- archive:empire-open-2006 -->": "empire-open-2006.html",
     }
@@ -178,7 +182,7 @@ def build_archive(destination):
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
             if relative.as_posix() in navigation:
                 data = insert_youth_navigation(data, navigation[relative.as_posix()], relative)
-            for marker, filename in shared_results.items():
+            for marker, filename in shared_sections.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())
             if b"<!-- archive:youth-media" in data:

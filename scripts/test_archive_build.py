@@ -315,6 +315,26 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertIn("archived Flash file", page)
         self.assertEqual(page.count("<img "), 8)
 
+    def test_track_editions_publish_their_own_schedule_and_news(self):
+        for name, schedule, updates, news in [
+            ("yftrackandfield2011", "/data/2011/youth/ytf2011schedresults.html", 39, 23),
+            ("youthtrackandfield2012", "/data/2012/youth/ytfschedresults2012.html", 34, 35),
+        ]:
+            with self.subTest(name=name):
+                page = (self.site / (name + ".html")).read_text(encoding="utf-8")
+                self.assertIn(f'href="{schedule}">Schedule at a Glance', page)
+                self.assertIn('href="/indexyouth.html"', page)
+                self.assertIn("archived Flash file", page)
+                self.assertIn('href="/youth/youth-event-photography/">YOUTH PHOTOS</a>', page)
+                self.assertIn("Stories &amp; Profiles", page)
+                self.assertEqual(page.count('<form name="ccoptin"'), 1)
+                for heading, count in [("Latest Updates", updates), ("Latest News", news)]:
+                    items = page.split(f"<h2>{heading}</h2>", 1)[1].split("</ul>", 1)[0]
+                    self.assertEqual(items.count("<a href="), count)
+                    self.assertNotIn(">Read more", items)
+                for obsolete in ("yahooapis.com", "document.write", "<font", "<!-- archive:"):
+                    self.assertNotIn(obsolete, page)
+
     def test_youth_menu_destinations_stay_local(self):
         for path, destination in [
             ("indexyouth.4.6.2012.html", "indexyouth033009.html"),
