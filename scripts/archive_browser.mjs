@@ -20,6 +20,12 @@ const reports = new Map([
     ['/data/2006/RWteamresults2006.html', 6],
     ['/data/2006/RRMile2006.html', 8],
     ['/data/2007/RRMile2007.html', 28],
+    ['/data/2004/RR8Ks2004.html', 1],
+    ['/data/2005/RR8Ks2005.html', 1],
+    ['/data/2006/RR8Kps2006.html', 2],
+    ['/data/2006/RR8Ks2006.html', 1],
+    ['/data/2007/RR8Ks2007.html', 2],
+    ['/data/2008/RR8KS2008.html', 1],
 ]);
 
 const banners = new Map([
