@@ -617,3 +617,26 @@ a.youth-media:focus-visible {
   font-weight: bold;
   color: #173a58;
 }
+
+.archive-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+}
+
+.archive-links a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  background-color: white;
+  color: #003b80;
+  text-decoration: underline;
+  font: bold 1rem sans-serif;
+}
+
+.archive-links a[href]:focus-visible {
+  outline: 3px solid #003b80;
+  outline-offset: 2px;
+}
