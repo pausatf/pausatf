@@ -754,7 +754,15 @@ class ArchiveBuildTests(unittest.TestCase):
                     depth += -1 if tag == "</div>" else 1
                     self.assertIn(depth, (-1, 0))
                 self.assertEqual(depth, 0)
-                self.assertEqual(page.count("How Wind Assistance Works"), 1)
+                # The headline also names its link in the accessibility tree.
+                text = []
+                parser = HTMLParser()
+                parser.handle_data = text.append
+                parser.feed(page)
+                parser.close()
+                headline = "How Wind Assistance Works in T&F"
+                self.assertEqual("".join(text).count(headline), 1)
+                self.assertEqual(unescape(page).count(f'aria-label="Read More » — {headline}"'), 1)
 
     def test_youth_refund_link_ends_before_the_next_meet(self):
         page = (self.site / "indexyouth.html").read_text(encoding="utf-8")
@@ -774,6 +782,40 @@ class ArchiveBuildTests(unittest.TestCase):
         coaches = (self.site / "yca.html").read_bytes()
         self.assertNotIn(b"MM_reloadPage", coaches)
         self.assertNotIn(b"initializeMenu(", coaches)
+
+    def test_youth_bulletin_badges_and_descriptive_links(self):
+        for page in self.site.glob("indexyouth*.html"):
+            self.assertNotRegex(page.read_bytes(), rb'/images/new(?:2ani)?\.gif', page.name)
+        for edition, is_new in (("indexyouth.5.18.2011", False), ("indexyouth_twitter", True)):
+            page = (self.site / f"{edition}.html").read_text(encoding="utf-8")
+            self.assertNotIn("<font ", page)
+            self.assertEqual(page.count("<strong>New</strong>"), 5)
+            self.assertEqual("<strong>New</strong> Mission Valley Sectional" in page, is_new)
+            self.assertIn('href="/data/2011/youth/MVTC_Results.htm"', page)
+            self.assertIn('href="/data/2011/youth/qualifiedathletes.html"', page)
+            self.assertIn('aria-label="Read More » — Memo to all PAUSATF Coaches"', unescape(page))
+        page = (self.site / "indexyouth.4.21.2014.html").read_text(encoding="utf-8")
+        self.assertIn('Read now; — A "Thank You!" from Big Valley Meet Director Coach E.', unescape(page))
+
+    def test_december_cross_country_links_keep_each_editions_news(self):
+        for edition, badges in (("12.14.2011", 6), ("12012011", 7)):
+            page = (self.site / f"indexyouth.{edition}.html").read_text(encoding="utf-8")
+            links = page.split('<nav aria-labelledby="xc-quick-links">')[1].split("</nav>")[0]
+            self.assertEqual(links.count("<a "), 7)
+            self.assertEqual(links.count("<strong>New</strong>"), 4)
+            self.assertEqual(page.count("<strong>New</strong>"), badges)
+            self.assertNotIn("paxc_quicklinks.jpg", page)
+            self.assertNotIn("<font ", page)
+            self.assertIn("<h2>Latest News</h2>", page)
+            self.assertIn("<h2>Athlete Highlights</h2>", page)
+            self.assertIn("Read More » — Palo Alto XC Results", unescape(page))
+            self.assertEqual("Region 14 XC Championship Recap" in page, edition == "12.14.2011")
+
+    def test_simplot_captions_survive_missing_photos(self):
+        page = (self.site / "indexyouth.alex.html").read_text(encoding="utf-8")
+        self.assertNotIn("/images/simplot_", page)
+        for result in ("Ashton Purvis 60M US#1 7.36", "CATC Mens 4x200 US#3", "ISC Iesha Hardiman 400M Gold (55.8)"):
+            self.assertIn(result, page)
 
     def test_youth_highlights_retain_media_without_flash_players(self):
         for page in self.site.glob("indexyouth*.html"):
