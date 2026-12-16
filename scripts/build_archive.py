@@ -214,6 +214,10 @@ def build_archive(destination):
     }
     shared_sections = {
         b"<!-- archive:biography-banner -->": "biography-banner.html",
+        b"<!-- archive:xc-news-2014-opening -->": "xc-news-2014-opening.html",
+        b"<!-- archive:youth-relay-2008 -->": "youth-relay-2008.html",
+        b"<!-- archive:clearance-list-opening -->": "clearance-list-opening.html",
+        b"<!-- archive:youth-records-2007 -->": "youth-records-2007.html",
         b"<!-- archive:xc-standings-2005 -->": "xc-standings-2005.html",
         b"<!-- archive:ultra-races-2005 -->": "ultra-races-2005.html",
         b"<!-- archive:association-menu-2005 -->": "association-menu-2005.html",

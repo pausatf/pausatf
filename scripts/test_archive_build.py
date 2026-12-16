@@ -1296,6 +1296,32 @@ class ArchiveBuildTests(unittest.TestCase):
                     heat = dict(tables)["midget-girls"]
                     self.assertEqual(heat.count("<tr><td>11</td>"), 2)
 
+    def test_navigation_and_article_layouts_keep_links_without_table_semantics(self):
+        for filename, count, links in (
+            ("sitemap.html", 24, 502),
+            ("data/2006/andrew_osgoodx.html", 2, 1),
+            ("indexxc.html", 1, 182),
+            ("data/2004/2005/coachreports.html", 1, 5),
+        ):
+            with self.subTest(filename=filename):
+                page = (self.site / filename).read_bytes()
+                tables = re.findall(rb"<table\b[^>]*>", page, re.I)
+                self.assertEqual(len(tables), count)
+                for table in tables:
+                    self.assertIn(b'role="presentation"', table)
+                self.assertEqual(len(re.findall(rb"<a\b[^>]*\bhref=", page, re.I)), links)
+
+    def test_mile_results_only_use_presentation_for_section_titles(self):
+        page = (self.site / "data/2007/RRMile2007.html").read_bytes()
+        tables = re.findall(rb"<table\b.*?</table>", page, re.I | re.S)
+        self.assertEqual(len(tables), 14)
+        for table in tables:
+            if b'role="presentation"' in table:
+                self.assertIn(b"Overall with Heat", table)
+                self.assertEqual(len(re.findall(rb"<td\b", table, re.I)), 1)
+            else:
+                self.assertIn(b'<th scope="col"', table)
+
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
             ("data/2001/XCMensStand2001.html", '<th scope="col" data-archive-cell', 65),
