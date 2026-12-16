@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/ytfagegroups.html', 0],
+    ['/data/ytfagegroups2011.html', 0],
     ['/data/2007/ybckchks.html', 1],
     ['/data/2007/ybckchks62007.html', 1],
     ['/data/2008/ybckchks.html', 1],

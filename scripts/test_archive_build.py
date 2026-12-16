@@ -207,6 +207,28 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertIn(name, links.anchors)
             self.assertTrue((schedule.parent / name).is_file())
 
+    def test_youth_age_guides_keep_season_rules_and_events(self):
+        events = []
+        for name, year, births in (
+            ("ytfagegroups2011", 2011, ["2003+*", "2001-2002", "1999-2000", "1997-1998", "1995-1996", "1993-1994**"]),
+            ("ytfagegroups", 2012, ["2004+*", "2002-2003", "2000-2001", "1998-1999", "1996-1997", "1994-1995**"]),
+        ):
+            page = (self.site / "data" / (name + ".html")).read_text()
+            self.assertIn(f"For the calendar year {year}", page)
+            self.assertEqual("Per USATF Rule 300.1" in page, year == 2012)
+            self.assertEqual("beginning at the Pacific Association/Junior Olympic" in page, year == 2011)
+            self.assertIn("This extended eligibility does not apply to cross country events", page)
+            self.assertEqual(page.count('<th scope="col">'), 4)
+            self.assertEqual(page.count('<th scope="row">'), 12)
+            self.assertNotIn("<td scope=", page)
+            self.assertIn('<th scope="row">*Sub Bantams</th><td>2000 meters</td>', page)
+            self.assertIn('<th scope="row">Bantams</th><td>3000 meters</td>', page)
+            distances = [f"{km}000 meters" for km in (2, 3, 3, 4, 5, 5)]
+            self.assertEqual(re.findall(r"<td>([^<]+)</td>", page), births + distances)
+            self.assertEqual(page.count("<h3>"), 6)
+            events.append(page.split("<h3>", 1)[1].split('<h2 id="cross-country">')[0])
+        self.assertEqual(events[0], events[1])
+
     def test_junior_olympics_editions_share_all_results_and_link_to_each_division(self):
         pages = ["ytfperflista.html", "ytfperflistb.html", "data/2008/ytfperflist.html"]
         results = []
