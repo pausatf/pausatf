@@ -121,12 +121,14 @@ Template Name: Contact Page
 
 									<div id="et_contact_right">
 										<p class="clearfix">
-											<?php
-												esc_html_e('Captcha: ','TheSource');
-												echo '<br/>';
-												echo esc_attr($et_first_digit) . ' + ' . esc_attr($et_second_digit) . ' = ';
-											?>
-											<input type="text" name="et_contact_captcha" value="<?php if ( isset($_POST['et_contact_captcha']) ) echo esc_attr($_POST['et_contact_captcha']); ?>" id="et_contact_captcha" class="input" size="2" />
+											<label for="et_contact_captcha">
+												<?php
+													esc_html_e('Captcha: ','TheSource');
+													echo '<br/>';
+													echo esc_attr($et_first_digit) . ' + ' . esc_attr($et_second_digit) . ' = ';
+												?>
+												<input type="text" name="et_contact_captcha" value="<?php if ( isset($_POST['et_contact_captcha']) ) echo esc_attr($_POST['et_contact_captcha']); ?>" id="et_contact_captcha" class="input" size="2" />
+											</label>
 										</p>
 									</div> <!-- #et_contact_right -->
 
@@ -139,7 +141,7 @@ Template Name: Contact Page
 
 									<input type="hidden" name="et_contactform_submit" value="et_contact_proccess" />
 
-									<input type="reset" id="et_contact_reset" value="<?php esc_attr_e('Reset','TheSource'); ?>" />
+									<button type="reset" id="et_contact_reset"><?php esc_html_e( 'Reset', 'TheSource' ); ?></button>
 									<input class="et_contact_submit" type="submit" value="<?php esc_attr_e('Submit','TheSource'); ?>" id="et_contact_submit" />
 
 									<?php wp_nonce_field( 'et-contact-form-submit', '_wpnonce-et-contact-form-submitted' ); ?>

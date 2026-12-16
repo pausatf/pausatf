@@ -518,7 +518,11 @@ if ( ! function_exists( 'et_build_epanel' ) ) {
 
 														<?php for ( $colorpicker_index = 1; $colorpicker_index <= $items_amount; $colorpicker_index++ ) { ?>
 																<div class="colorpalette-colorpicker" data-index="<?php echo esc_attr( $colorpicker_index ); ?>">
-																	<input data-index="<?php echo esc_attr( $colorpicker_index ); ?>" type="text" class="input-colorpalette-colorpicker" data-alpha="true" />
+																	<?php $picker_id = wp_unique_id( 'et-palette-color-' ); ?>
+																	<label class="screen-reader-text" for="<?php echo esc_attr( $picker_id ); ?>">
+																		<?php printf( esc_html__( 'Palette color %d', $themename ), (int) $colorpicker_index ); ?>
+																	</label>
+																	<input id="<?php echo esc_attr( $picker_id ); ?>" data-index="<?php echo esc_attr( $colorpicker_index ); ?>" type="text" class="input-colorpalette-colorpicker" data-alpha="true" />
 																</div>
 														<?php } ?>
 
