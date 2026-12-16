@@ -4,6 +4,12 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/RRIndividualPayouts2013.html', 1],
+    ['/data/2004/2005/XCTeamPayouts2005.html', 1],
+    ['/data/2005/XCTeamPayouts2005.html', 1],
+    ['/data/2007/RRTeamPayouts2007.html', 1],
+    ['/data/2008/RRTeamPayouts2007.html', 0],
+    ['/data/XCTeamPayouts2010.html', 1],
     ['/data/yrules09.html', 0],
     ['/data/youthop4.1.09.html', 0],
     ['/data/2008/ytfPAC2008info.html', 4],
@@ -91,6 +97,7 @@ async function serveArchive(page) {
     const assets = new Map([
         ['/legacy-archive.css', 'text/css'],
         ['/index2009b.css', 'text/css'],
+        ['/data/2008/Logopage2.jpg', 'image/jpeg'],
         ['/data/2003/HeaderXC.gif', 'image/gif'],
         ['/data/2003/teamusa.jpg', 'image/jpeg'],
         ['/data/2008/USATFvert.gif', 'image/gif'],
