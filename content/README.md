@@ -56,6 +56,13 @@ The banner for `data/test-pausatf.html` comes from
 The five original Yahoo example images returned 404. The tab demo at
 `data/test5.html` uses existing youth archive photos in their place.
 
+The three 2011 articles linked from `news.html` and the Junior Olympic
+cross-country photo come from `backups/legacy/public_html/` at `167099bc`.
+The photo now lives under `data/2006/` so the archive can serve it directly.
+The articles omit the tracking scripts and pixels. The officials notice and
+the cross-country schedule give different locations for the Tamalpa race.
+Each retains its original wording. The nomination form returned 404.
+
 ### Main Directories
 
 - **`data/`** - Historical race results, event schedules, and meet information organized by year (2006-2025)
