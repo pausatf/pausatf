@@ -2168,6 +2168,8 @@ class ET_Core_Portability {
 	 * @since 2.7.0
 	 */
 	public function modal() {
+		$export_id = wp_unique_id( 'et-export-name-' );
+		$import_id = wp_unique_id( 'et-import-file-' );
 		$export_url = add_query_arg( array(
 			'et_core_portability' => true,
 			'context'             => $this->instance->context,
@@ -2192,9 +2194,9 @@ class ET_Core_Portability {
 					<div id="et-core-portability-export">
 						<div class="et-core-modal-content">
 							<?php printf( esc_html__( 'Exporting your %s will create a JSON file that can be imported into a different website.', ET_CORE_TEXTDOMAIN ), esc_html( $this->instance->name ) ); ?>
-							<h3><?php esc_html_e( 'Export File Name', ET_CORE_TEXTDOMAIN ); ?></h3>
+							<h3><label for="<?php echo esc_attr( $export_id ); ?>"><?php esc_html_e( 'Export File Name', ET_CORE_TEXTDOMAIN ); ?></label></h3>
 							<form class="et-core-portability-export-form">
-								<input type="text" name="" value="<?php echo esc_attr( $this->instance->name ); ?>">
+								<input id="<?php echo esc_attr( $export_id ); ?>" type="text" name="" value="<?php echo esc_attr( $this->instance->name ); ?>">
 								<?php if ( 'post_type' === $this->instance->type ) : ?>
 									<div class="et-core-clearfix"></div>
 									<label><input type="checkbox" name="et-core-portability-posts" <?php echo $is_etdev_plugin_activated ? 'checked' : ''; ?> /><?php esc_html_e( 'Only export selected items', ET_CORE_TEXTDOMAIN ); ?></label>
@@ -2217,11 +2219,11 @@ class ET_Core_Portability {
 							<?php else : ?>
 								<?php printf( esc_html__( 'Importing a previously-exported %s file will overwrite all current data. Please proceed with caution!', ET_CORE_TEXTDOMAIN ), esc_html( $this->instance->name ) ); ?>
 							<?php endif; ?>
-							<h3><?php esc_html_e( 'Select File To Import', ET_CORE_TEXTDOMAIN ); ?></h3>
+							<h3><label for="<?php echo esc_attr( $import_id ); ?>"><?php esc_html_e( 'Select File To Import', ET_CORE_TEXTDOMAIN ); ?></label></h3>
 							<form class="et-core-portability-import-form">
 								<span class="et-core-portability-import-placeholder"><?php esc_html_e( 'No File Selected', ET_CORE_TEXTDOMAIN ); ?></span>
 								<button class="et-core-button"><?php esc_html_e( 'Choose File', ET_CORE_TEXTDOMAIN ); ?></button>
-								<input type="file">
+								<input id="<?php echo esc_attr( $import_id ); ?>" type="file">
 								<div class="et-core-clearfix"></div>
 								<?php if ( 'post_type' !== $this->instance->type ) : ?>
 									<label><input type="checkbox" name="et-core-portability-import-backup" /><?php esc_html_e( 'Download backup before importing', ET_CORE_TEXTDOMAIN ); ?></label>

@@ -42,7 +42,7 @@ Template Name: Search Page
 
 						<div id="et-search">
 							<div id="et-search-inner" class="clearfix">
-								<p id="et-search-title"><span><?php esc_html_e('search this website','TheSource'); ?></span></p>
+								<p id="et-search-title"><span><label for="et-searchinput"><?php esc_html_e('search this website','TheSource'); ?></label></span></p>
 								<form action="<?php echo esc_url( home_url() ); ?>" method="get" id="et_search_form">
 									<div id="et-search-left">
 										<p id="et-search-word"><input type="text" id="et-searchinput" name="s" value="<?php esc_attr_e('search this site...','TheSource'); ?>" /></p>
@@ -50,6 +50,7 @@ Template Name: Search Page
 										<p id="et_choose_posts"><label><input type="checkbox" id="et-inc-posts" name="et-inc-posts" /> <?php esc_html_e('Posts','TheSource'); ?></label></p>
 										<p id="et_choose_pages"><label><input type="checkbox" id="et-inc-pages" name="et-inc-pages" /> <?php esc_html_e('Pages','TheSource'); ?></label></p>
 										<p id="et_choose_date">
+											<label class="et-form-label" for="et-month-choice"><?php esc_html_e( 'Select a month', 'TheSource' ); ?></label>
 											<select id="et-month-choice" name="et-month-choice">
 												<option value="no-choice"><?php esc_html_e('Select a month','TheSource'); ?></option>
 												<?php
@@ -71,7 +72,10 @@ Template Name: Search Page
 											</select>
 										</p>
 
-										<p id="et_choose_cat"><?php wp_dropdown_categories('show_option_all=Choose a Category&show_count=1&hierarchical=1&id=et-cat&name=et-cat'); ?></p>
+										<p id="et_choose_cat">
+											<label class="et-form-label" for="et-cat"><?php esc_html_e( 'Choose a Category', 'TheSource' ); ?></label>
+											<?php wp_dropdown_categories('show_option_all=Choose a Category&show_count=1&hierarchical=1&id=et-cat&name=et-cat'); ?>
+										</p>
 									</div> <!-- #et-search-left -->
 
 									<div id="et-search-right">

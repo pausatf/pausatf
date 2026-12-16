@@ -78,9 +78,10 @@
 					<!-- Start Searchbox -->
 					<div id="search-form">
 						<form method="get" id="searchform1" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+							<label class="et-form-label" for="searchinput"><?php esc_html_e( 'Search this site', 'TheSource' ); ?></label>
 							<input type="text" value="<?php esc_attr_e('search...','TheSource'); ?>" name="s" id="searchinput" />
 
-							<input type="image" src="<?php echo get_template_directory_uri(); ?>/images/<?php echo esc_attr($colorSchemePath); ?>search_btn.png" id="searchsubmit" />
+							<input type="image" src="<?php echo get_template_directory_uri(); ?>/images/<?php echo esc_attr($colorSchemePath); ?>search_btn.png" id="searchsubmit" alt="<?php esc_attr_e( 'Search', 'TheSource' ); ?>" />
 						</form>
 					</div>
 				<!-- End Searchbox -->
