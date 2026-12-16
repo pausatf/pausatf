@@ -4,12 +4,12 @@ from archive_table_headers import render_table_headers, repeat_race_header
 
 
 class PrintedFormHeadersTests(unittest.TestCase):
-    def test_publish_role_column_preserving_printed_form_cells(self):
-        row = '<tr><td>•</td><td width="120"><b>Finish line</b></td><td>10</td></tr>'
+    def test_publish_team_column_preserving_printed_form_cells(self):
+        row = '<tr><td>•</td><td width="120"><b>Team A</b></td><td>10</td></tr>'
         empty = '<tr><td></td><td>---</td><td></td></tr>'
         source = "<table>" + row + empty + "</table>"
         expected = row.replace('<td width=', '<th data-archive-cell scope="row" width=').replace('</b></td>', '</b></th>')
-        self.assertEqual(render_table_headers(source, "data/2006/YTFVolunteers2006.html"),
+        self.assertEqual(render_table_headers(source, "data/2005/RWteamresults2005.html"),
                          "<table>" + expected + empty + "</table>")
         self.assertEqual(render_table_headers(source), source)
 

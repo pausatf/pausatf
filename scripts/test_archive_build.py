@@ -904,7 +904,6 @@ class ArchiveBuildTests(unittest.TestCase):
         for page, count in (
             ("2002/YTFResults042702.html", 1081),
             ("2003/YTF042603R.html", 1032),
-            ("2006/YTFVolunteers2006.html", 222),
             ("2008/tfgppoints6.28.08.html", 248),  # 247 original rows plus the new header.
         ):
             with self.subTest(page=page):
@@ -912,6 +911,23 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r"<tr\b", markup, re.IGNORECASE)), count)
                 self.assertNotIn("<!-- archive-rows:", markup)
                 self.assertNotIn("data-archive-header-row=", markup)
+
+    def test_volunteer_roster_keeps_assignments_in_their_printed_groups(self):
+        page = (self.site / "data/2006/YTFVolunteers2006.html").read_text(encoding="utf-8")
+        tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        counts = [10, 22, 9, 20, 7, 10, 23, 9, 21, 7, 12, 7, 11, 23, 10, 21]
+        self.assertEqual(len(tables), len(counts))
+        self.assertEqual(page.count('href="mailto:'), 8)
+        self.assertEqual(len(set(key for key, _ in tables)), len(tables))
+        self.assertEqual(page.count('<th scope="row">'), 221)
+        self.assertEqual(page.count("<tr><td></td><td></td><td></td></tr>"), 1)
+        for (key, table), count in zip(tables, counts):
+            with self.subTest(section=key):
+                self.assertIn(f'<h3 id="{key}">', page)
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', table),
+                                 ["Position", "Slots needed", "Volunteers or team"])
+                self.assertEqual(table.split("<tbody>")[1].count("<tr>"), count)
 
     def check_race_table(self, page, key, table, count, columns):
         self.assertIn(f'<h2 id="{key}">', page)
@@ -1554,7 +1570,6 @@ class ArchiveBuildTests(unittest.TestCase):
             ("data/2008/RR8KS2008.html", '<th scope="col" data-archive-cell', 56),
             ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
             ("data/2005/RWteamresults2005.html", '<th data-archive-cell scope="row"', 64),
-            ("data/2006/YTFVolunteers2006.html", '<th data-archive-cell scope="row"', 221),
         ]
         for filename, header, count in cases:
             with self.subTest(filename=filename):
