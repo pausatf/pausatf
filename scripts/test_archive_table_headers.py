@@ -1,6 +1,6 @@
 import unittest
 
-from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers
+from archive_table_headers import CROSS_COUNTRY_HEAT_SHEETS, render_table_headers, repeat_race_header
 
 
 class PrintedFormHeadersTests(unittest.TestCase):
@@ -20,6 +20,18 @@ class PrintedFormHeadersTests(unittest.TestCase):
             row = f'<tr data-archive-header-row="{style}">{empty}{name}</tr>'
             self.assertEqual(render_table_headers('<table>' + row + '</table>'),
                              '<table><tr>' + empty + opening + 'Athlete</th></tr></table>')
+
+    def test_race_page_breaks_reuse_the_first_row_only_inside_the_table(self):
+        marker = "<!-- archive:repeat-race-header -->"
+        header = '<TR><th scope="col">Runner</th><th scope="col">Time</th></TR>'
+        row = "<tr><td>Sample</td><td>19:30</td></tr>"
+        page = f"<TABLE>\n{header}{row}{marker}{row}{marker}</TABLE>"
+        self.assertEqual(repeat_race_header(page), page.replace(marker, header))
+        body = page.replace("<TABLE>", "<TABLE><tbody>").replace("</TABLE>", "</tbody></TABLE>")
+        self.assertEqual(repeat_race_header(body), body.replace(marker, header))
+        for invalid in (page + marker, page + page, page.replace(header, row), page.replace(header, marker)):
+            with self.subTest(page=invalid), self.assertRaises(ValueError):
+                repeat_race_header(invalid)
 
     def test_heat_sheets_require_all_ten_complete_headings(self):
         heading = "<tr><td>Place</td><td>Name</td><td>Team</td><td>Time</td></tr>"
