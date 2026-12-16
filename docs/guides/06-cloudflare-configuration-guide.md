@@ -18,7 +18,7 @@
 7. [Speed Optimization](#speed-optimization)
 8. [Security Settings](#security-settings)
 9. [API Management](#api-management)
-10. [Monitoring & Analytics](#monitoring--analytics)
+10. [Monitoring and Analytics](#monitoring-and-analytics)
 11. [Migration-Specific Settings](#migration-specific-settings)
 
 ---
@@ -937,7 +937,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
 
 ---
 
-## MONITORING & ANALYTICS
+## MONITORING AND ANALYTICS
 
 ### Analytics Dashboard
 
