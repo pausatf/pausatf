@@ -67,8 +67,10 @@ Store securely in password manager:
 
 | Credential | Purpose | Location |
 |------------|---------|----------|
-| **DO_TOKEN** | DigitalOcean API | GitHub secret |
-| **DO_PROD_DROPLET_ID** | Optional production droplet ID override for nightly snapshots. If unset or inaccessible, the workflow resolves `pausatf-prod` by name. | GitHub Actions secret (optional) |
+| **DO_MONITOR_TOKEN** | Read Droplet and snapshot inventory for freshness checks. | GitHub Actions secret |
+| **DO_SNAPSHOT_TOKEN** | Create and rotate weekly snapshots. | GitHub Actions secret |
+| **DO_TOKEN** | Fallback when the corresponding dedicated token is absent. | GitHub Actions secret |
+| **DO_PROD_DROPLET_ID**, **DO_STAGE_DROPLET_ID** | Optional cross-checks. Each workflow selects the unique configured Droplet by name and warns on a stale ID. | GitHub Actions secrets (optional) |
 | **CLOUDFLARE_API_TOKEN** | Cloudflare API | GitHub secret |
 | **PROD_SSH_PRIVATE_KEY** | Production SSH | GitHub secret / local |
 | **SPACES_ACCESS_KEY_ID** | Terraform state backend | GitHub secret |
@@ -81,10 +83,9 @@ Store securely in password manager:
 **Automated backups:**
 
 1. **DigitalOcean Snapshots**
-   - Workflow: `.github/workflows/do-nightly-snapshot.yml`
-   - Frequency: Daily through `.github/workflows/do-nightly-snapshot.yml`
-   - Retention: Seven snapshots managed by the workflow
-   - Recovery Time: Typically 10-15 minutes to create a droplet from a snapshot, plus DNS and validation
+   - Production runs Sundays at 10:00 UTC and keeps four snapshots.
+   - Staging runs Sundays at 11:00 UTC and keeps two snapshots.
+   - [Verify the recovery point](#verify-weekly-snapshots) before provisioning a replacement. Check native Droplet backups separately if you need a more recent image.
 
 2. **WordPress Inventory**
    - Playbook: `ansible/playbooks/capture-wp-inventory.yml`
@@ -107,6 +108,40 @@ Store securely in password manager:
 5. **Static Upload Versioning**
    - WordPress uploads live in the versioned `pausatf-static` Spaces bucket
    - Noncurrent object versions are retained for 60 days; versioning is not an independent copy and does not replace a recovery backup
+
+### Verify weekly snapshots
+
+Use the [snapshot policy](../../config/digitalocean.json) to identify each Droplet and its snapshot prefix.
+The production workflow still uses the filename `do-nightly-snapshot.yml` and the prefix `prod-nightly`.
+Both weekly workflows rotate by count. An extra manual run can displace an older recovery point.
+
+The [freshness check](../../.github/workflows/do-snapshot-health.yml) runs daily at 13:23 UTC.
+At 13:00 UTC on Sunday, the required window advances to the start of that Sunday.
+Before the cutoff, the previous Sunday still counts. A qualifying snapshot must match the
+Droplet ID and naming pattern, have a positive size and be available in the Droplet’s region.
+
+Inspect the latest run and confirm that the **Check both backup schedules** step passed.
+Check the run date against the most recent Sunday cutoff.
+
+```bash
+gh run list -R pausatf/pausatf --workflow do-snapshot-health.yml --branch main --limit 1 --json databaseId,createdAt,status,conclusion
+gh run view RUN_ID -R pausatf/pausatf --verbose
+```
+
+If the result is stale, rerun the read-only check and inspect the new run.
+
+```bash
+gh workflow run do-snapshot-health.yml -R pausatf/pausatf --ref main
+```
+
+If the check fails, compare the latest production and staging workflow logs with the snapshot
+inventory. Check the target, region, size and creation time before selecting a recovery point.
+Preserve existing copies while investigating. Get approval before creating a billable resource
+or changing production.
+
+A passing check proves inventory freshness only. Verify the database backup separately.
+Record the selected snapshot ID, creation time in UTC and the outcome of an isolated restore
+before claiming that the recovery point works.
 
 ### On-Demand Backups
 
@@ -141,44 +176,39 @@ ls -lh backups/migration-YYYYMMDD-HHMMSS/
 - Website down (502/503 errors)
 - DigitalOcean console shows droplet offline
 
-**Recovery Path: Restore from Snapshot (Fastest - 15 minutes)**
+#### Restore from a Droplet snapshot
+
+[Verify the recovery point](#verify-weekly-snapshots). Inspect the chosen snapshot’s source
+Droplet ID, available regions and minimum disk size. Select a compatible size in a listed
+region and confirm the intended network before creating a replacement.
 
 ```bash
-# Step 1: Verify the issue
 doctl compute droplet get REDACTED_DROPLET_ID
-
-# Step 2: List available snapshots
-doctl compute droplet-action list REDACTED_DROPLET_ID | grep snapshot
-doctl compute snapshot list
-
-# Step 3: Create new droplet from latest snapshot
-doctl compute droplet create pausatf-prod-restore \
-  --image SNAPSHOT_ID \
-  --size s-4vcpu-8gb \
-  --region sfo3 \
-  --ssh-keys YOUR_SSH_KEY_ID \
-  --enable-backups
-
-# Step 4: Get new IP
-NEW_IP=$(doctl compute droplet get pausatf-prod-restore --format PublicIPv4 --no-header)
-echo "New IP: $NEW_IP"
-
-# Step 5: Update DNS
-# Via Cloudflare dashboard or:
-# terraform/environments/production - update IP and apply
-
-# Step 6: Verify
-curl -I http://$NEW_IP/
-ssh root@$NEW_IP 'systemctl status apache2 mysql'
-
-# Step 7: Test WordPress
-curl -I https://www.pausatf.org/
-
-# Step 8: Update inventory
-# ansible/inventory/hosts.yml - update ansible_host
+doctl compute snapshot list --resource droplet
+doctl compute snapshot get SNAPSHOT_ID --output json
 ```
 
-**Recovery Path: Restore from Migration Backup (Comprehensive - 2 hours)**
+Obtain approval for the replacement and its backups. Substitute the verified values below
+and record the returned Droplet ID. If creation times out, check the inventory before retrying.
+
+```bash
+doctl compute droplet create pausatf-prod-restore \
+  --image SNAPSHOT_ID \
+  --size COMPATIBLE_SIZE_SLUG \
+  --region VERIFIED_REGION_SLUG \
+  --vpc-uuid APPROVED_VPC_UUID \
+  --ssh-keys YOUR_SSH_KEY_ID \
+  --enable-backups --wait
+
+doctl compute droplet get NEW_DROPLET_ID
+```
+
+Validate the restored application, database target and TLS before directing traffic to
+the replacement. With production approval, update the Cloudflare DNS record through
+`terraform/environments/production`, verify `https://www.pausatf.org/` and update the
+Ansible inventory. Retain the previous recovery point until validation is complete.
+
+#### Restore from a migration backup
 
 If snapshot is unavailable or corrupted:
 
@@ -642,14 +672,24 @@ Contact: Thomas Vincent (@somethingwithproof)
 
 ### Quarterly DR Drill
 
+The [recovery workflow](../../.github/workflows/do-restore-drill.yml) tests synthetic encrypted
+MySQL and legacy files in Docker. Check the individual jobs. The billable Droplet rehearsal
+requires a separate approved dispatch on `main`. Neither job restores production data.
+
+For a snapshot rehearsal, use a verified region and compatible disk size. Isolate the copy
+from production databases, outbound email and scheduled tasks before it boots. Record the
+test Droplet ID from creation. Use an encrypted connection to validate the isolated copy
+and verify the recovered data. After the drill, match the recorded ID to the test resource,
+remove only that resource and confirm the ID is absent from inventory.
+
 **Schedule:** First Saturday of every quarter
 
 **Procedure:**
 
 ```bash
 # Q1 Drill: Snapshot Recovery
-# 1. Take snapshot
-# 2. Create test droplet from snapshot
+# 1. Verify an existing snapshot and get approval for the drill
+# 2. Create an isolated test Droplet from that snapshot
 # 3. Verify functionality
 # 4. Document time taken
 # 5. Destroy test droplet
