@@ -133,6 +133,20 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertEqual(len(team_list), 1)
         self.assertEqual(re.findall(r"<li>([^<]+)</li>", team_list[0]), ["MEN", "WOMEN", "MIXED"])
 
+    def test_biography_indexes_publish_column_headers(self):
+        expected_header = (
+            '<th data-archive-cell scope="col">Name</th>'
+            '<th data-archive-cell scope="col">Date Bio<br>Entered</th>'
+        )
+        for path, count in (
+            ("BioMW.html", 1),
+            ("BioOM.html", 1),
+            ("BioSMW.html", 2),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                self.assertEqual(page.count(expected_header), count)
+
     def test_coach_directory_has_presentation_layout_and_column_headers(self):
         page = (self.site / "data/coachlist06.html").read_text(encoding="utf-8")
         source = (ROOT / "content/data/coachlist06.html").read_text(encoding="utf-8")
