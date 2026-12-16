@@ -234,7 +234,7 @@ def build_archive(destination):
         b"<!-- archive:youth-livescan-2008 -->": "youth-livescan-2008.html",
         **{f"<!-- archive:youth-{name} -->".encode(): f"youth-{name}.html"
            for name in (
-               "bulletin", "page-styles", "page-opening", "masthead-end", "jo-2011", "march-meets",
+               "story-navigation", "bulletin", "page-styles", "page-opening", "masthead-end", "jo-2011", "march-meets",
                "article-header", "article-links", "article-panel", "xc-opening", "xc-2011", "xc-schedule",
                "sacramento-intro", "program-intro", "spring-intro", "sacramento-logo", "sacramento-link",
                "simplot-profile", "coach-thanks", "summer-social", "track-july", "cross-fall",
