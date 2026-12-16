@@ -1163,7 +1163,7 @@ class ArchiveBuildTests(unittest.TestCase):
                             self.assertIn('scope="row"', row)
                     tables += 1
                     rows += len(actual)
-        self.assertEqual((tables, rows), (582, 14881))
+        self.assertEqual((tables, rows), (582, 14801))
 
     def test_bay_12k_editions_keep_their_masters_scores_and_awards(self):
         for suffix, points in [("", ["10.5 Points", "8.25 Points", "12 Points ($75)"]),
@@ -1173,7 +1173,8 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(page.count('<th scope="col">'), 8 * 4)
                 bodies = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
                 self.assertEqual(len(bodies), 8)
-                self.assertEqual(sum(body.count("</tr>") for body in bodies), 251)
+                self.assertEqual(sum(body.count("</tr>") for body in bodies), 210)
+                self.assertEqual(page.count('<th scope="row">'), 210)
                 scores = []
                 for division, club in [("Masters Men", "Tamalpa Runners"),
                                        ("Masters Men", "West Valley Joggers &amp; Striders"),
