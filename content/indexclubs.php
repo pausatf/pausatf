@@ -5333,7 +5333,6 @@ Marc Lund 650-966-1511
 
 <div class="post2">
 
-<h2 class="title"></h2>
 
 <p class="byline"><small> </small></p>
 
@@ -5365,7 +5364,6 @@ Marc Lund 650-966-1511
 
 					<li>
 
-					<h2></h2>
 
 </li>
 
