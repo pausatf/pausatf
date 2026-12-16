@@ -1,0 +1,47 @@
+{
+  "women": [
+    ["1", "Susan Armenta, 33", "Wolf Pack Int'l", "56:47", "10"],
+    ["2", "Nicolle Goldman, 47", "SRW", "1.03:04", "9"],
+    ["3", "Vickie Cady, 48", "MPWWWC", "1.03:35", "8"],
+    ["4", "Karen Stoyanowski, 51", "SRW", "1.05:16", "7"],
+    ["5", "Louise Walters, 66", "SRW", "1.05:19", "6"],
+    ["6", "Hansi Rigney, 64", "MPWWWC", "1.05:36", "5"],
+    ["7", "Andre Enos, 37", "PRO", "1.09:12", "4"],
+    ["8", "Marge Garnero, 65", "MPWWWC", "1.10:00", "3"],
+    ["9", "Helen Storrs, 40", "SRW", "1.21:07", "2"],
+    ["10", "Marilyn McLoughlin, 60", "SCTC", "1.36:30", "1"],
+    ["", "Renee Nell, 37", "MPWWWC", "1.15:23", "No USATF"]
+  ],
+  "men": [
+    ["1", "Mike Counts, 54", "SRW", "56:14", "10"],
+    ["2", "Alex Price, 24", "PRO", "58:51", "9"],
+    ["3", "Joe Berendt, 51", "SRW", "58:59", "8"],
+    ["4", "Lance Wright, 58", "MPWWWC", "1.06:33", "7"],
+    ["5", "Stu Kinney, 66", "GGRW", "1.08:57", "6"],
+    ["6", "Dick Petruzzi, 73", "PRO", "1.10:32", "5"],
+    ["7", "Joe Anderson, 67", "SCTC", "1.11:32", "4"],
+    ["8", "John Mullane, 68", "SCTC", "1.12:37", "3"],
+    ["", "Quang Than, 51", "MPWWWC", "1.05:15", "Not a PA Member"],
+    ["", "Rich Hansen, 80", "GGRW", "1.26:32", "No USATF"]
+  ],
+  "graded": [
+    ["1", "Louise Walters, 66", "85.51%", "10"],
+    ["2", "Hansi Rigney, 64", "83.28%", "9"],
+    ["3", "Marge Garnero, 65", "78.90%", "8"],
+    ["4", "Mike Counts, 54", "78.87%", "7"],
+    ["5", "Dick Petruzzi, 73", "76.16%", "6"],
+    ["6", "Susan Armenta, 33", "73.99%", "5"],
+    ["7", "Vickie Cady, 48", "73.79%", "4"],
+    ["8", "Nicolle Goldman, 47", "73.78%", "3"],
+    ["9", "Karen Stoyanowski, 51", "73.75%", "2"],
+    ["10", "Joe Berendt, 51", "73.35%", "1"],
+    ["11", "Stu Kinney, 66", "72.03%", "1"],
+    ["12", "Joe Anderson, 67", "70.18%", "1"],
+    ["13", "John Mullane, 68", "69.89%", "1"],
+    ["14", "Lance Wright, 58", "69.05%", "1"],
+    ["15", "Alex Price, 24", "64.63%", "1"],
+    ["16", "Andre Enos, 37", "62.36%", "1"],
+    ["17", "Helen Storrs, 40", "54.35%", "1"],
+    ["18", "Marilyn McLoughlin, 60", "54.27%", "1"]
+  ]
+}

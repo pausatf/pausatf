@@ -185,6 +185,36 @@ def render_team_results(text, relative, sources):
     return text
 
 
+def racewalk_results(relative, sources):
+    """Keep printed places, including unranked finishers and membership notes."""
+    records = sources / "tables/racewalk-2006" / (relative.stem + ".json")
+    results = json.loads(records.read_bytes())
+    divisions = {"women": "Women's Overall", "men": "Men's Overall", "graded": "Age Graded Results"}
+    links = [f'<a href="#{key}">{label}</a>' for key, label in divisions.items()]
+    output = ['<nav aria-label="Race results">' + " | ".join(links) + "</nav>"]
+    for key, label in divisions.items():
+        metrics = ("Age %",) if key == "graded" else ("Team", "Time")
+        columns = ("Place", "Name/Age", *metrics, "Points")
+        headers = "".join(f'<th scope="col">{name}</th>' for name in columns)
+        output.extend((
+            f'<h2 id="{key}">{label}</h2>',
+            f'<div class="race-scroll" role="region" aria-labelledby="{key}">',
+            f'<table aria-labelledby="{key}">',
+            f'<thead><tr>{headers}</tr></thead>',
+            '<tbody>',
+        ))
+        for row in results[key]:
+            if len(row) != len(columns):
+                raise ValueError(f"Unexpected {key} result width in {relative}")
+            place, athlete, *values, points = map(html.escape, row)
+            scores = "".join(f"<td>{value}</td>" for value in values)
+            if points.isdigit():
+                points = f'<span class="walk-points">{points}</span>'
+            output.append(f'<tr><td>{place}</td><th scope="row">{athlete}</th>{scores}<td>{points}</td></tr>')
+        output.append("</tbody></table></div>")
+    return "\n".join(output)
+
+
 def render_road_points(text, sources):
     if "<!-- archive:road-points-nav -->" in text:
         text = text.replace("<!-- archive:road-points-nav -->", division_navigation(text, "road-points"))

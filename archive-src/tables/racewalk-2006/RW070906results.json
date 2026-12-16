@@ -1,0 +1,47 @@
+{
+  "women": [
+    ["1", "Nicolle Goldman, 47", "SRW", "8:58", "10"],
+    ["2", "Karen Stoyanowski, 51", "SRW", "9:26", "9"],
+    ["3", "Kelly Grogan, 23", "Unattached", "9:34", "8"],
+    ["4", "Louise Walters, 66", "SRW", "9:43", "7"],
+    ["5", "Andree Enos, 36", "PRO", "9:48", "6"],
+    ["6", "Doris Cassels, 66", "MRW", "10:12", "5"],
+    ["7", "Terri Brothers, 49", "PRO", "10:16", "4"],
+    ["8", "Natalie Dejarlais, 48", "MRW", "10:35", "3"],
+    ["9", "Beth Price, 54", "PRO", "10:58", "2"],
+    ["10", "Helen Storrs, 40", "SRW", "11:36", "1"]
+  ],
+  "men": [
+    ["1", "Kevin Killingsworth, 50", "MRW", "7:.57", "10"],
+    ["2", "Alex Price, 24", "PRO", "8:22", "9"],
+    ["3", "Ted Moore, 67", "PRO", "8:25", "8"],
+    ["4", "Joe Berendt, 50", "SRW", "8:26", "7"],
+    ["5", "James Beckett, 67", "MRW", "8:28", "6"],
+    ["6", "Jack Bray, 73", "MRW", "8:36", "5"],
+    ["7", "Dick Petruzzi, 73", "PRO", "9:50", "4"],
+    ["8", "Jon Price, 56", "PRO", "9:56", "3"],
+    ["9", "Stu Kinney, 66", "GGRW", "10:13", "2"],
+    ["10", "Garland Murphy, 58", "Non-USATF", "11:17", "0"]
+  ],
+  "graded": [
+    ["1", "Jack Bray, 73", "92.64%", "10"],
+    ["2", "Ted Moore, 67", "88.51%", "9"],
+    ["3", "James Beckett, 67", "87.99%", "8"],
+    ["4", "Louise Walters, 66", "86.11%", "7"],
+    ["5", "Doris Cassels, 66", "82.03%", "6"],
+    ["6", "Dick Petruzzi, 73", "81.02%", "5"],
+    ["7", "Kevin Killingsworth, 50", "80.08%", "4"],
+    ["8", "Nicolle Goldman, 47", "77.51%", "3"],
+    ["9", "Karen Stoyanowski, 51", "76.33%", "2"],
+    ["10", "Joe Berendt, 50", "75.49%", "1"],
+    ["11", "Stu Kinney, 66", "72.10%", "1"],
+    ["12", "Terri Brothers, 49", "68.83%", "1"],
+    ["13", "Beth Price, 54", "67.48%", "1"],
+    ["14", "Jon Price, 56", "67.45%", "1"],
+    ["15", "Alex Price, 24", "66.33%", "1"],
+    ["16", "Natalie Dejarlais, 48", "66.30%", "1"],
+    ["17", "Andree Enos, 36", "65.31%", "1"],
+    ["18", "Kelly Grogan, 23", "64.46%", "1"],
+    ["19", "Helen Storrs, 40", "56.75%", "1"]
+  ]
+}

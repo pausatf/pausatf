@@ -1,0 +1,33 @@
+{
+  "women": [
+    ["1", "Leslie Sokol, 48", "SCTC", "2.12:05", "10"],
+    ["2", "Nicolle Goldman, 47", "SRW", "2.13:16", "9"],
+    ["3", "Louise Walters, 66", "SRW", "2.17:11", "8"],
+    ["4", "Susan Mears, 51", "PRO", "2.23:59", "7"],
+    ["5", "Karen Stoyanowski, 51", "SRW", "2.24:29", "6"],
+    ["6", "Karen Karavanic, 43", "RWNW Oregon", "2.27:51", "Not PA"],
+    ["7", "Nancy Davidson, 55", "GGRW", "2.57:18", "No USATF"]
+  ],
+  "men": [
+    ["1", "Mark Green, 50", "PEG", "1.43:23", "10"],
+    ["2", "Kevin Killingsworth, 50", "MRW", "1.52:56", "9"],
+    ["3", "Shoja Torabian, 57", "MRW", "2.00:34", "8"],
+    ["4", "Bill Penner, 59", "PRO", "2.18:24", "7"],
+    ["5", "Alex Price, 24", "PRO", "2.23:36", "6"],
+    ["6", "John Mullane, 68", "SCTC", "2.34:17", "5"],
+    ["7", "Rich Hansen, 80", "GGRW", "3.04:39", "No USATF"]
+  ],
+  "graded": [
+    ["1", "Louise Walters, 66", "86.56%", "10"],
+    ["2", "Mark Green, 50", "84.93%", "9"],
+    ["3", "Kevin Killingsworth, 50", "77.74%", "8"],
+    ["4", "Shoja Torabian, 57", "77.40%", "7"],
+    ["5", "Leslie Sokol, 48", "75.03%", "6"],
+    ["6", "Nicolle Goldman, 48", "74.46%", "5"],
+    ["7", "Susan Mears, 51", "70.75%", "4"],
+    ["8", "Karen Stoyanowski, 51", "70.50%", "3"],
+    ["9", "Bill Penner, 60", "69.35%", "2"],
+    ["10", "John Mullane, 68", "67.62%", "1"],
+    ["11", "Alex Price, 24", "54.72%", "1"]
+  ]
+}
