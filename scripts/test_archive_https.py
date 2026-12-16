@@ -17,7 +17,6 @@ SELECTOR = re.compile(rb'var gaJsHost\s*=\s*[^\r\n;]*;')
 LEGACY_PATHS = {
     'content/data/2008/XC5Kmastersnationals.html',
     'content/data/2008/ldrminutes9.14.08.html',
-    'content/data/LDRGuide.html',
     'content/data/rwgpstandingsarchives.html',
     'content/data/rwrules.html',
     'content/data/2008/XCEMP2008.html',
@@ -199,9 +198,11 @@ class ArchiveHttpsTests(unittest.TestCase):
         schedule = [item['provider'] for item in references
                     if item['path'] == 'content/data/1997/RRSchedule1997.html']
         self.assertCountEqual(schedule, ['google', 'quantcast'])
-        self.assertEqual(counts, {'google': 2553, 'google-pageview': 81, 'google-library': 4,
+        guide = [item['provider'] for item in references if item['path'] == 'content/data/LDRGuide.html']
+        self.assertEqual(guide, ['google'])
+        self.assertEqual(counts, {'google': 2554, 'google-pageview': 81, 'google-library': 4,
                                   'quantcast': 2516, 'quantcast-options': 64})
-        self.assertEqual(len(legacy), 14)
+        self.assertEqual(len(legacy), 13)
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
         end = dynamic_source.index('document.head.appendChild(legacyAnalytics);', start)

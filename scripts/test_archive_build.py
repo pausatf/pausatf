@@ -471,6 +471,30 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertTrue(all(row.count("<td>") == columns - 1 for _, row in rows))
         return headings, rows
 
+    def test_road_guide_section_links_and_scoring_tables(self):
+        guide = self.site / "data/LDRGuide.html"
+        page = guide.read_text(encoding="utf-8")
+        links = Links()
+        links.feed(page)
+        self.assertEqual(len(links.ids), len(set(links.ids)))
+        sections = ["INTRO", *(f"I{i}.0" for i in range(1, 24))]
+        self.assertEqual(re.findall(r'href="#([^"]+)"', page), sections)
+        for section in sections:
+            self.assertIn(f'<h2 id="{section}">', page)
+        self.assertIn("I9.2.c", links.ids)
+        self.assertIn("I9.2.c.1", links.ids)
+        tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        self.assertEqual(len(tables), 7)
+        for (key, table), rows in zip(tables, (50, 8, 11, 3, 10, 1, 3)):
+            self.assertIn(f'<h3 id="{key}">', page)
+            self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+            self.assertEqual(table.split("<tbody>")[1].count("<tr>"), rows)
+            self.assertIn('<th scope="col">', table)
+        self.assertEqual(page.count('scope="colgroup"'), 2)
+        self.assertEqual(page.count('scope="row"'), 85)
+        for source in self.site.rglob("*.htm*"):
+            self.assertNotIn(b"/data/ldrguide.html", source.read_bytes(), str(source))
+
     def test_cal_poly_event_links_and_results(self):
         page = (self.site / "data/2004/TrkMeetMar20.html").read_text(encoding="utf-8")
         events = re.findall(r'<li><a href="#([0-9]+)">(.*?)</a></li>', page)
