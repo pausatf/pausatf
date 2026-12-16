@@ -216,10 +216,12 @@ def render_standings(text, sources, series):
     seasons = json.loads((sources / f"tables/{series}-races.json").read_text(encoding="utf-8"))
 
     def header(marker):
-        columns = seasons[marker[1]]
-        # Road standings also include teams, whose first label is Club.
+        key = marker[1]
         if series == "xc":
-            columns = ("RUNNER", "CLUB", *columns)
+            races = seasons[key.removeprefix("team-")]
+            columns = ("Club", *races) if key.startswith("team-") else ("RUNNER", "CLUB", *races)
+        else:
+            columns = seasons[key]
         # Keep the first cell text empty for the phone theme's standings parser.
         labels = ['<th scope="col" aria-label="Rank"></th>']
         labels.extend(f'<th scope="col">{html.escape(label)}</th>' for label in (*columns, "TOTAL"))

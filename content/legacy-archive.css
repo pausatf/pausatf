@@ -116,19 +116,19 @@ table {
   font: 1rem/1.5 system-ui, sans-serif;
 }
 
-.archive-road nav {
+:is(.archive-xc, .archive-road) nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: .5rem 1rem;
 }
 
-.archive-road nav a {
+:is(.archive-xc, .archive-road) nav a {
   padding-block: .375rem;
   scroll-margin: .5rem;
 }
 
-.archive-road nav a:focus-visible {
+:is(.archive-xc, .archive-road) nav a:focus-visible {
   outline: 3px solid #005a9c;
   outline-offset: 2px;
 }
