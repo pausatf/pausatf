@@ -40,12 +40,23 @@ jobs:
       - *checkout
       - name: Build, restore and check the published archive without external access
         run: |
+          output=$(mktemp -d "$RUNNER_TEMP/archive.XXXXXXXX")
+          echo "ARCHIVE_OUTPUT=$output" >> "$GITHUB_ENV"
           docker run --rm --network none --read-only \
             --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=2g,mode=1777 \
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            --mount "type=bind,source=$output,target=/out" \
             --workdir /repo/scripts \
             python:3.13-bookworm@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135 \
-            python -B -m unittest test_archive_build test_archive_https
+            sh -ec 'python -B -m unittest test_archive_build test_archive_https
+                    python -B build_archive.py /out/site'
+      - name: Check mobile keyboard scrolling and page widths in Chrome
+        run: |
+          docker run --rm -i --init --network none --cap-drop ALL \
+            --security-opt no-new-privileges --shm-size 512m \
+            --mount "type=bind,source=$ARCHIVE_OUTPUT/site,target=/site,readonly" \
+            ghcr.io/puppeteer/puppeteer:26.2.0@sha256:b5079afb2f511c75880613e68a34c4694b50f56cbd396e9c2deb40ee2351f9e3 \
+            node --input-type=module < scripts/archive_browser.mjs
 
   # --- Ansible ---
 
