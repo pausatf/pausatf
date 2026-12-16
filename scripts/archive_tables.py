@@ -204,29 +204,31 @@ def render_xc_points(text, sources):
 
 def focus_scroll_regions(text, table_class, expected):
     """Let keyboard users scroll each named results region independently."""
-    region = rf'<div class="{re.escape(table_class)}" role="region" aria-labelledby="[a-zA-Z-]+">'
+    region = rf'<div class="{re.escape(table_class)}" role="region" aria-labelledby="[a-zA-Z0-9+-]+">'
     text, count = re.subn(region, lambda m: m[0][:-1] + ' tabindex="0">', text)
     if count != expected or not count:
         raise ValueError("Expected one keyboard scrolling region per results table")
     return text
 
 
-def render_xc_standings(text, sources):
+def render_standings(text, sources, series):
     """Use each edition's race order for the division headers."""
-    seasons = json.loads((sources / "tables/xc-races.json").read_text(encoding="utf-8"))
+    seasons = json.loads((sources / f"tables/{series}-races.json").read_text(encoding="utf-8"))
 
     def header(marker):
-        races = seasons[marker[1]]
-        columns = ("RUNNER", "CLUB", *races, "TOTAL")
+        columns = seasons[marker[1]]
+        # Road standings also include teams, whose first label is Club.
+        if series == "xc":
+            columns = ("RUNNER", "CLUB", *columns)
         # Keep the first cell text empty for the phone theme's standings parser.
         labels = ['<th scope="col" aria-label="Rank"></th>']
-        labels.extend(f'<th scope="col">{html.escape(label)}</th>' for label in columns)
+        labels.extend(f'<th scope="col">{html.escape(label)}</th>' for label in (*columns, "TOTAL"))
         return "<thead><tr>\n" + "\n".join(labels) + "\n</tr></thead>"
 
-    text, count = re.subn(r"<!-- archive-xc-columns ([a-z0-9-]+) -->", header, text)
-    if "<!-- archive-xc-columns" in text:
+    text, count = re.subn(rf"<!-- archive-{series}-columns ([a-z0-9-]+) -->", header, text)
+    if f"<!-- archive-{series}-columns" in text:
         raise ValueError("Unknown standings header")
-    return focus_scroll_regions(text, "xc-scroll", count)
+    return focus_scroll_regions(text, f"{series}-scroll", count)
 
 
 def render_tables(relative_path, text, sources):

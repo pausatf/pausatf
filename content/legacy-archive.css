@@ -63,57 +63,87 @@ table {
   white-space: nowrap;
 }
 
-/* Cross-country individual standings span up to a full season of races. */
-.archive-xc header {
+/* Road and cross-country standings span up to a full season of races. */
+:is(.archive-xc, .archive-road) header {
   text-align: center;
 }
 
-.archive-xc h1 {
+:is(.archive-xc, .archive-road) h1 {
   font-size: 1.25rem;
 }
 
-.archive-xc h2,
-.archive-xc h3 {
+:is(.archive-xc, .archive-road) h2,
+:is(.archive-xc, .archive-road) h3 {
   color: #006400;
   font-size: 1.125rem;
 }
 
-.xc-scroll,
+:is(.xc-scroll, .road-scroll),
 .race-scroll {
   overflow-x: auto;
 }
 
-.xc-scroll:focus-visible,
+:is(.xc-scroll, .road-scroll):focus-visible,
 .race-scroll:focus-visible {
   outline: 3px solid #005a9c;
   outline-offset: 2px;
 }
 
-.xc-scroll table {
+:is(.xc-scroll, .road-scroll) table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.xc-scroll :is(th, td) {
+:is(.xc-scroll, .road-scroll) :is(th, td) {
   border: 1px solid #767676;
   padding: 0.125rem 0.25rem;
   text-align: left;
 }
 
-.xc-scroll thead {
+:is(.xc-scroll, .road-scroll) thead {
   background: #ff0;
 }
 
-.xc-scroll th[scope="row"] {
+:is(.xc-scroll, .road-scroll) th[scope="row"] {
   font-weight: normal;
 }
 
-.xc-scroll tr > :last-child {
+:is(.xc-scroll, .road-scroll) tr > :last-child {
   color: #a00;
 }
 
+.archive-road {
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.archive-road nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1rem;
+}
+
+.archive-road nav a {
+  padding-block: .375rem;
+  scroll-margin: .5rem;
+}
+
+.archive-road nav a:focus-visible {
+  outline: 3px solid #005a9c;
+  outline-offset: 2px;
+}
+
+.road-scroll :is(th, td) {
+  white-space: nowrap;
+}
+
+/* Override the inline red used for totals in the original spreadsheets. */
+.road-scroll td:last-child span {
+  color: #a00 !important;
+}
+
 /* The phone theme detects a blank first cell when building the division picker. */
-.xc-scroll th[aria-label="Rank"]::before {
+:is(.xc-scroll, .road-scroll) th[aria-label="Rank"]::before {
   content: attr(aria-label);
 }
 
