@@ -15,9 +15,38 @@ work=$(mktemp -d /var/backups/pausatf/recovery.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 # Scoped Spaces keys can list and read objects but not their ACL or the bucket
 # policy. `s3cmd info` asks for both and exits 77 for an object that exists.
-object_exists() {
-  s3cmd ls "$1" | awk -v uri="$1" '$NF == uri { found = 1 } END { exit !found }'
+# An empty successful prefix listing means a cache miss. A failed listing
+# (even after partial output) must abort the backup instead of replacing an image.
+remote_bytes() {
+  local listing line bytes=""
+  local record='^[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+([^[:space:]]+)[[:space:]]+(.+)$'
+  listing=$(s3cmd ls "$1") || return 1
+  while IFS= read -r line; do
+    [[ $line =~ $record && ${BASH_REMATCH[2]} == "$1" ]] || continue
+    [[ -z $bytes ]] || return 1
+    bytes=${BASH_REMATCH[1]}
+    [[ $bytes =~ ^[1-9][0-9]*$ ]] || return 1
+  done <<< "$listing"
+  printf '%s' "$bytes"
 }
+
+verify_size() {
+  local actual
+  actual=$(remote_bytes "$1") || return 1
+  if [[ -z $actual || $actual != "$2" ]]; then
+    echo "FAIL: missing recovery object or size mismatch: ${1##*/}" >&2
+    return 1
+  fi
+}
+
+upload_checked() {
+  local bytes
+  bytes=$(stat -c%s "$1")
+  [[ $bytes != 0 ]]
+  s3cmd put --acl-private "$1" "$2" >/dev/null
+  verify_size "$2" "$bytes"
+}
+
 # Recovery sets and their database objects share the 45-day Spaces lifecycle.
 # Count-based pruning could delete objects still referenced by retained sets.
 BACKUP_PRUNE_REMOTE=false BACKUP_RECEIPT="$work/database-receipt.json" /usr/local/sbin/pausatf-db-backup.sh
@@ -59,17 +88,16 @@ tar -C / -czf - etc/ssl/pausatf etc/pausatf etc/apparmor.d/pausatf-wordpress \
 for container in pausatf-wordpress pausatf-mail; do
   image=$(docker inspect --format '{{.Image}}' "$container")
   filename="image-${image#sha256:}.tar.gz.age"
-  if ! object_exists "$DEST/images/$KEYSET/$filename" 2>/dev/null; then
+  cached_bytes=$(remote_bytes "$DEST/images/$KEYSET/$filename")
+  if [[ -z $cached_bytes ]]; then
     docker image save "$image" | gzip -1 | age -R "$RECIPIENTS" > "$work/$filename"
-    s3cmd put --acl-private "$work/$filename" "$DEST/images/$KEYSET/$filename" >/dev/null
+    upload_checked "$work/$filename" "$DEST/images/$KEYSET/$filename"
     rm -f -- "$work/$filename"
   fi
   printf '%s %s %s\n' "$container" "$image" "$DEST/images/$KEYSET/$filename" >> "$work/images.txt"
 done
 for artifact in deployment.tar.gz.age host-config.tar.gz.age media-inventory.json; do
-  [[ -s "$work/$artifact" ]]
-  s3cmd put --acl-private "$work/$artifact" "$DEST/sets/$stamp/$artifact" >/dev/null
-  object_exists "$DEST/sets/$stamp/$artifact"
+  upload_checked "$work/$artifact" "$DEST/sets/$stamp/$artifact"
 done
 export stamp DEST STATE work
 python3 - <<'PY'
@@ -78,13 +106,22 @@ from pathlib import Path
 artifacts=json.loads((Path(os.environ['work'])/'database-receipt.json').read_text())
 if set(artifacts) != {'database', 'legacy'}:
     raise SystemExit('Database backup did not provide both invocation artifacts')
+with (Path(os.environ['work']) / 'database-sizes').open('w') as sizes:
+    for artifact in artifacts.values():
+        uri, size = artifact['uri'], artifact['bytes']
+        if not uri.startswith('s3://') or any(c in uri for c in '\r\n\t') or type(size) is not int or size <= 0:
+            raise SystemExit('Invalid database artifact receipt')
+        print(size, uri, sep='\t', file=sizes)
 for name in ['deployment.tar.gz.age','host-config.tar.gz.age','media-inventory.json']:
     p=Path(os.environ['work'])/name
     artifacts[name]={'uri':os.environ['DEST']+'/sets/'+os.environ['stamp']+'/'+name,'bytes':p.stat().st_size,'sha256':hashlib.file_digest(p.open('rb'),'sha256').hexdigest()}
 manifest={'completed_at':time.time(),'artifacts':artifacts,'images':(Path(os.environ['work'])/'images.txt').read_text().splitlines(),'uploads':'s3://pausatf-static/uploads/','uploads_recovery':'Independent private copy with exact version IDs in media-inventory.json; noncurrent versions retained 60 days.','uploads_backup':'s3://pausatf/backups/uploads/'}
 (Path(os.environ['work'])/'manifest.json').write_text(json.dumps(manifest,indent=2))
 PY
-s3cmd put --acl-private "$work/manifest.json" "$DEST/sets/$stamp/manifest.json" >/dev/null
+while IFS=$'\t' read -r bytes uri; do
+  verify_size "$uri" "$bytes"
+done < "$work/database-sizes"
+upload_checked "$work/manifest.json" "$DEST/sets/$stamp/manifest.json"
 # Publish freshness only after every artifact and the manifest reached offsite storage.
 install -m 600 "$work/manifest.json" "$STATE/backup-success.json.tmp"
 mv "$STATE/backup-success.json.tmp" "$STATE/backup-success.json"

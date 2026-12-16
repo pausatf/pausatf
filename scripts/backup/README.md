@@ -64,12 +64,15 @@ sudo s3cmd ls s3://pausatf/backups/recovery/sets/
 sudo cat /var/lib/pausatf-ops/backup-success.json
 ```
 
-The wrapper publishes `backup-success.json` only after it has uploaded the artifacts and manifest and confirmed the
-deployment and host-configuration objects are readable through Spaces metadata requests. Database/legacy uploads,
-new image uploads, and the manifest rely on successful upload commands; the wrapper does not independently
-verify every referenced object with a metadata request. The manifest records artifact sizes and SHA-256 hashes. Check
-the service journal and latest manifest after every backup code change. Keep the age private key off-host and test
-restoration periodically; a backup is not proven recoverable until decrypted and restored in an isolated environment.
+Before publishing `backup-success.json`, the recovery wrapper compares the exact Spaces keys and
+byte counts for the database and legacy archives, deployment, host configuration, media inventory,
+new container images and manifest. It uses the two archive sizes from the current backup receipt.
+A failed listing stops the run even if it returned some matching output. A cached image needs a
+positive byte count, since the wrapper has no local copy to compare.
+
+A size check cannot establish content integrity. Verify the recorded SHA-256 hashes after download,
+keep the age private key off-host and periodically test decryption and restoration in isolation.
+Check the service journal and latest manifest after every backup code change.
 
 ## Encrypted recovery drill
 
