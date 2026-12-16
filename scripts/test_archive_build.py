@@ -425,6 +425,19 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn(b'name="p" value="oi"', page)
         self.assertEqual(pages, expected)
 
+    def test_youth_updates_do_not_nest_each_article_inside_the_previous_one(self):
+        for name in ("indexyouth", "indexyouth.2.28.2014", "indexyouth4.7.14", "indexyouth.4.21.2014"):
+            with self.subTest(name=name):
+                page = (self.site / (name + ".html")).read_text(encoding="utf-8")
+                updates = page.split('alt="Latest Updates">', 1)[1].split('alt="Latest News">', 1)[0]
+                self.assertNotIn("<divpadding", updates)
+                depth = 0
+                for tag in re.findall(r"</?div\b[^>]*>", updates):
+                    depth += -1 if tag == "</div>" else 1
+                    self.assertIn(depth, (-1, 0))
+                self.assertEqual(depth, 0)
+                self.assertEqual(page.count("How Wind Assistance Works"), 1)
+
     def test_youth_bulletins_keep_their_own_stories_and_links(self):
         for name in ("indexyouth.03.10.10", "indexyouth.video", "indexyouth.04.12.2010"):
             with self.subTest(name=name):

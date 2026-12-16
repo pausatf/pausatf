@@ -43,7 +43,7 @@
   "2013-world-youth-championships": {
     "headline": "2013 World Youth Championships",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Video Archive \u00bb",
     "url": "http://worldyouthchampionships.runnerspace.com/eprofile.php?do=videos&event_id=722&folder_id=3295"
@@ -51,7 +51,7 @@
   "2013-world-youth-championships-2": {
     "headline": "2013 World Youth Championships",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "FAQs",
     "url": "/data/2013/youth/ytf2013worldsFAQ.pdf"
@@ -64,7 +64,7 @@
   "3m-and-the-harvey-family": {
     "headline": "3M and The Harvey Family",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Read More;",
     "url": "/data/2014/youth/coachharvey.html"
@@ -72,7 +72,7 @@
   "a-thank-you-from-big-valley-meet-director": {
     "headline": "A \"Thank You!\" from Big Valley Meet Director Coach E.",
     "icons": [
-      "http://pausatf.org/lilpointer.png",
+      "/lilpointer.png",
       "/images/new2ani.gif"
     ],
     "label": "Read now;",
@@ -81,7 +81,7 @@
   "all-pa-top-performances-at-usatf-t-f": {
     "headline": "All PA Top Performances at USATF T & F JOs",
     "icons": [
-      "http://pausatf.org/pointer.gif"
+      "/pointer.gif"
     ],
     "label": "Read more \u00bb",
     "url": "http://pausatf.org/data/2012/youth/ytjperfalldays.pdf"
@@ -105,7 +105,7 @@
   "big-valley-meet": {
     "headline": "Big Valley Meet",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": " Results",
     "url": "/data/2014/youth/ytf2014sched.results.html"
@@ -137,7 +137,7 @@
   "celebration-services-coach-harvey": {
     "headline": "Celebration Services: Coach Harvey",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Read More;",
     "url": "/data/2014/youth/3mharvey.html"
@@ -369,7 +369,7 @@
   "sac-speed-meet": {
     "headline": "Sac Speed Meet",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": " Results",
     "url": "/data/2014/youth/ytf2014sched.results.html"
@@ -406,10 +406,18 @@
     "label": " Results \u00bb",
     "url": "/data/2011/youth/ytf2011schedresults.html"
   },
+  "suzy-powell-throws-clinic": {
+    "headline": "Suzy Powell Throws Clinic on 3/16 in Oakdale, CA:",
+    "icons": [
+      "/lilpointer.png"
+    ],
+    "label": "Clinic Flyer",
+    "url": "/data/2014/youth/ytfP1TC3.16.jpg"
+  },
   "t-f-schedule-updated-with-3m-invitational-meet": {
     "headline": "T&F Schedule updated with 3M Invitational Meet Info",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Visit TF Schedule;",
     "url": "http://pausatf.org/data/2014/youth/3M_2014_ANNUAL_TRACK_MEET_INFORMATION.pdf"
@@ -417,7 +425,7 @@
   "t-f-schedule-updated-with-a-new-meet": {
     "headline": "T&F Schedule updated with a new meet in Stockton for April 12 (previously a bye week)",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Visit TF Schedule;",
     "url": "/data/2014/youth/ytf2014sched.results.html"
@@ -425,7 +433,7 @@
   "t-f-schedule-updated-with-april-12-stockton": {
     "headline": "T&F Schedule updated with April 12 Stockton Saints Meet Info",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Visit TF Schedule;",
     "url": "/data/2014/youth/ytf2014sched.results.html"
@@ -433,7 +441,7 @@
   "t-f-schedule-updated-with-speed-factory-big": {
     "headline": "T&F Schedule updated with Speed Factory, Big Valley Ford and RPM Legacy Meets Info",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Visit TF Schedule;",
     "url": "/data/2014/youth/ytf2014sched.results.html"
@@ -441,7 +449,7 @@
   "t-f-schedule-updated-with-subbantam-champs-hampton": {
     "headline": "T&F Schedule updated with Subbantam Champs, Hampton Phillips and Shor Sheppard Meet Info",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Visit TF Schedule;",
     "url": "/data/2014/youth/ytf2014sched.results.html"
@@ -457,7 +465,7 @@
   "the-10-minute-resolution": {
     "headline": "The 10 Minute Resolution",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Read More \u00bb",
     "url": "http://pausatf.org/data/2012/youth/tenminuteresolution.html"
@@ -481,7 +489,7 @@
   "track-city-classic": {
     "headline": "Track City Classic",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Video Archive \u00bb",
     "url": "http://www.runnerspace.com/eprofile.php?event_id=7820&year=2013&do=videos"
@@ -513,7 +521,7 @@
   "world-youth-championships": {
     "headline": "World Youth Championships",
     "icons": [
-      "http://pausatf.org/lilpointer.png"
+      "/lilpointer.png"
     ],
     "label": "Watch LIVE! \u00bb",
     "url": "http://tv.usatf.org/"
@@ -521,7 +529,7 @@
   "xc-sched-updates-results-rock-peak-info": {
     "headline": "XC Sched. Updates: Results, Rock Peak Info",
     "icons": [
-      "http://pausatf.org/pointer.gif"
+      "/pointer.gif"
     ],
     "label": "Read more \u00bb",
     "url": "/data/2012/youth/yxcschedresults2012.html"
@@ -582,7 +590,7 @@
   "youth-xc-schedule-1st-meet-is-sept-23": {
     "headline": "Youth XC Schedule: 1st Meet is Sept. 23",
     "icons": [
-      "http://pausatf.org/pointer.gif"
+      "/pointer.gif"
     ],
     "label": "Read more \u00bb",
     "url": "/data/2012/youth/yxcschedresults2012.html"

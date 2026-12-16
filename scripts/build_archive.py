@@ -152,8 +152,7 @@ def youth_story(item):
 
     icons = []
     for src in item["icons"]:
-        if src not in ("pointer.gif", "lilpointer.png", "http://pausatf.org/pointer.gif",
-                       "http://pausatf.org/lilpointer.png", "/images/new2ani.gif"):
+        if src not in ("pointer.gif", "lilpointer.png", "/pointer.gif", "/lilpointer.png", "/images/new2ani.gif"):
             raise ValueError("Unexpected youth bulletin icon")
         icons.append(f'<img src="{src}" alt="">')
     return (
@@ -229,7 +228,7 @@ def build_archive(destination):
                "article-header", "article-links", "article-panel", "xc-opening", "xc-2011", "xc-schedule",
                "sacramento-intro", "program-intro", "spring-intro", "sacramento-logo", "sacramento-link",
                "simplot-profile", "coach-thanks", "summer-social", "track-july", "cross-fall",
-               "spring-links", "updates-heading", "july-heading", "signings",
+               "spring-links", "updates-heading", "july-heading", "news-2012", "news-2013", "signings",
            )},
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
         b"<!-- archive:youth-track-social -->": "youth-track-social.html",
