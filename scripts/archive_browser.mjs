@@ -308,7 +308,7 @@ try {
         assert.ok(await page.$eval('#team-divisions', list => list.getBoundingClientRect().right <= window.innerWidth));
         await page.goto('https://archive.test/data/coachlist06.html');
         const coachTables = await page.$$eval('table[role="presentation"]', tables => tables.length);
-        assert.equal(coachTables, 2);
+        assert.equal(coachTables, 3);
         const coachHeaders = await page.$$eval('th[scope="col"]', headers => headers.map(header => header.textContent.trim()));
         assert.deepEqual(coachHeaders, [
             'name', 'school or club', 'e-mail address',
