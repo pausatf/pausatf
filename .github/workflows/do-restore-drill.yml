@@ -30,7 +30,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify a synthetic MySQL restore in isolated containers
+      - name: Install age for the synthetic backup
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y age
+      - name: Verify encrypted MySQL and legacy file restores
         run: bash scripts/mysql-restore-drill.sh
 
   rehearsal:
