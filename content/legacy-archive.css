@@ -267,25 +267,29 @@ table {
   font-variant: normal;
 }
 
-.race-scroll table {
+:is(.race-scroll, .archive-seasons) table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.race-scroll :is(th, td) {
+:is(.race-scroll, .archive-seasons) :is(th, td) {
   text-align: left;
   padding: 0.25rem 0.5rem;
-  white-space: nowrap;
   border-bottom: 1px solid #bbb;
 }
 
-.race-scroll thead {
+.race-scroll :is(th, td),
+.archive-seasons th {
+  white-space: nowrap;
+}
+
+:is(.race-scroll, .archive-seasons) thead {
   color: white;
   background: #153959;
 }
 
-.race-scroll tbody tr:nth-child(even) {
+:is(.race-scroll, .archive-seasons) tbody tr:nth-child(even) {
   background: #eef4fa;
 }
 

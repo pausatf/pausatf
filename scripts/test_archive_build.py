@@ -449,6 +449,31 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertTrue(all(row.count("<td>") == columns - 1 for _, row in rows))
         return headings, rows
 
+    def test_modesto_events_and_team_scores(self):
+        page = (self.site / "data/2002/TrkMeetMay10.html").read_text(encoding="utf-8")
+        first, second = page.split('<h2 id="day2">')
+        self.assertEqual((first.count("<h3>"), second.count("<h3>")), (12, 58))
+        self.assertIn("José Palma", second)
+        self.assertEqual(re.findall(r'href="#([^"]+)"', page), ["day2", "team"])
+        teams = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        self.assertEqual([key for key, _ in teams], ["team", "men"])
+        for (key, table), count in zip(teams, (25, 28)):
+            self.assertIn(f'<h2 id="{key}">', page)
+            self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+            self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', table), ["Place", "School", "Code", "Points"])
+            self.assertEqual(table.count('<th scope="row">'), count)
+
+    def test_early_cross_country_index_links_to_archived_results(self):
+        page = (self.site / "data/1998/XCRes98.htm").read_text(encoding="utf-8")
+        self.assertEqual(page.count('<th scope="row">'), 19)
+        self.assertIn("Tamalpa Challenge (results unavailable in this archive)", page)
+        links = re.findall(r'<a href="([^"]+)"', page)
+        self.assertEqual(len(set(links)), 18)
+        self.assertIn("/data/1998/XCSLO98.html", links)
+        for link in links:
+            self.assertRegex(link, r"^/data/199[78]/XC\w+\.html$")
+            self.assertTrue((self.site / link.lstrip("/")).is_file(), link)
+
     def test_empire_open_editions_preserve_race_order_and_prize_links(self):
         folder = self.site / "data"
         original = (folder / "2006/XCEMP2006.html").read_text(encoding="utf-8")
