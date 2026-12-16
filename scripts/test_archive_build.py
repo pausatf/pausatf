@@ -237,7 +237,6 @@ class ArchiveBuildTests(unittest.TestCase):
             ("indexpa11.16.10.html", "Pacific Association USATF", 1),
             ("indexyouthX.html", "PA Youth Cross Country &amp; Track and Field", 1),
             ("data/2007/YTFMar24Results.html", "C. A. Track Club Youth Meet Results, March 24, 2007", 2),
-            ("data/2007/ytfschedule2007.html", "PACIFIC ASSOCIATION", 3),
         ]:
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
@@ -245,6 +244,35 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(page.lower().count("<!doctype"), 1)
                 self.assertIn(f"<title>{title}</title>", page)
                 self.assertEqual(page.lower().count('<html lang="en"'), count)
+
+    def test_meet_calendars_have_one_scrollable_table_and_no_duplicate_document(self):
+        for path, columns, rows in (
+            ("2007/ytfschedule2007.html", 3, 29),
+            ("2008/xcschedule2008.html", 3, 8),
+            ("2008/XCResults2008.html", 5, 8),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                for tag in ("html", "head", "title", "body", "table"):
+                    self.assertEqual(len(re.findall(fr"<{tag}\b", page, re.I)), 1, tag)
+                self.assertNotRegex(page, r"(?i)<(?:font|center)\b|<!-- archive:")
+                self.assertIn('role="region" aria-labelledby="season" tabindex="0"', page)
+                self.assertIn('id="season"', page)
+                self.assertEqual(page.count('<th scope="col">'), columns)
+                self.assertEqual(page.count('<th scope="row">'), rows)
+
+    def test_youth_schedule_retains_notices_flyers_and_results(self):
+        page = (self.site / "data/2007/ytfschedule2007.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count("CANCELLED Pinole Valley Relay All Comer Meet"), 1)
+        self.assertIn("You must go to Clovis HS to compete.", page)
+        self.assertIn("Must qualify at local meet first", page)
+        self.assertIn("Track Meet Results Previous Years", page)
+        links = Links()
+        links.feed(page)
+        for path in ("2007/YTFMay12Flyer.html", "2007/ytfsummerclinic.pdf", "2007/ytfreg14sched07.pdf",
+                     "2007/ytftommoore.txt", "2005/YTFResults2005.html"):
+            self.assertIn("/data/" + path, links.anchors)
+            self.assertTrue((self.site / "data" / path).is_file(), path)
 
     def test_youth_pages_keep_navigation_without_retired_layout_assets(self):
         for path in ("indexyouthX.html", "indexyouth2.18.10.html", "indexyouth3.2.10.html", "indexyouth.old.html"):

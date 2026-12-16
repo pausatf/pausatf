@@ -122,6 +122,30 @@ table {
   white-space: nowrap;
 }
 
+.meet-calendar {
+  font-family: Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.meet-calendar h1 {
+  color: #153959;
+  font-size: 1.5rem;
+}
+
+.meet-calendar .meet-alert {
+  color: #9b1616;
+}
+
+.meet-calendar .race-scroll :is(th, td) {
+  white-space: normal;
+  vertical-align: top;
+  padding: 0.65rem;
+}
+
+.meet-calendar table {
+  min-width: 40rem;
+}
+
 /* Road and cross-country standings span up to a full season of races. */
 :is(.archive-xc, .archive-road) header {
   text-align: center;
