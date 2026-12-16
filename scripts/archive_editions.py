@@ -16,7 +16,7 @@ REGIONS = {
     b"super-senior-men", b"super-senior-women",
     b"meet-title", b"hurdles", b"relays", b"meet-art", b"meet-number",
     b"meet-date", b"host-logo", b"registration", b"meet-contact", b"event-date",
-    b"awards", b"deadline", b"age-divisions", b"family-races", b"meet-footer",
+    b"advancement", b"entry-links", b"awards", b"deadline", b"age-divisions", b"family-races", b"meet-footer",
     b"spring-road-races", b"susan-anthony", b"seagate-elite",
     b"calendar-heading", b"novato-meet", b"eugene-contact", b"calendar-footer",
 }

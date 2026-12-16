@@ -293,6 +293,40 @@ class ArchiveBuildTests(unittest.TestCase):
                 if path in ("1996/MarMen.html", "1998/12K98ag.html"):
                     self.assertIn('href="#appeals"', page)
 
+    def test_archive_editions_keep_advancement_rules_and_results_links(self):
+        data = self.site / "data"
+        for flyer, cutoff, entry in (
+            ("YXC1106Flyer.htm", "twenty (20)", "yxc1106entry.pdf"),
+            ("yxc1120flyer.html", "twenty-five (25)", "yxc1120entry.pdf"),
+        ):
+            page = (data / "2005" / flyer).read_text()
+            self.assertIn(f"first {cutoff} finishers", page)
+            self.assertIn(f'href="/data/2005/{entry}"', page)
+        for filename in ("RRResults2007.html", "rrresults2007kat.html"):
+            page = (data / "2007" / filename).read_text()
+            self.assertIn("Christmas Relays", page)
+            self.assertIn("1996 Road Race Results", page)
+            self.assertEqual("1994 Road Race Results" in page, filename == "RRResults2007.html")
+
+    def test_static_archive_uses_current_presentation_markup(self):
+        obsolete = re.compile(rb"<(?:font|center|big)(?=[\s>])", re.I)
+        failures = []
+        for page in self.site.rglob("*"):
+            if page.suffix.lower() not in {".html", ".htm"} or not page.is_file():
+                continue
+            if obsolete.search(page.read_bytes()):
+                failures.append(str(page.relative_to(self.site)))
+        self.assertEqual(failures, [])
+
+    def test_normalized_documents_declare_html_before_the_root(self):
+        paths = json.loads((ROOT / "archive-src/normalize-paths.json").read_bytes())
+        for path in paths:
+            source = (ROOT / "content" / path).read_bytes().lstrip()
+            if source.lower().startswith(b"<html"):
+                self.fail(f"Missing source doctype in {path}")
+            published = (self.site / path).read_bytes()
+            self.assertTrue(published.startswith(b"<!DOCTYPE html>"), path)
+
     def test_archive_has_no_blank_or_break_only_headings(self):
         empty = re.compile(rb"<h([1-6])\b[^>]*>(?:\s|&nbsp;|<br\s*/?>)*</h\1>", re.I)
         blank = [
