@@ -259,7 +259,7 @@ ssh deploy@ftp.pausatf.org 'tail -20 /var/www/html/wp-content/debug.log'
 
 ### Automated Monitoring
 
-**Nightly Automated Tasks:**
+**Backup and inventory tasks**
 
 1. **WordPress Inventory Capture** (manual)
    - Playbook: `ansible/playbooks/capture-wp-inventory.yml`
@@ -272,7 +272,7 @@ ssh deploy@ftp.pausatf.org 'tail -20 /var/www/html/wp-content/debug.log'
    - Stores encrypted artifacts in private DigitalOcean Spaces; backup data is not committed to git.
    - Runbook: `scripts/backup/README.md`
 
-3. **DigitalOcean Snapshot** (Sundays, 2:00 AM PT)
+3. **DigitalOcean Snapshot** (Sundays, 10:00 UTC)
    - Workflow: `.github/workflows/do-nightly-snapshot.yml`
    - Creates: Full droplet snapshot
    - Naming: `prod-nightly-YYYYMMDD-HHMMSS`
@@ -419,32 +419,26 @@ cat backups/migration-*/MANIFEST.txt
 
 ### DigitalOcean Snapshots
 
-**Create manual snapshot:**
+[Verify the latest recovery point](disaster-recovery.md#verify-weekly-snapshots) before taking an extra snapshot.
+Get approval for production changes and snapshot storage charges. The workflow also rotates older copies.
+
+**Create a manual snapshot using one of these methods**
 ```bash
 # Via doctl
 doctl compute droplet-action snapshot REDACTED_DROPLET_ID \
   --snapshot-name "pre-change-$(date +%Y%m%d-%H%M%S)"
 
 # Via GitHub workflow
-gh workflow run do-nightly-snapshot.yml
+gh workflow run do-nightly-snapshot.yml -R pausatf/pausatf --ref main
 ```
 
 **List available snapshots:**
 ```bash
-doctl compute droplet-action list REDACTED_DROPLET_ID | grep snapshot
+doctl compute snapshot list --resource droplet
 ```
 
-**Restore from snapshot:**
-```bash
-# 1. Create new droplet from snapshot
-doctl compute droplet create pausatf-prod-restore \
-  --image SNAPSHOT_ID \
-  --size s-4vcpu-8gb \
-  --region sfo3
-
-# 2. Test the restored droplet
-# 3. Update DNS if needed
-```
+Follow the [snapshot restore procedure](disaster-recovery.md#restore-from-a-droplet-snapshot)
+to select a compatible region and disk size and validate the replacement before cutover.
 
 ## Monitoring and Health Checks
 

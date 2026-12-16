@@ -27,7 +27,7 @@
 
 **Backups:**
 - ✅ Daily automated backups enabled (Dec 21, 2025)
-- ✅ 4-snapshot retention (rolling)
+- Weekly snapshot retention of four production and two staging copies
 - ✅ Both production and staging protected
 
 **Firewall:**
@@ -83,8 +83,8 @@
 - ⚠️ No VPC peering for multi-region DR
 
 **7. Snapshots:**
-- ⚠️ Only automated backups (no manual pre-change snapshots)
-- ⚠️ No snapshot lifecycle management
+- Confirm the latest recovery point before a production change
+- Review manual snapshots separately from the weekly rotation
 - ⚠️ No off-site backup replication
 
 ---
@@ -392,25 +392,15 @@ doctl vpcs delete <VPC_ID>
 
 ---
 
-### 3. Review Snapshots and Delete Old Ones
+### 3. Review snapshot retention
 
-**Current:** Unknown number of manual snapshots
+[Verify weekly snapshots](../runbooks/disaster-recovery.md#verify-weekly-snapshots) and check which
+copies the workflows manage. Review manual snapshots with the recovery owner before proposing
+deletions. A manual snapshot may be the last known working copy from before a change.
 
 ```bash
-# List all snapshots
 doctl compute snapshot list --resource droplet
-
-# Delete old snapshots (keep only recent ones)
-doctl compute snapshot delete <SNAPSHOT_ID>
 ```
-
-**Retention Policy:**
-- Keep: 4 most recent automated backups (managed by DigitalOcean)
-- Keep: Manual snapshots from major changes (last 6 months)
-- Delete: Snapshots older than 6 months (unless labeled "keep")
-
-**Cost Savings:** $0.05/GB/month
-- Example: Delete 100 GB of old snapshots = Save $5/month ($60/year)
 
 ---
 
@@ -480,83 +470,33 @@ doctl compute snapshot delete <SNAPSHOT_ID>
 
 ## DISASTER RECOVERY
 
-### Current DR Status: BASIC
+### Current DR Status
 
-**What's Protected:**
-- ✅ Daily automated backups (4-day retention)
-- ✅ Manual snapshots possible
-- ✅ Documentation in GitHub
-
-**What's Missing:**
-- ❌ No tested restore procedure
-- ❌ No failover plan
-- ❌ No off-site backup replication
-- ❌ No Recovery Time Objective (RTO) defined
-- ❌ No Recovery Point Objective (RPO) defined
-
----
+Check the [backup strategy](../runbooks/disaster-recovery.md#backup-strategy) for the
+weekly Droplet snapshots, encrypted recovery set and managed database backups.
+The routine Docker rehearsal restores synthetic data. A production recovery point
+still needs a separate restore in isolation.
 
 ### Improved DR Strategy
 
-**1. Define Objectives:**
+**1. Measure recovery against the agreed objectives**
 
-**RTO (Recovery Time Objective):** 2 hours
-- How quickly must we restore service?
-- Current: ~4 hours (manual restore from snapshot)
-- Target: 2 hours (with documented procedure)
+The [recovery objectives](../runbooks/disaster-recovery.md#recovery-objectives) allow
+two hours to restore service and up to 24 hours of data loss. Measure elapsed time
+through application validation. Compare the newest recovered data with the incident
+time. A weekly snapshot alone can be too old to meet the data loss target.
 
-**RPO (Recovery Point Objective):** 24 hours
-- How much data loss is acceptable?
-- Current: 24 hours (daily backups)
-- Target: 1 hour (for critical data)
+**2. Compare standby and on-demand recovery**
 
----
-
-**2. Implement Warm Standby (Optional):**
-
-**Option A: Standby Droplet (Expensive but Fast):**
-- Keep second droplet powered off (snapshots only, no charges)
-- Restore from latest backup to standby
-- Attach floating IP to standby
-- **RTO:** 30 minutes
-- **Cost:** $0 (powered off) + $4/month (floating IP)
-
-**Option B: Snapshot + Spin Up (Current Approach):**
-- Create droplet from latest backup
-- Update DNS or assign floating IP
-- **RTO:** 1-2 hours
-- **Cost:** $0
-
-**Recommendation:** Option B (current approach) adequate for PAUSATF traffic levels
-
----
+A standby Droplet requires ongoing maintenance. Provisioning a Droplet from a snapshot
+during recovery adds provisioning time. Compare both options against measured restore
+times and obtain approval for the estimated cost before provisioning resources.
 
 **3. Test DR Procedure Quarterly:**
 
-```bash
-# DR Test Procedure (90 minutes)
-
-# 1. Create test droplet from latest backup (15 min)
-doctl compute droplet create pausatf-dr-test \
-  --size s-2vcpu-4gb \
-  --image <LATEST_BACKUP_ID> \
-  --region sfo2 \
-  --vpc-uuid REDACTED_VPC_UUID
-
-# 2. Verify WordPress loads (5 min)
-curl -I http://<TEST_DROPLET_IP>/
-
-# 3. Test database integrity (10 min)
-ssh root@<TEST_DROPLET_IP> "wp db check --path=/var/www/html/ --allow-root"
-
-# 4. Test admin login (5 min)
-# Login via browser: http://<TEST_DROPLET_IP>/wp-admin/
-
-# 5. Document timing and issues (10 min)
-
-# 6. Delete test droplet (5 min)
-doctl compute droplet delete pausatf-dr-test --force
-```
+Follow the [quarterly drill procedure](../runbooks/disaster-recovery.md#quarterly-dr-drill).
+Record the recovery point, elapsed time, validation results and confirmation that
+all temporary resources were removed. Obtain approval before creating a billable Droplet.
 
 **Schedule:** Quarterly (January, April, July, October)
 **Document:** Results in CHANGELOG.md
@@ -700,8 +640,8 @@ jobs:
 **Usage:**
 ```bash
 # Proposed, not implemented: there is no pre-deployment-snapshot.yml.
-# Today the nightly production snapshot runs from do-nightly-snapshot.yml; take an extra one with:
-gh workflow run do-nightly-snapshot.yml -R pausatf/pausatf
+# Check weekly snapshot freshness without creating or rotating snapshots.
+gh workflow run do-snapshot-health.yml -R pausatf/pausatf --ref main
 ```
 
 ---

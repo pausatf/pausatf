@@ -76,7 +76,7 @@ the legacy secret. The fallback only handles an absent token. An invalid configu
 
 1. Create the new credential at the provider (DigitalOcean, Cloudflare, HCP Terraform or the host's `authorized_keys`).
 2. Store it with `gh secret set`, using the prompt or stdin form above, at the same scope as the old one.
-3. Run one workflow that uses it, such as a manual `do-nightly-snapshot` for `DO_TOKEN`, and confirm it succeeds.
+3. Verify that the workflow selects the rotated credential. Use the [read-only freshness check](../runbooks/disaster-recovery.md#verify-weekly-snapshots) for monitoring. For snapshot access, verify the next approved rotation. A run using a dedicated token cannot validate `DO_TOKEN`.
 4. Revoke the old credential at the provider.
 
 For the managed database password, follow [database-password-rotation.md](../procedures/database-password-rotation.md).
