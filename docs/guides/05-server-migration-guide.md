@@ -19,7 +19,7 @@
 8. [Phase 5: Migrate Database](#phase-5-migrate-database)
 9. [Phase 6: Configure Web Server](#phase-6-configure-web-server)
 10. [Phase 7: DNS Update](#phase-7-dns-update)
-11. [Phase 8: Testing & Validation](#phase-8-testing-validation)
+11. [Phase 8: Testing and Validation](#phase-8-testing-and-validation)
 12. [Phase 9: Go Live](#phase-9-go-live)
 13. [Phase 10: Post-Migration](#phase-10-post-migration)
 14. [Rollback Procedures](#rollback-procedures)
@@ -891,7 +891,7 @@ dig @1.1.1.1 www.pausatf.org +short  # Cloudflare DNS
 
 ---
 
-## PHASE 8: TESTING & VALIDATION
+## PHASE 8: TESTING AND VALIDATION
 
 ### Step 8.1: Functional Testing
 

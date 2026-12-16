@@ -13,7 +13,7 @@ This document outlines database maintenance procedures for PAUSATF infrastructur
 
 1. [Primary Keys Requirement](#primary-keys-requirement)
 2. [Recent Fixes](#recent-fixes)
-3. [Monitoring & Verification](#monitoring--verification)
+3. [Monitoring and Verification](#monitoring-and-verification)
 4. [Preventive Measures](#preventive-measures)
 5. [Database Connection Information](#database-connection-information)
 6. [Common Maintenance Tasks](#common-maintenance-tasks)
@@ -107,7 +107,7 @@ SET SESSION sql_mode = DEFAULT;
 
 ---
 
-## Monitoring & Verification
+## Monitoring and Verification
 
 ### Check for Tables Without Primary Keys
 
