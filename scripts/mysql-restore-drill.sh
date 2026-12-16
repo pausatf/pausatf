@@ -46,6 +46,13 @@ start_mysql() {
     echo "MySQL did not become ready" >&2
     return 1
 }
+# Compare every row in primary key order without printing or storing metadata values.
+metadata_digest() {
+    docker exec "$db" mysql -uroot -NBe \
+        'SELECT meta_id, post_id, meta_key, SHA2(meta_value, 256)
+         FROM rehearsal.wp_postmeta ORDER BY meta_id' | sha256sum
+}
+
 start_mysql
 docker exec -i "$db" mysql --default-character-set=utf8mb4 -uroot <<'SQL'
 CREATE DATABASE rehearsal CHARACTER SET utf8mb4;
@@ -53,7 +60,24 @@ CREATE TABLE rehearsal.wp_options (option_name varchar(100) PRIMARY KEY, option_
 INSERT INTO rehearsal.wp_options VALUES ('home','https://example.invalid'),('siteurl','https://example.invalid');
 CREATE TABLE rehearsal.wp_posts (ID bigint PRIMARY KEY, post_title text NOT NULL);
 INSERT INTO rehearsal.wp_posts VALUES (1,'Pacific'),(2,'Café 🏃');
+CREATE TABLE rehearsal.wp_postmeta (
+    meta_id bigint unsigned AUTO_INCREMENT PRIMARY KEY,
+    post_id bigint unsigned NOT NULL,
+    meta_key varchar(255) NOT NULL,
+    meta_value longtext NOT NULL,
+    KEY post_id (post_id)
+);
+-- Incompressible content makes the encrypted dump span multiple age chunks.
+INSERT INTO rehearsal.wp_postmeta (post_id, meta_key, meta_value)
+WITH RECURSIVE seq (n) AS (
+    SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 96
+)
+SELECT 1 + MOD(n, 2), 'attachment', CONCAT('Café 🏃', CHAR(10), TO_BASE64(RANDOM_BYTES(1024)))
+FROM seq ORDER BY n;
+-- Preserve a gap so recomputing the next ID from the largest row would be wrong.
+ALTER TABLE rehearsal.wp_postmeta AUTO_INCREMENT = 150;
 SQL
+expected_metadata=$(metadata_digest)
 docker exec "$db" mysqldump -h127.0.0.1 -uroot \
     --ssl-mode=REQUIRED --single-transaction --quick --set-gtid-purged=OFF \
     --no-tablespaces --databases rehearsal | gzip -9 | age -r "$recipient" > "$work/database.sql.gz.age"
@@ -66,24 +90,39 @@ decrypt "$work/legacy.tar.gz.age" | tar -C "$work/legacy" -xzf -
 [[ $(sha256sum < "$work/legacy/results.bin") == "$expected" ]]
 
 # An incomplete final chunk must fail even if earlier chunks were readable.
-size=$(wc -c < "$work/legacy.tar.gz.age")
-head -c "$((size - 1))" "$work/legacy.tar.gz.age" > "$work/truncated.age"
-if decrypt "$work/truncated.age" >/dev/null 2>&1; then
-    echo 'Unexpectedly decrypted a truncated archive' >&2
-    exit 1
-fi
-echo 'Encrypted legacy restore and truncation checks passed.'
+for archive in "$work/legacy.tar.gz.age" "$work/database.sql.gz.age"; do
+    size=$(decrypt "$archive" | wc -c)
+    if (( size <= 65536 )); then
+        echo "Expected a multi-chunk fixture for ${archive##*/}" >&2
+        exit 1
+    fi
+    encrypted_size=$(wc -c < "$archive")
+    head -c "$((encrypted_size - 1))" "$archive" > "$work/truncated.age"
+    if decrypt "$work/truncated.age" >/dev/null 2>&1; then
+        echo "Unexpectedly decrypted truncated ${archive##*/}" >&2
+        exit 1
+    fi
+done
+echo 'Encrypted legacy restore and both truncation checks passed.'
 
 start_mysql
 schemas=$(docker exec "$db" mysql -uroot -Nse "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='rehearsal'")
 [[ $schemas == 0 ]]
 decrypt "$work/database.sql.gz.age" | gzip -dc | docker exec -i "$db" mysql -uroot
-docker exec "$db" mysql -uroot -Nse 'CHECK TABLE rehearsal.wp_options, rehearsal.wp_posts' |
-    awk '$3 != "status" || $4 != "OK" { exit 1 } END { if (NR != 2) exit 1 }'
+docker exec "$db" mysql -uroot -Nse 'CHECK TABLE rehearsal.wp_options, rehearsal.wp_posts, rehearsal.wp_postmeta' |
+    awk '$3 != "status" || $4 != "OK" { exit 1 } END { if (NR != 3) exit 1 }'
 posts=$(docker exec "$db" mysql --default-character-set=utf8mb4 -uroot -Nse \
     "SELECT GROUP_CONCAT(ID, '=', post_title ORDER BY ID) FROM rehearsal.wp_posts")
 [[ $posts == '1=Pacific,2=Café 🏃' ]]
 options=$(docker exec "$db" mysql -uroot -Nse \
     "SELECT GROUP_CONCAT(option_name, '=', option_value ORDER BY option_name) FROM rehearsal.wp_options")
 [[ $options == 'home=https://example.invalid,siteurl=https://example.invalid' ]]
+[[ $(docker exec "$db" mysql -uroot -Nse 'SELECT COUNT(*) FROM rehearsal.wp_postmeta') == 96 ]]
+actual_metadata=$(metadata_digest)
+[[ $actual_metadata == "$expected_metadata" ]]
+next_id=$(docker exec "$db" mysql -uroot -Nse \
+    "INSERT INTO rehearsal.wp_postmeta (post_id, meta_key, meta_value) VALUES (1, 'check', 'restored');
+     SELECT LAST_INSERT_ID()")
+[[ $next_id == 150 ]]
+echo 'Verified 96 metadata rows and the next generated ID.'
 echo 'MySQL restore verified in a fresh data directory.'

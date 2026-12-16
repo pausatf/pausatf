@@ -85,9 +85,12 @@ change either backup script, either drill script or the drill workflow.
 
 The drill generates a temporary age identity and encrypts a synthetic database dump and legacy
 file archive. It checks both ciphertext hashes, restores the binary file and compares its SHA-256
-digest, then confirms age rejects a truncated archive. It imports the dump into a second isolated
-MySQL container with a fresh data directory and checks table integrity and values, including
-four-byte UTF-8 characters. Cleanup removes the containers, volumes, temporary identity and files.
+digest, then confirms age rejects a truncated copy of each backup. Both compressed fixtures
+exceed 64 KiB. The drill imports the dump into a fresh MySQL container and checks the three
+synthetic WordPress tables. It compares the original and restored digests of 96 metadata rows
+with multiline values and four-byte UTF-8 characters. A new row must receive ID 150, the next
+ID set before the dump, even though the last stored ID was 96. Cleanup removes the containers,
+volumes, temporary identity and files.
 
 This exercise leaves production keys, data and Spaces downloads untested. Only an approved
 manual run on main can start the billable DigitalOcean drill after Docker passes.
