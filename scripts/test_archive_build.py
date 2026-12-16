@@ -87,6 +87,24 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertIn("PAUSATF Contacts", page)
         self.assertTrue((self.site / "index.html").is_file())
 
+    def test_road_schedule_editions_keep_their_tentative_dates_and_cancellation(self):
+        folder = self.site / "data/2005"
+        current = (folder / "RRschedule2005.html").read_text()
+        earlier = (folder / "rrschedule2005old.html").read_text()
+        for page in (current, earlier):
+            self.assertEqual(page.count('class="race-scroll"'), 2)
+            self.assertEqual(page.count('<th scope="col">'), 12)
+        self.assertIn("Hewlett-Packard 10K", earlier)
+        self.assertIn("05/14", earlier)
+        self.assertIn("04/23", current)
+        self.assertIn("Cancelled or possibly postponed", current)
+        self.assertIn('href="/data/2006/RR5Kw2006.html"', current)
+        self.assertTrue((self.site / "data/2006/RR5Kw2006.html").is_file())
+        self.assertIn("Seagate Elite 5K", current)
+        self.assertNotIn("Seagate Elite 5K", earlier.split('id="road-2005"')[0])
+        self.assertNotIn("Susan B. Anthony", earlier.split('id="road-2005"')[0])
+        self.assertEqual(current.split('id="road-2005"')[1], earlier.split('id="road-2005"')[1])
+
     def test_modesto_schedule_keeps_field_locations_and_running_information(self):
         page = (self.site / "data/2007/tf07modestorelays.html").read_text()
         for key, last_column, count in [("field", "Location", 13), ("running", "Information", 24)]:
