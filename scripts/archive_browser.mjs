@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/yrules09.html', 0],
+    ['/data/youthop4.1.09.html', 0],
+    ['/data/2008/ytfPAC2008info.html', 4],
     ['/data/2007/indexyouth.html', 0],
     ['/data/2007indexyouth.html', 0],
     ['/data/XC.html', 0],
@@ -47,6 +50,7 @@ async function serveArchive(page) {
         ['/legacy-archive.css', 'text/css'],
         ['/data/2003/HeaderXC.gif', 'image/gif'],
         ['/data/2003/teamusa.jpg', 'image/jpeg'],
+        ['/data/2008/USATFvert.gif', 'image/gif'],
     ]);
     for (const photo of [
         'Kosinski', 'Richardson', 'tn_billyMills', 'tn_diazConnell', 'youngbloodgwi',
@@ -121,6 +125,14 @@ try {
                 await page.keyboard.press('Tab');
                 assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')),
                     '/data/2007/ytfschedule2007.html', 'Track and field menu keyboard access');
+            }
+            if (await page.$('.youth-schedules')) {
+                const tables = await page.$$('.youth-schedules table');
+                assert.equal(tables.length, 6, path);
+                for (const table of tables) {
+                    assert.ok(await table.evaluate(element =>
+                        element.getBoundingClientRect().right <= window.innerWidth), path + ' schedule overflow');
+                }
             }
             const regions = await page.$$('.race-scroll');
             assert.equal(regions.length, count, path);

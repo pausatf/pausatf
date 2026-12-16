@@ -910,3 +910,20 @@ a.youth-media:focus-visible {
 .youth-news li {
   margin-block: .5rem;
 }
+
+.youth-procedures {
+  max-width: 80ch;
+  line-height: 1.6;
+}
+
+.youth-procedures blockquote {
+  margin-inline: 1rem;
+}
+
+.youth-schedules th {
+  white-space: normal;
+}
+
+.youth-schedules th[scope="row"] {
+  width: 40%;
+}
