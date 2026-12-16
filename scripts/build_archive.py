@@ -21,7 +21,7 @@ from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
 from archive_tables import (
     cal_poly_results, focus_scroll_regions, racewalk_results, render_road_points, render_standings, render_tables,
-    render_team_results, render_xc_points,
+    render_team_results, render_xc_points, shoreline_results,
 )
 
 
@@ -214,6 +214,8 @@ def build_archive(destination):
                 data = render_road_points(data.decode("utf-8"), SOURCES).encode("utf-8")
             if b"<!-- archive:xc-points-nav -->" in data:
                 data = render_xc_points(data.decode("utf-8"), SOURCES).encode("utf-8")
+            if b"<!-- archive:shoreline-2000 -->" in data:
+                data = data.replace(b"<!-- archive:shoreline-2000 -->", shoreline_results(SOURCES).encode("utf-8"))
             if b"<!-- archive:cal-poly-2004 -->" in data:
                 data = data.replace(b"<!-- archive:cal-poly-2004 -->", cal_poly_results(SOURCES).encode("utf-8"))
             if b"<!-- archive:racewalk-2006 -->" in data:

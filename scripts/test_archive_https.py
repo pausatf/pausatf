@@ -1,10 +1,9 @@
-"""Execute shared and retained archive telemetry without contacting third parties."""
+"""Execute shared archive telemetry without contacting third parties."""
 import collections
 from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import unittest
@@ -13,8 +12,8 @@ from build_archive import build_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = '/data/pausatf-legacy-analytics.js'
-SELECTOR = re.compile(rb'var gaJsHost\s*=\s*[^\r\n;]*;')
 MIGRATED_PATHS = {
+    'content/data/2000/SearchShore.html',
     'content/data/2008/XC5Kmastersnationals.html',
     'content/data/2008/ldrminutes9.14.08.html',
     'content/data/rwgpstandingsarchives.html',
@@ -100,18 +99,6 @@ for (const item of input.references) {
         checks++;
     }
 }
-for (const { path, source } of input.legacy) {
-    for (const protocol of ['http:', 'https:']) {
-        const context = { document: { location: { protocol } } };
-        vm.runInNewContext(source, context, { timeout: 100 });
-        const url = new URL(context.gaJsHost + 'google-analytics.com/ga.js');
-        if (url.protocol !== 'https:' || url.pathname !== '/ga.js' ||
-            !['www.google-analytics.com', 'ssl.google-analytics.com'].includes(url.hostname)) {
-            throw new Error(path + ': insecure retained SDK URL');
-        }
-        checks++;
-    }
-}
 for (const provider of ['google', 'google-pageview', 'google-library', 'quantcast', 'quantcast-options']) {
     const failed = execute(provider, 'https:', true);
     if (failed.requests.length !== 1 || failed.calls.length !== 0) throw new Error('Failed SDK reported success');
@@ -140,7 +127,7 @@ class References(HTMLParser):
 
 
 class ArchiveHttpsTests(unittest.TestCase):
-    def test_shipped_tracking_uses_shared_https_loader_or_verified_legacy_variant(self):
+    def test_shipped_tracking_uses_shared_https_loader(self):
         indexed = subprocess.run(['git', 'ls-files', '-z', '--', 'content'], cwd=ROOT,
                                  capture_output=True, check=True)
         paths = [ROOT / os.fsdecode(name) for name in indexed.stdout.split(b'\0') if name]
@@ -156,8 +143,6 @@ class ArchiveHttpsTests(unittest.TestCase):
         shared = output / ASSET.lstrip('/')
         self.assertIn(shared, paths, 'The shared loader must be shipped with the archive')
         references = []
-        legacy = []
-        retained = set()
         tracked = set(paths)
         for path in sorted(paths):
             if path.is_symlink():
@@ -178,11 +163,7 @@ class ArchiveHttpsTests(unittest.TestCase):
                 parser.feed(data.decode('latin1'))
                 references.extend({'path': relative, 'provider': provider}
                                   for provider in parser.providers)
-            selectors = SELECTOR.findall(data)
-            if selectors:
-                retained.add(relative)
-                legacy.extend({'path': relative, 'source': source.decode('ascii')} for source in selectors)
-        self.assertEqual(retained, {'content/data/2000/SearchShore.html'})
+            self.assertNotIn(b'gaJsHost', data, relative)
         for migrated in MIGRATED_PATHS:
             providers = [item['provider'] for item in references if item['path'] == migrated]
             expected = 'google-pageview' if migrated == 'content/data/news.html' else 'google'
@@ -203,17 +184,16 @@ class ArchiveHttpsTests(unittest.TestCase):
         self.assertCountEqual(schedule, ['google', 'quantcast'])
         guide = [item['provider'] for item in references if item['path'] == 'content/data/LDRGuide.html']
         self.assertEqual(guide, ['google'])
-        self.assertEqual(counts, {'google': 2562, 'google-pageview': 82, 'google-library': 4,
+        self.assertEqual(counts, {'google': 2563, 'google-pageview': 82, 'google-library': 4,
                                   'quantcast': 2516, 'quantcast-options': 64})
-        self.assertEqual(len(legacy), 4)
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
         end = dynamic_source.index('document.head.appendChild(legacyAnalytics);', start)
         dynamic = dynamic_source[start:end + len('document.head.appendChild(legacyAnalytics);')]
         references.append({'path': 'content/indexyouth.js', 'provider': 'google'})
         payload = {'asset': ASSET, 'shared': shared.read_text(), 'references': references,
-                   'legacy': legacy, 'dynamic': dynamic}
+                   'dynamic': dynamic}
         result = subprocess.run(['node', '-e', RUNNER], input=json.dumps(payload),
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)['checks'], 2 * (len(references) + len(legacy)))
+        self.assertEqual(json.loads(result.stdout)['checks'], 2 * len(references))
