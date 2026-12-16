@@ -1229,6 +1229,22 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("data-archive-header-row=", markup)
                 self.assertNotIn("data-archive-row-header=", markup)
 
+    def test_shared_2005_indexes_keep_season_and_race_destinations(self):
+        for filename in ("XCstandings.html", "2005/xcstandings2005.html", "2004/2005/xcstandings2005.html"):
+            page = (self.site / "data" / filename).read_text(encoding="utf-8")
+            labels = re.findall(r'aria-label="([A-Z]+ standings [0-9]{4})"', page)
+            self.assertEqual(len(set(labels)), 20)
+            self.assertIn("TEAM standings 1998", labels)
+            self.assertIn("WOMEN standings 2005", labels)
+            self.assertEqual(page.count('<th scope="col"'), 8)
+        for filename in ("UMresults.html", "2005/umresults2005.html", "2004/2005/umresults2005.html"):
+            page = (self.site / "data" / filename).read_text(encoding="utf-8")
+            table = page.split('<th scope="col">Date</th>')[1].split('</table>')[0]
+            self.assertIn('<th scope="col">Race</th>', table)
+            self.assertEqual(table.count('<a href='), 24)
+            self.assertIn('href="/data/1998/UMResults98.html"', table)
+            self.assertIn('href="/data/2005/QD05.html"', table)
+
     def test_archive_table_scope_and_spacers(self):
         for filename, columns, spacers in (
             ("2004/WS04.html", 10, 0),
