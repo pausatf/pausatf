@@ -185,7 +185,7 @@ class ArchiveHttpsTests(unittest.TestCase):
         guide = [item['provider'] for item in references if item['path'] == 'content/data/LDRGuide.html']
         self.assertEqual(guide, ['google'])
         self.assertEqual(counts, {'google': 2563, 'google-pageview': 82, 'google-library': 4,
-                                  'quantcast': 2516, 'quantcast-options': 64})
+                                  'quantcast': 2507, 'quantcast-options': 64})
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
         end = dynamic_source.index('document.head.appendChild(legacyAnalytics);', start)

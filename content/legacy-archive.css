@@ -342,6 +342,41 @@ table {
   overflow-wrap: anywhere;
 }
 
+.athlete-profile article {
+  max-width: 70ch;
+}
+
+.athlete-profile aside {
+  font-size: 0.9375rem;
+}
+
+.athlete-profile aside img {
+  display: block;
+  margin: 1rem auto 0.5rem;
+}
+
+.profile-entry {
+  padding-block: 1rem;
+  border-top: 1px solid #aaa;
+}
+
+@media (min-width: 48rem) {
+  .athlete-profile,
+  .profile-entry {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .athlete-profile {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .profile-entry {
+    grid-template-columns: 11rem auto;
+  }
+}
+
 @media (max-width: 48rem) {
   .clinic-photos,
   .clinic-photos :is(tbody, tr, td) {
