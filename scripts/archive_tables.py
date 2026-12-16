@@ -190,6 +190,17 @@ def road_team_tables(divisions):
 
 
 def render_team_results(text, relative, sources):
+    if "<!-- archive:team-walk " in text:
+        records = sources / "tables/racewalk-teams.json"
+        events = json.loads(records.read_bytes())[relative.parent.name]
+        columns = ("Place", "Team / Athlete", "Time", "Score", "Points")
+
+        def walk_table(match):
+            key = match[1]
+            event = events[key]
+            return result_table(key, event["label"], columns, event["rows"])
+
+        text = re.sub(r"<!-- archive:team-walk ([a-z-]+) -->", walk_table, text)
     if "<!-- archive:team-road -->" in text:
         records = sources / "tables" / "road-teams" / (relative.stem + ".json")
         text = text.replace("<!-- archive:team-road -->", road_team_tables(json.loads(records.read_bytes())))

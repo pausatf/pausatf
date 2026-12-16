@@ -29,9 +29,12 @@ directives retain trailing whitespace from the export. The quoted separator in
 each group marker preserves the spacing between rows. The 2006 coach directory
 uses extra blank lines in both its groups and its shared sections.
 
-In the 2005 team racewalk results, the
-second column names each row. The publisher reads these labels directly from
-the historical forms. Other results can identify a row of column labels with
+The 2005 and 2006 race walking reports use `racewalk-teams.json`. Each page
+selects events in print order with markers such as `<!-- archive:team-walk aptos -->`.
+Both 2005 editions use the same first three events. Put team scores and athlete
+scores in the fourth column. Keep repeated places and the original timing notation.
+
+Other results can identify a row of column labels with
 `data-archive-header-row="native"` on the row. The publisher marks named
 cells with their corresponding header scope and leaves blank cells empty.
 Use `keep-cell-style` on a header row when its original alignment and weight

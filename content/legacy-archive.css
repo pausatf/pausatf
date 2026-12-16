@@ -339,6 +339,7 @@ table {
   color: white;
 }
 
+.walk-teams tbody tr:has(> td:first-child:not(:empty)) > :is(th, td),
 .road-teams .team-total > :is(th, td) {
   background: #e3edf6;
   color: #132f49;

@@ -14,11 +14,9 @@ class Table:
     heading_style: str = ""
 
 
-# In the walking results the second cell names the athlete or team.
 PRINTED_ROW_LABELS = {
     "indexclubs.php": 1,
     "indexclubsa.php": 1,
-    "data/2005/RWteamresults2005.html": 2,
 }
 
 
