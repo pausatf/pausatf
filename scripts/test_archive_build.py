@@ -1189,6 +1189,37 @@ class ArchiveBuildTests(unittest.TestCase):
         for link in links:
             self.assertTrue((self.site / link.lstrip("/")).is_file(), link)
 
+    def test_cross_country_archive_navigation_and_images(self):
+        folder = self.site / "data"
+        seasons = (folder / "2001/XCResults.html").read_text(encoding="utf-8")
+        self.assertEqual([part.count('<th scope="row">') for part in seasons.split("<tbody>")[1:]], [10, 9, 9, 10, 9])
+        self.assertIn("Tamalpa Challenge (results unavailable in this archive)", seasons)
+        menu = (folder / "XC.html").read_text(encoding="utf-8")
+        for page, count in ((menu, 13), (seasons, 65)):
+            links = re.findall(r'<a href="([^"]+)"', page)
+            self.assertEqual(len(set(links)), count)
+            for link in links:
+                self.assertTrue((self.site / link.lstrip("/")).is_file(), link)
+        for image in ("HeaderXC.gif", "teamusa.jpg"):
+            path = "data/2003/" + image
+            self.assertIn(f'src="/{path}"', menu)
+            self.assertEqual((self.site / path).read_bytes(), (ROOT / "content" / path).read_bytes())
+        banners = 0
+        for path in folder.rglob("*.html"):
+            data = path.read_bytes()
+            self.assertNotIn(b"/images/headerxc.gif", data.lower(), str(path))
+            banners += data.count(b'src="/data/2003/HeaderXC.gif"')
+        self.assertGreaterEqual(banners, 191)
+
+    def test_cross_country_awards_preserve_both_payouts(self):
+        page = (self.site / "data/2003/XCYear-endMoney2003.html").read_text(encoding="utf-8")
+        individuals, teams = page.split("<tbody>")[1:]
+        self.assertIn('River City Rebels</th><td>Men’s Masters</td><td>$125</td>', teams)
+        for table, count in ((individuals, 24), (teams, 14)):
+            awards = re.findall(r'<td>\$(\d+)</td>', table)
+            self.assertEqual(len(awards), count)
+            self.assertEqual(sum(map(int, awards)), 4000)
+
     def test_early_cross_country_index_links_to_archived_results(self):
         page = (self.site / "data/1998/XCRes98.htm").read_text(encoding="utf-8")
         self.assertEqual(page.count('<th scope="row">'), 19)
