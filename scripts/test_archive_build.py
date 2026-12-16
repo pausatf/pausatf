@@ -133,6 +133,16 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertEqual(len(team_list), 1)
         self.assertEqual(re.findall(r"<li>([^<]+)</li>", team_list[0]), ["MEN", "WOMEN", "MIXED"])
 
+    def test_coach_directory_has_presentation_layout_and_column_headers(self):
+        page = (self.site / "data/coachlist06.html").read_text(encoding="utf-8")
+        source = (ROOT / "content/data/coachlist06.html").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"<table\b", source, re.I)), 4)
+        self.assertEqual(len(re.findall(r'<table\b[^>]*role="presentation"', source, re.I)), 2)
+        self.assertEqual(len(re.findall(r'<table\b[^>]*role="presentation"', page, re.I)), 2)
+        headers = ["name", "school or club", "e-mail address"] * 4
+        self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', source), headers)
+        self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', page), headers)
+
     def test_modesto_schedule_keeps_field_locations_and_running_information(self):
         page = (self.site / "data/2007/tf07modestorelays.html").read_text()
         for key, last_column, count in [("field", "Location", 13), ("running", "Information", 24)]:
