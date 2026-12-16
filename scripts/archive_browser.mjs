@@ -174,7 +174,7 @@ async function serveArchive(page) {
     ]) assets.set('/data/youth/' + photo + '.jpg', 'image/jpeg');
     for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
-    for (const path of [youthBulletin, ...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
+    for (const path of [youthBulletin, '/data/umrules.html', ...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
         files.set('https://archive.test' + path, {
             contentType: assets.get(path) ?? 'text/html',
             body: await readFile('/site' + path),
@@ -293,6 +293,17 @@ try {
             if (width === 320) await checkKeyboard(page, path, regions);
             console.log(width, path, 'passed');
         }
+        await page.goto('https://archive.test/data/umrules.html');
+        const ruleTables = await page.$$eval('table', tables => tables.map(table => ({
+            headers: [...table.querySelectorAll('th[scope="col"]')].map(header => header.textContent.trim()),
+            rows: table.rows.length,
+        })).filter(table => table.headers.includes('Division') || table.headers.includes('Minimum distance')));
+        assert.deepEqual(ruleTables, [
+            { headers: ['Division', 'Age range'], rows: 7 },
+            { headers: ['Duration', 'Minimum distance'], rows: 5 },
+            { headers: ['Duration', 'Minimum distance'], rows: 5 },
+        ]);
+        console.log(width, 'ultra rules table headers passed');
     }
 } finally {
     await browser.close();
