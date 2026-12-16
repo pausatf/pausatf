@@ -1,110 +1,41 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>List of all clubs</title>
-  <link href="http://www.pausatf.org/clubs.css" type="text/css" rel="stylesheet" media="screen" />
+<!-- archive:document-head -->
+<title>List of all clubs</title>
 </head>
-<body style="max-width:890px;">
-  <table border="0" cellspacing="0" cellpadding="0" width="100%">
-      <tr>
-        <td valign="top" width="20%">
-          <font size="2"><a href="http://www.pausatf.org/index.html"><b>Home</b></a><br>
-             <a href="http://www.pausatf.org/data/pacontacts.html"><b>Contacts</b></a></font></td>
-        <td valign="top" style="text-align: center; width: 60%;">
-          <h2>List of all clubs</h2>
-        </td>
-        <td width="20%">&nbsp;</td>
-      </tr>
-      <tr>
-        <td colspan="3" align="center" width="100%">
-          <!-- hr width="80%" -->
-          <table><tr><td style="text-align: left;">
-          <!-- div style="text-align: left;"-->
-            <!-- Content goes here -->
-
-<center> [ <a href="data/members.php?age=adult">All adult</a> | <a href="data/members.php?age=youth">All youth</a> | <a href="data/members.php?cmd=search">Search members</a> ]</center><br />
-<table border="0" width="100%" cellspacing ="0" cellpadding="0">
-    <tr>
-	<td width="25%"><font size="4"><b><u>Focus</u></b></font></td>
-	<td width="25%"><font size="4"><b><u>Locations (Counties)</u></b></font></td>
-	<td width="25%">&nbsp;</td>
-	<td width="25%">&nbsp;</td>
-    </tr>
-    <tr>
-	<td>R = Road Racing</td>
-	<td>AL Alameda</td>
-	<td>PL Placer</td>
-	<td>SM San Mateo</td>
-    </tr>
-    <tr>
-	<td>X = Cross Country</td>
-	<td>BU Butte</td>
-	<td>SA Sacramento</td>
-	<td>SN Sonoma</td>
-    </tr>
-    <tr>
-	<td>U = Ultra Running</td>
-	<td>CC Contra Costa</td>
-	<td>SB Santa Barbara</td>
-	<td>SO Solano</td>
-    </tr>
-    <tr>
-	<td>T = Track &amp; Field</td>
-	<td>ED El Dorado</td>
-	<td>SC Santa Clara</td>
-	<td>SZ Santa Cruz</td>
-    </tr>
-    <tr>
-	<td>Y = Youth</td>
-	<td>HU Humboldt</td>
-	<td>SF San Francisco</td>
-	<td>TE Tehama</td>
-    </tr>
-    <tr>
-	<td>W = Racewalking</td>
-	<td>MA Marin</td>
-	<td>SH Shasta</td>
-	<td>TR Trinity</td>
-    </tr>
-    <tr>
-	<td>&nbsp;</td>
-	<td>ME Mendicino</td>
-	<td>SJ San Joaquin</td>
-	<td>YO Yolo</td>
-    </tr>
-    <tr>
-	<td>&nbsp;</td>
-	<td>MO Monterey</td>
-	<td>SL San Luis Obispo</td>
-	<td>&nbsp;</td>
-    </tr>
-</table>
-<CENTER>
-<hr width="80%">
-<font size = "4"><B>PACIFIC CLUB LIST:</B></font></CENTER>
-<UL>
-
-     <LI><font size="2"><a href="/data/clubrenewal.html"> Club Renewal Information</a></font></LI>
-	<LI><font size="2">To add or update your club's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php"> Club Profile Form</font></a> (you must
-have club #).</font></LI>
-	<LI><font size="2"><B><a href="/data/Clubs/startclub.html">Information about how to start a PA Club</a></B></font></LI>
-        <LI><font size="2"><B><I>IF YOU HAVE NOT PAID ANNUAL CLUB DUES, YOUR CLUB WILL NOT APPEAR HERE</I></B></font></LI> 
-	<LI><font size="2"><B><I>To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php"> approved status</a> link</I></B></font></LI>
-
-	<LI><font size="2">Click on the Roster link to view your roster</font></LI>
-	<LI><font size="2">If someone is missing from your roster, check the <a href="data/members.php?club=unat">unattached</a> and <a href="data/members.php?club=invalid">invalid</a> list or <a href="data/members.php?cmd=search">search</a> for the member.</font></LI>
-	<LI><font size="2">To view all unattached athletes, click <a href="data/members.php?club=unat">here</a>.</font></LI>
-</UL>
-
-	<table border = "1" cellpadding = "1" cellspacing = "1" width = 100%>
-		<tr>
-		<td><b><a href="indexclubsa.php?sdir=down">Club name&nbsp;&uarr;</a></b></td>
-		<td><b><a href="indexclubsa.php?sort=roster">PA Roster</a></b></td>
-		<td><b><a href="indexclubsa.php?sort=club_no">Club#</a></b></td>
-		<td><b>FOCUS</b></td>
-		<td><b>LOCATION</b></td>
-		<td><b>CONTACT</b></td>			
-		</TR>
-
+<body class="club-archive">
+<!-- archive:home-contacts -->
+<main>
+<h1>List of all clubs</h1>
+<p>Historical directory. Club details and registration requirements may have changed.</p>
+<!-- archive:club-members -->
+<!-- archive:club-key -->
+<h2>PACIFIC CLUB LIST:</h2>
+<ul>
+<li><a href="/data/clubrenewal.html">Club Renewal Information</a></li>
+<li>To add or update your club's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Club Profile Form</a> (you must have club #).</li>
+<li><a href="/data/Clubs/startclub.html">Information about how to start a PA Club</a></li>
+<li>IF YOU HAVE NOT PAID ANNUAL CLUB DUES, YOUR CLUB WILL NOT APPEAR HERE</li>
+<li>To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php">approved status</a> link</li>
+<li>Click on the Roster link to view your roster</li>
+<li>If someone is missing from your roster, check the <a href="data/members.php?club=unat">unattached</a> and <a href="data/members.php?club=invalid">invalid</a> list or <a href="data/members.php?cmd=search">search</a> for the member.</li>
+<li>To view all unattached athletes, click <a href="data/members.php?club=unat">here</a>.</li>
+</ul>
+<h2 id="directory">Club directory</h2>
+<div class="race-scroll" role="region" aria-labelledby="directory">
+<table aria-labelledby="directory">
+<thead>
+<tr>
+<th scope="col"><a href="indexclubsa.php?sdir=down">Club name &uarr;</a></th>
+<th scope="col"><a href="indexclubsa.php?sort=roster">PA Roster</a></th>
+<th scope="col"><a href="indexclubsa.php?sort=club_no">Club#</a></th>
+<th scope="col">FOCUS</th>
+<th scope="col">LOCATION</th>
+<th scope="col">CONTACT</th>
+</tr>
+</thead>
+<tbody>
 <TR>
 	<TD><a href="indexclubsa.php?club_no=336">100 Black Wings</a></TD>
 	<TD><a href="data/members.php?club=336">122</a></TD>
@@ -1257,27 +1188,9 @@ have club #).</font></LI>
 	<TD></TD>
 	<TD>Les Anthony 916-637-8251</TD>
 </TR>
-	</table>
-          </td></tr></table>
-          <!-- /div -->
-        </td>
-      </tr>
-  </table>
-</body>
-</html>
-
-<div align="left">
-
-<p>Copyright PA/USATF &copy;2008 All Rights Reserved. - Design by Trimble Websites</p>
-
+</tbody>
+</table>
 </div>
-
-</div>
-
-
-
+</main>
 </body>
-
-
-
 </html>

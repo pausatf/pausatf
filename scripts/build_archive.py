@@ -229,6 +229,9 @@ def build_archive(destination):
         # Expand the combined results pages before their navigation and closing tags.
         b"<!-- archive:youth-results-2007 -->": "youth-results-document-2007.html",
         b"<!-- archive:youth-results-list-2007 -->": "youth-results-2007.html",
+        b"<!-- archive:club-key -->": "club-key.html",
+        b"<!-- archive:club-members -->": "club-members.html",
+        b"<!-- archive:club-resources -->": "club-resources.html",
         b"<!-- archive:home-contacts -->": "home-contacts.html",
         b"<!-- archive:document-end -->": "document-end.html",
         # Expand January before its nested winner profiles.
@@ -257,9 +260,11 @@ def build_archive(destination):
         copy_tracked_content(stage)
         for page in stage.rglob("*"):
             relative = page.relative_to(stage)
-            # These youth editions have static markup and only a PHP file comment.
-            youth_page = relative.as_posix() in navigation and page.suffix == ".php"
-            if page.is_symlink() or (page.suffix.lower() not in {".html", ".htm"} and not youth_page):
+            # Only static youth and club editions use archive fragments at PHP URLs.
+            static_php = page.suffix == ".php" and (
+                relative.as_posix() in navigation or relative.as_posix() in PRINTED_ROW_LABELS
+            )
+            if page.is_symlink() or (page.suffix.lower() not in {".html", ".htm"} and not static_php):
                 continue
             data = page.read_bytes()
             if b"<!-- archive:" in data:

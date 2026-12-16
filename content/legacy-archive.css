@@ -456,6 +456,50 @@ table {
   color: #006400;
 }
 
+.club-archive {
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.club-archive .club-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+
+.club-key section:last-child {
+  flex: 1 1 30rem;
+}
+
+.club-key section:last-child ul {
+  columns: 11rem;
+}
+
+.club-key li {
+  break-inside: avoid;
+}
+
+.club-archive table {
+  border-collapse: collapse;
+  min-width: 48rem;
+  text-align: left;
+  overflow-wrap: normal;
+}
+
+.club-archive :is(th, td) {
+  border: 1px solid #767676;
+  padding: .5rem;
+}
+
+.club-archive thead {
+  background-color: #e3edf6;
+}
+
+.club-archive img {
+  vertical-align: middle;
+  margin-inline-end: 1rem;
+}
+
 .archive-document {
   overflow-wrap: anywhere;
 }

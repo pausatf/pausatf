@@ -266,6 +266,41 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn(f"<title>{title}</title>", unescape(head))
                 self.assertIn(f'href="{path}">{title}</a>', unescape(index))
 
+    def test_club_directories_keep_their_own_entries_and_sort_destinations(self):
+        for filename, count, route in (("indexclubs.php", 138, "data/clubs.php"),
+                                       ("indexclubs2.php", 138, "data/clubs.php"),
+                                       ("indexclubsa.php", 144, "indexclubsa.php")):
+            with self.subTest(directory=filename):
+                page = (self.site / filename).read_text()
+                self.assertEqual(page.count("<table"), 1)
+                self.assertIn('role="region" aria-labelledby="directory" tabindex="0"', page)
+                self.assertEqual(page.count('<th scope="col">'), 6)
+                self.assertIn(f'href="{route}?sort=club_no"', page)
+                self.assertIn(f'href="{route}?sort=roster"', page)
+                rows = re.findall(r"<tr>(.*?)</tr>", page.split("<tbody>")[1], re.I | re.S)
+                self.assertEqual(len(rows), count)
+                for row in rows:
+                    self.assertEqual(row.count('scope="row"'), 1)
+                    self.assertIn(f'href="{route}?club_no=', row)
+                    self.assertEqual(row.lower().count("<td>"), 5)
+
+    def test_club_links_resolve_in_the_published_archive(self):
+        for filename in ("indexclubs.html", "indexclubs.php", "indexclubsa.php", "data/Clubs/startclub.html"):
+            with self.subTest(page=filename):
+                page = (self.site / filename).read_text()
+                self.assertNotIn("<!-- archive:", page)
+                links = Links()
+                links.feed(page)
+                self.assertIn("/legacy-archive.css", links.styles)
+                for url in links.anchors | links.styles | set(re.findall(r'<img src="([^"]+)"', page)):
+                    if "://" in url:
+                        continue
+                    path, _, fragment = url.partition("#")
+                    target = self.site / (path.lstrip("/").partition("?")[0] or "index.html")
+                    self.assertTrue(target.is_file(), url)
+                    if fragment:
+                        self.assertIn(f'id="{fragment}"', target.read_text())
+
     def test_all_declared_mirrors_match_their_canonical_file(self):
         with (ROOT / "archive-src/aliases.csv").open(encoding="utf-8", newline="") as source:
             for row in csv.DictReader(source):

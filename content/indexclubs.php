@@ -1,290 +1,46 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-
-
-
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
-
-
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-
+<!-- archive:document-head -->
 <title>PA/USATF Clubs</title>
-
-<meta name="keywords" content="clubs, join, running, track, walking, coaching, officials, California, PAUSATF" />
-
-<meta name="description" content="PAUSATF Ultra Running Page" />
-
-<link href="http://www.pausatf.org/clubs.css" type="text/css" rel="stylesheet" media="screen" />
-
 </head>
-
-
-
-<body>
-
-<!-- start header -->
-
-<div id="header">
-
-<p></p>
-
-</div>
-
-<!-- end header --><!-- start page -->
-
-<div id="page">
-
-<!-- start content -->
-
-			<div id="content">
-
-<div class="post">
-
-<table width="800" border="0" cellspacing="4" cellpadding="4">
-<tr>
-
-<td colspan="4" width="575">
-
-<h2 class="title">Club List<br/>
-
-</h2>
-
-</td>
-
-</tr>
-<tr>
-
-<td colspan="4" width="660"><!-- Content goes here -->
-
-<div align="left">
-
-</div>
-
-<table width="785" border="0" cellspacing="0" cellpadding="0">
-
-<tr>
-
-<td width="127"><font size="4"><b><u>Focus</u></b></font></td>
-
-<td colspan="3"><font size="4"><b><u>Locations (Counties)</u></b></font></td>
-
-										<td width="200" rowspan="10" valign="top">
+<body class="club-archive">
+<main>
+<h1>Club List</h1>
+<p>Historical directory. Club details and registration requirements may have changed.</p>
+<nav aria-label="Club Info">
 <h2>Club Info</h2>
-<p><a href="/">PA/USATF Home<br/>
- </a><a href="/data/membership.html">Join Now<br/>
- </a><a href="data/clubs.php?sort=club_no">Clubs - By Club Number<br/>
- </a><a href="/data/Clubs/startclub.html?cmd=search">Start a Club<br/>
- </a><a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Manage Club Profile Information<br/>
- </a><a href="/data/Clubs/clubinsurance.pdf">Insurance<br/>
- </a><a href="/data/formssanctions.html">Volunteer Forms</a><br/>
-</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-									</div></div>
-
-										</td>
-
-									</tr>
-
+<ul>
+<li><a href="/">PA/USATF Home</a></li>
+<li><a href="/data/membership.html">Join Now</a></li>
+<li><a href="/data/clubs.php?sort=club_no">Clubs - By Club Number</a></li>
+<!-- archive:club-resources -->
+</ul>
+</nav>
+<!-- archive:club-key -->
+<ul>
+<li>To add or update your club's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Club Profile Form</a> (you must have club #).</li>
+<li>IF YOU HAVE NOT PAID ANNUAL CLUB DUES, YOU WILL NOT APPEAR HERE</li>
+<li>To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php">approved status</a> link</li>
+<li>Click on the Roster link to view your roster.</li>
+<li>If someone is missing from your roster, check the <a href="data/members.php?club=unat">unattached</a> and <a href="data/members.php?club=invalid">invalid</a> list or <a href="data/members.php?cmd=search">search</a> for the member.</li>
+<li>To view all unattached athletes, click <a href="data/members.php?club=unat">here</a>.</li>
+</ul>
+<!-- archive:club-members -->
+<h2 id="directory">Club directory</h2>
+<div class="race-scroll" role="region" aria-labelledby="directory">
+<table aria-labelledby="directory">
+<thead>
 <tr>
-
-<td width="127">R = Road Racing</td>
-
-<td width="122">AL Alameda</td>
-
-<td width="125">PL Placer</td>
-
-										<td width="116">SM San Mateo</td>
-
-									</tr>
-
-<tr>
-
-<td width="127">X = Cross Country</td>
-
-<td width="122">BU Butte</td>
-
-<td width="125">SA Sacramento</td>
-
-										<td width="116">SN Sonoma</td>
-
-									</tr>
-
-<tr>
-
-<td width="127">U = Ultra Running</td>
-
-<td width="122">CC Contra Costa</td>
-
-<td width="125">SB Santa Barbara</td>
-
-										<td width="116">SO Solano</td>
-
-									</tr>
-
-<tr>
-
-<td width="127">T = Track &amp; Field</td>
-
-<td width="122">ED El Dorado</td>
-
-<td width="125">SC Santa Clara</td>
-
-										<td width="116">SZ Santa Cruz</td>
-
-									</tr>
-
-<tr>
-
-<td width="127">Y = Youth</td>
-
-<td width="122">HU Humboldt</td>
-
-<td width="125">SF San Francisco</td>
-
-										<td width="116">TE Tehama</td>
-
-									</tr>
-
-<tr>
-
-<td width="127">W = Racewalking</td>
-
-<td width="122">MA Marin</td>
-
-<td width="125">SH Shasta</td>
-
-										<td width="116">TR Trinity</td>
-
-									</tr>
-
-<tr>
-
-<td width="127"></td>
-
-<td width="122">ME Mendicino</td>
-
-<td width="125">SJ San Joaquin</td>
-
-										<td width="116">YO Yolo</td>
-
-									</tr>
-
-<tr>
-
-<td width="127"></td>
-
-<td width="122">MO Monterey</td>
-
-<td width="125">SL San Luis Obispo</td>
-
-										<td width="116"></td>
-
-									</tr>
-
-									<tr>
-
-										<td colspan="4"><font size="2">To add or update your club's profile to this list use the <a href="https://pausatf.x10host.com/data/PHP/clubprofiles.php">Club Profile Form</a></font></a> (you must have club #).</font> <br/>
-
-											
-
-IF YOU HAVE NOT PAID ANNUAL CLUB DUES, YOU WILL NOT APPEAR HERE <br/>
-
-											
-
-To get the most current approved status, use the <a href="https://pausatf.x10host.com/data/PHP/batchList.php">approved status</a> link <br/>
-
-											
-
-Click on the Roster link to view your roster</font> <font size="2">If someone is missing from your roster, <br/>
-
-												
-
-check the <a href="data/members.php?club=unat">unattached</a> and <a href="data/members.php?club=invalid">invalid</a> list or <a href="data/members.php?cmd=search">search</a> for the member.</font> <br/>
-
-											
-
-To view all unattached athletes, click <a href="data/members.php?club=unat">here</a>.</font><br/>
-
-											<p><br>
-
-											</p>
-
-										</td>
-
-									</tr>
-
-								</table>
-
-								<CENTER>
-
-<hr align="left" />
-
-</CENTER>
-
-								
-
-[ <a href="data/members.php?age=adult">All adult</a> | <a href="data/members.php?age=youth">All youth</a> | <a href="data/members.php?cmd=search">Search members</a> ]
-
-								<table width="770" border="1" cellspacing="0" cellpadding="1">
-
-<tr>
-
-<td><b><a href="data/clubs.php?sdir=down">Club name&uarr;</a></b></td>
-
-<td><b><a href="data/clubs.php?sort=roster">PA Roster</a></b></td>
-
-<td><b><a href="data/clubs.php?sort=club_no">Club#</a></b></td>
-
-<td><b>FOCUS</b></td>
-
-<td><b>LOCATION</b></td>
-
-<td><b>CONTACT</b></td>
-
-</TR>
-
+<th scope="col"><a href="data/clubs.php?sdir=down">Club name &uarr;</a></th>
+<th scope="col"><a href="data/clubs.php?sort=roster">PA Roster</a></th>
+<th scope="col"><a href="data/clubs.php?sort=club_no">Club#</a></th>
+<th scope="col">FOCUS</th>
+<th scope="col">LOCATION</th>
+<th scope="col">CONTACT</th>
+</tr>
+</thead>
+<tbody>
 <TR>
 
 <TD>
@@ -5320,72 +5076,10 @@ Marc Lund 650-966-1511
 							
 
 </tr>
-
+</tbody>
 </table>
-
-</td>
-
-</tr>
-
-</table>
-
 </div>
-
-<div class="post2">
-
-
-<p class="byline"><small> </small></p>
-
-<p class="meta"> </p>
-
-</div>
-
-</div>
-
-			<div id="sidebar">
-
-<ul>
-
-					<ul>
-
-						<li>
-
-
-
-
-
-
-
-
-
-</li>
-
-					</ul>
-
-					<li>
-
-
-</li>
-
-</ul>
-
-</div>
-
-			<!-- end sidebar --></div>
-
-<!-- end page -->
-
-<div id="footer">
-
-<div align="left">
-
-<p>Copyright PA/USATF &copy;2008 All Rights Reserved. - Design by Trimble Websites&Acirc; .</p>
-
-</div>
-
-</div>
+</main>
+<footer>Copyright PA/USATF &copy;2008 All Rights Reserved. - Design by Trimble Websites</footer>
 </body>
-
-
-
 </html>
