@@ -2,7 +2,7 @@
  "http://www.w3.org/TR/html4/strict.dtd">
 <html lang="en">
 <head>
-<title>YUI Base Page</title>
+<title>YUI Grid Builder and ImageLoader with TabView Example</title>
 <link rel="stylesheet" href="http://yui.yahooapis.com/2.5.1/build/reset-fonts-grids/reset-fonts-grids.css" type="text/css">
 <style type="text/css">
 #custom-doc {
@@ -13,21 +13,6 @@
 	text-align:left;
 }
 </style>
-</head>
-<body>
-<div id="custom-doc" class="yui-t1">
-<div id="hd">
-  <h1>YUI: CSS Grid Builder</h1>
-</div>
-<div id="bd">
-<div id="yui-main">
-<div class="yui-b">
-<div class="yui-g">
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html lang="en">
-<head>
-<meta http-equiv="content-type" content="text/html; charset=utf-8">
-<title>ImageLoader with TabView</title>
 <style type="text/css">
 /*margin and padding on body element
   can introduce errors in determining
@@ -46,16 +31,6 @@ body {
 <script type="text/javascript" src="http://yui.yahooapis.com/2.5.2/build/element/element-beta-min.js"></script>
 <script type="text/javascript" src="http://yui.yahooapis.com/2.5.2/build/tabview/tabview-min.js"></script>
 <!--there is no custom header content for this example-->
-</head>
-<body class=" yui-skin-sam">
-<h1>ImageLoader with TabView</h1>
-<div class="exampleIntro">
-  <p>Here we demonstrate integrating the <a href="http://developer.yahoo.com/yui/imageloader/">ImageLoader Utility</a> with the <a href="http://developer.yahoo.com/yui/tabview/">TabView Control</a>.</p>
-  <p>Also illustrated are the considerations for the ImageLoader group triggers, as they involve some reasoning on the developer's part.</p>
-  <p>Here, each tab contains images and a corresponding ImageLoader group. Triggers are set as <code>mouseover</code> events of each tab.</p>
-</div>
-<!--BEGIN SOURCE CODE FOR EXAMPLE =============================== -->
-<html lang="en">
 <!-- optional skin for border tabs -->
 <link rel='stylesheet' type='text/css' href='http://yui.yahooapis.com/2.2.2/build/tabview/assets/border_tabs.css'>
 <style type='text/css'>
@@ -64,6 +39,23 @@ body {
 #demo img { margin-right:20px; }
 #tabone, #tabtwo, #tabthree { height:80px; }
 </style>
+</head>
+<body class=" yui-skin-sam">
+<div id="custom-doc" class="yui-t1">
+<div id="hd">
+  <h1>YUI: CSS Grid Builder</h1>
+</div>
+<div id="bd">
+<div id="yui-main">
+<div class="yui-b">
+<div class="yui-g">
+<h1>ImageLoader with TabView</h1>
+<div class="exampleIntro">
+  <p>Here we demonstrate integrating the <a href="http://developer.yahoo.com/yui/imageloader/">ImageLoader Utility</a> with the <a href="http://developer.yahoo.com/yui/tabview/">TabView Control</a>.</p>
+  <p>Also illustrated are the considerations for the ImageLoader group triggers, as they involve some reasoning on the developer's part.</p>
+  <p>Here, each tab contains images and a corresponding ImageLoader group. Triggers are set as <code>mouseover</code> events of each tab.</p>
+</div>
+<!--BEGIN SOURCE CODE FOR EXAMPLE =============================== -->
 <div id='demo' class='yui-navset'>
   <ul class='yui-nav'>
     <li class='selected' id='tabOneLabel'><a href='#tabone'><em>Tab One</em></a></li>
@@ -93,7 +85,6 @@ tabThreeImageGroup.name = 'tab_three_group';
 
 
 </script>
-</html>
 </div>
 </div>
 </div>
