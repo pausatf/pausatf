@@ -124,6 +124,12 @@ jobs:
           ansible-inventory -i inventory/hosts.yml --host pausatf-prod
           ansible-inventory -i inventory/hosts.yml --host pausatf-stage
           ansible-inventory -i inventory/hosts.yml --host pausatf-dev
+          printf 'vault_ci_contract: loaded\n' > group_vars/vault.yml
+          ansible-vault encrypt group_vars/vault.yml
+          ansible-inventory -i inventory/hosts.yml --host pausatf-dev \
+            --vault-password-file .vault_pass.sh \
+            --extra-vars @group_vars/vault.yml \
+            | python -c 'import json, sys; assert json.load(sys.stdin)["vault_ci_contract"] == "loaded"'
 
   # --- Shell ---
 
