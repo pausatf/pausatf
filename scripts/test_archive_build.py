@@ -181,11 +181,22 @@ class ArchiveBuildTests(unittest.TestCase):
         ]
         self.assertEqual(blank, [])
 
-    def test_archive_image_headings_have_text_alternatives(self):
-        for name in ("BioMM.html", "BioMW.html", "BioOW.html", "BioSMW.html", "BioVMW.htm", "BioVMW.html"):
+    def test_biography_headings_name_the_division(self):
+        for name, division in (
+            ("BioMM.html", "MASTERS MEN 40 - 49"),
+            ("BioMW.html", "MASTERS WOMEN 40 - 49"),
+            ("BioOW.html", "OPEN WOMEN"),
+            ("BioSMW.html", "SENIORS 50 -59"),
+            ("BioVMW.htm", "VETERANS 70+"),
+            ("BioVMW.html", "VETERANS 70+"),
+        ):
             with self.subTest(name=name):
-                page = (self.site / "data" / name).read_bytes()
-                self.assertRegex(page, rb'(?i)<img [^>]*usatf_bios\.gif"[^>]*alt="[^"]*biographies"')
+                page = (self.site / "data" / name).read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r"<h1\b[^>]*>(.*?)</h1>", page, re.I | re.S), [division])
+                self.assertEqual(page.count("/images/usatf_bios.gif"), 1)
+                self.assertIn('alt="Pacific Association athlete biographies"', page)
+
+    def test_archive_image_headings_have_text_alternatives(self):
         flyer = (self.site / "data/2007/YTFJun09Flyer.html").read_bytes()
         self.assertIn(b'alt="USA Track &amp; Field"', flyer)
         prix = (self.site / "data/2007/tfgrandprix2007.html").read_bytes()

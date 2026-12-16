@@ -213,6 +213,7 @@ def build_archive(destination):
         for name, item in json.loads((SOURCES / "youth-stories.json").read_bytes()).items()
     }
     shared_sections = {
+        b"<!-- archive:biography-banner -->": "biography-banner.html",
         b"<!-- archive:xc-standings-2005 -->": "xc-standings-2005.html",
         b"<!-- archive:ultra-races-2005 -->": "ultra-races-2005.html",
         b"<!-- archive:association-menu-2005 -->": "association-menu-2005.html",
