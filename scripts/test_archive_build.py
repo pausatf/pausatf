@@ -839,6 +839,37 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual("".join(text).count(headline), 1)
                 self.assertEqual(unescape(page).count(f'aria-label="Read More » — {headline}"'), 1)
 
+    def test_youth_schedule_downloads_distinguish_meets_and_formats(self):
+        for filename, count in (("ytfschedule2008.html", 25), ("ytfresults2008.html", 2)):
+            page = (self.site / "data/2008" / filename).read_text(encoding="utf-8")
+            downloads = re.findall(r'<a href="(/data/2008/[^"]+)" aria-label="([^"]+)">([^<]+)</a>', page)
+            self.assertEqual(len(downloads), count)
+            self.assertEqual(len({label for _, label, _ in downloads}), count)
+            for href, label, text in downloads:
+                with self.subTest(href=href):
+                    target = self.site / href.lstrip("/")
+                    self.assertTrue(target.is_file())
+                    self.assertTrue(label.startswith(text.strip() + " for "))
+                    kind = {".txt": "text", ".pdf": "PDF", ".html": "HTML"}[target.suffix]
+                    self.assertTrue(label.endswith(f"({kind})"))
+
+    def test_news_and_results_links_reach_archived_targets(self):
+        for filename, targets in (
+            ("news.html", ("2006/brandon_hill.htm", "2007/ytfpac07results.txt")),
+            ("data/2008/ytfresults2008.html", ("2008/ytfmodesto08.txt",)),
+        ):
+            links = Links()
+            links.feed((self.site / filename).read_text(encoding="utf-8"))
+            for target in targets:
+                self.assertIn(f"/data/{target}", links.anchors)
+                self.assertTrue((self.site / "data" / target).is_file())
+
+        shore = Links()
+        shore.feed((self.site / "data/2006/XCSHORE2006.html").read_text(encoding="latin-1"))
+        for section in ("AGW", "AGM"):
+            self.assertIn(f"#{section}", shore.anchors)
+            self.assertEqual(shore.ids.count(section), 1)
+
     def test_youth_refund_link_ends_before_the_next_meet(self):
         page = (self.site / "indexyouth.html").read_text(encoding="utf-8")
         self.assertNotIn("<font ", page)
