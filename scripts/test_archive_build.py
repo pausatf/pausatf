@@ -1239,6 +1239,38 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertEqual(page.count('href="#events"'), 38)
         self.assertEqual(page.count('href="#top"'), 38)
 
+    def test_race_walking_rules_keep_distinct_schedules_and_scoring(self):
+        for path, opening in (("2004/RW2004Rules", "5/30"), ("2005/RW2005Rules", "5/07"),
+                              ("2004/2005/RW2005Rules", "5/07"), ("rwrules", None)):
+            with self.subTest(path=path):
+                page = (self.site / f"data/{path}.html").read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:walk-", page)
+                self.assertEqual(re.findall(r"<caption>(.*?)</caption>", page),
+                                 ["Team scoring", "Individual scoring"])
+                scores = re.findall(r'<th scope="row">([^<]+)</th><td>([0-9]+) points?</td>', page)
+                self.assertEqual([int(n) for _, n in scores], [10, *range(8, 0, -1), *range(10, 0, -1)])
+                self.assertEqual(scores[8][0], "9th place and lower")
+                self.assertEqual(scores[-1][0], "10th place and lower")
+                dates = re.findall(r'<th scope="row">([0-9]+/[0-9]+)</th>', page)
+                if opening:
+                    self.assertEqual(len(dates), 6)
+                    self.assertEqual(dates[0], opening)
+                else:
+                    self.assertFalse(dates)
+                    self.assertIn('href="/data/rwpaopprocedures.pdf"', page)
+
+    def test_race_walking_standings_preserve_ties_and_section_links(self):
+        page = (self.site / "data/2004/RWStandings2004.html").read_text(encoding="utf-8")
+        for key, count in (("TEAM", 5), ("Age-Graded", 40), ("Women", 23), ("Men", 17)):
+            self.assertIn(f'href="#{key}"', page)
+            self.assertIn(f'<h2 id="{key}">', page)
+            table = page.split(f'<table aria-labelledby="{key}">')[1].split("</table>")[0]
+            self.assertEqual(table.count('<th scope="row">'), count)
+            self.assertIn('<th scope="col">Rank</th>', table)
+        self.assertIn('<td>4</td><th scope="row">SILVER STATE</th>', page)
+        self.assertIn('<td>4</td><th scope="row">GOLDEN GATE RW</th>', page)
+        self.assertIn('<td>1</td><th scope="row">NICOLLE GOLDMAN</th>', page)
+
     def test_2006_walk_results_keep_finishers_and_age_grades(self):
         for date, counts in [
             ("0507", (10, 7, 16)), ("0528", (7, 5, 12)), ("0709", (10, 10, 19)),

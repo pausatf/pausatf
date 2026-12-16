@@ -288,6 +288,8 @@ def meet_results(records):
     """Preserve printed places and event order, including ties and team scores."""
     events = json.loads(records.read_bytes())
     columns = {
+        "walk-clubs": ("Rank", "Club", "PA 5K", "1 Hour", "3000m", "Mile", "20K", "10K", "Total"),
+        "walk-individuals": ("Rank", "Walker", "Club", "PA 5K", "1 Hour", "3000m", "Mile", "20K", "10K", "Total"),
         "field": ("Place", "Athlete", "Affiliation", "Mark (m)", "Feet and inches"),
         "track": ("Place", "Athlete", "Affiliation", "Time"),
         "relay": ("Place", "Relay team", "Affiliation", "Time"),
