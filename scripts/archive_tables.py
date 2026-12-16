@@ -270,6 +270,34 @@ def racewalk_results(relative, sources):
     return "\n".join(output)
 
 
+def road_performances(text, sources):
+    """Use publication dates to distinguish later updates with the same filename."""
+    marker = re.search(r"<!-- archive:road-performances ([0-9]{4}-[0-9]{2}-[0-9]{2}) -->", text)
+    if not marker:
+        raise ValueError("Missing road performance publication date")
+    path = sources / "tables/road-performances" / f"{marker[1]}.json"
+    rankings = json.loads(path.read_bytes())
+    sections = {
+        "PERFORMERS": "Top 50 Age Graded Performers",
+        "PERFORMANCES": "Top 50 Age Graded Performances",
+        "WOMEN": "Top 25 Women's Performances",
+        "MEN": "Top 25 Men's Performances",
+    }
+    links = [f'<a href="#{key}">{label}</a>' for key, label in sections.items()]
+    output = ['<nav aria-label="Road rankings">' + " | ".join(links) + "</nav>"]
+    for key, label in sections.items():
+        purdy = key in {"WOMEN", "MEN"}
+        if purdy:
+            label += " using Purdy-Gardner tables"
+        rows = rankings[key]
+        if rows:
+            columns = ("Rank", "Runner", "Time", "Purdy Points" if purdy else "Age-Grade", "Race")
+            output.append(result_table(key, label, columns, rows))
+        else:
+            output.append(f'<h2 id="{key}">{label}</h2><p>No rankings were listed in this edition.</p>')
+    return text.replace(marker[0], "\n".join(output))
+
+
 def render_road_points(text, sources):
     if "<!-- archive:road-points-nav -->" in text:
         text = text.replace("<!-- archive:road-points-nav -->", division_navigation(text, "road-points"))

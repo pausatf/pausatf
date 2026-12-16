@@ -560,6 +560,31 @@ class ArchiveBuildTests(unittest.TestCase):
                 photos.add(photo)
         self.assertEqual(len(photos), sum(counts.values()))
 
+    def test_road_rankings_keep_dated_editions_and_empty_divisions(self):
+        pages = sorted(self.site.rglob("RRPerformances*.html"))
+        self.assertEqual(len(pages), 10)  # Includes the 2005 standings alias.
+        for page in pages:
+            with self.subTest(page=page):
+                text = page.read_text(encoding="utf-8")
+                month, day, year = re.search(r"AS OF (\d\d)/(\d\d)/(\d{4})", text).groups()
+                path = ROOT / "archive-src/tables/road-performances" / f"{year}-{month}-{day}.json"
+                records = json.loads(path.read_bytes())
+                self.assertEqual(set(records), {"PERFORMERS", "PERFORMANCES", "WOMEN", "MEN"})
+                self.assertEqual(sum(map(len, records.values())), 151 if page.stem.endswith("2003") else 100)
+                for key, entries in records.items():
+                    self.assertIn(f'href="#{key}"', text)
+                    section = text.split(f'<h2 id="{key}">')[1].split("<h2")[0]
+                    if not entries:
+                        self.assertIn("No rankings were listed in this edition.", section)
+                        self.assertNotIn("<table", section)
+                        continue
+                    self.assertIn(f'aria-labelledby="{key}" tabindex="0"', section)
+                    self.assertEqual(section.count('<th scope="col">'), 5)
+                    self.assertEqual(section.count('<th scope="row">'), len(entries))
+                    rows = re.findall(r"<tr>(.*?)</tr>", section.split("<tbody>")[1])
+                    self.assertEqual([[unescape(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row)]
+                                      for row in rows], entries)
+
     def test_1996_road_index_and_cal_10_scans_are_local(self):
         folder = self.site / "data/1996"
         index = (folder / "RRResults1996.html").read_text(encoding="utf-8")
