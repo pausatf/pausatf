@@ -351,6 +351,9 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn("Original youth animation (archived Flash file)", markup)
                 self.assertNotIn("replayFlash()", markup)
                 self.assertNotIn("adBanner1", markup)
+                self.assertNotIn("yahooapis.com", markup)
+                self.assertNotIn("YAHOO.widget.Layout", markup)
+                self.assertEqual(markup.count("<title>PA Youth Cross Country &amp; Track and Field</title>"), 1)
 
         script = (self.site / "data/youth/banner.js").read_text(encoding="utf-8")
         self.assertNotIn("document.write", script)
