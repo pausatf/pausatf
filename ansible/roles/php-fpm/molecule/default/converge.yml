@@ -9,8 +9,8 @@
     - name: Use HTTPS for Ubuntu package downloads in the test container
       ansible.builtin.replace:
         path: /etc/apt/sources.list.d/ubuntu.sources
-        regexp: '^(URIs:\s+)http://((?:archive|security)\.ubuntu\.com/ubuntu/?)$'
-        replace: '\1https://\2'
+        regexp: '^(URIs:[ \t]+)http(://(?:archive|security)\.ubuntu\.com/ubuntu/?[ \t]*)$'
+        replace: '\1https\2'
       when: ansible_distribution == "Ubuntu" and ansible_distribution_release == "noble"
 
     - name: Refresh the test container package index
