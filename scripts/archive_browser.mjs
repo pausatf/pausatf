@@ -303,6 +303,9 @@ try {
             { headers: ['Duration', 'Minimum distance'], rows: 5 },
             { headers: ['Duration', 'Minimum distance'], rows: 5 },
         ]);
+        const teamDivisions = await page.$$eval('#team-divisions > li', items => items.map(item => item.textContent.trim()));
+        assert.deepEqual(teamDivisions, ['MEN', 'WOMEN', 'MIXED']);
+        assert.ok(await page.$eval('#team-divisions', list => list.getBoundingClientRect().right <= window.innerWidth));
         console.log(width, 'ultra rules table headers passed');
     }
 } finally {
