@@ -33,6 +33,7 @@ No validation workflow reads a secret or variable.
 | Job | Check |
 | --- | --- |
 | Maintenance Safety Tests | `python3 -m unittest discover -s scripts -p 'test_*.py'` with PHP 8.3 available for the PHP-backed tests |
+| Offline Archive Tests | Runs the archive build, package restore and tracker checks under Python 3.13 in Docker. The container has a read-only checkout, temporary output storage and loopback networking only. |
 | Ansible Lint | `ansible-lint --offline --strict` in `ansible/` (ansible-lint 25.12.2) |
 | YAML Lint | `yamllint` |
 | Ansible Syntax Check | `ansible-playbook --syntax-check` on the playbooks and `site.yml`, plus a check that inventory host variables render |
