@@ -196,6 +196,8 @@ def build_archive(destination):
         **{f"<!-- archive:youth-2010-{name} -->".encode(): f"youth-2010-{name}.html"
            for name in ("january", "profiles", "february", "march", "results", "footer")},
         b"<!-- archive:youth-livescan-2008 -->": "youth-livescan-2008.html",
+        **{f"<!-- archive:youth-{name} -->".encode(): f"youth-{name}.html"
+           for name in ("page-styles", "page-opening", "masthead-end", "jo-2011", "march-meets")},
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
         b"<!-- archive:youth-track-social -->": "youth-track-social.html",
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
@@ -218,11 +220,12 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
-            if relative.as_posix() in navigation:
-                data = insert_youth_navigation(data, navigation[relative.as_posix()], relative)
             for marker, filename in shared_sections.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())
+            # The shared masthead contains the body anchor for the navigation.
+            if relative.as_posix() in navigation:
+                data = insert_youth_navigation(data, navigation[relative.as_posix()], relative)
             if b"<!-- archive:youth-media" in data:
                 for marker, link in media.items():
                     data = data.replace(marker, link)
