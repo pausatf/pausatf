@@ -300,6 +300,29 @@ table {
   height: 5px;
 }
 
+.ldr-guide {
+  max-width: 54rem;
+  font-family: system-ui, sans-serif;
+}
+
+.ldr-guide .subrule {
+  margin-inline-start: 1rem;
+}
+
+.ldr-guide :target {
+  scroll-margin-top: 1rem;
+  background: #fff1bb;
+}
+
+.ldr-guide .race-scroll th[scope="col"] {
+  min-width: 7rem;
+  white-space: normal;
+}
+
+.ldr-guide .race-scroll th[scope="col"]:first-child {
+  min-width: 4rem;
+}
+
 .meet-events {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
