@@ -74,7 +74,16 @@ span.key {
   background-color: #163859;
 }
 
-.youth-nav > a[href] {
+#mainMenu.association-nav {
+  background-color: #163859;
+  text-align: left;
+}
+
+.association-nav > a[href] {
+  display: block;
+}
+
+:is(.youth-nav, .association-nav) > a[href] {
   color: white;
   padding: 0.5rem;
   text-decoration: underline;
@@ -110,7 +119,7 @@ span.key {
   overflow-wrap: anywhere;
 }
 
-.youth-nav :is(summary, a[href]):is(:hover, :focus-visible) {
+:is(.youth-nav, #mainMenu.association-nav) :is(summary, a[href]):is(:hover, :focus-visible) {
   background-color: #ffdf73;
   color: #10243a;
   outline: 2px solid currentColor;
