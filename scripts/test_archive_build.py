@@ -438,6 +438,12 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(depth, 0)
                 self.assertEqual(page.count("How Wind Assistance Works"), 1)
 
+    def test_youth_refund_link_ends_before_the_next_meet(self):
+        page = (self.site / "indexyouth.html").read_text(encoding="utf-8")
+        self.assertNotIn("<font ", page)
+        self.assertIn('>Refunds and more info</a></p>', page)
+        self.assertIn('PA Youth Track & Field Championships <a href="/data/2014/youth/ytfPAChampsResults.htm"', page)
+
     def test_youth_bulletins_keep_their_own_stories_and_links(self):
         for name in ("indexyouth.03.10.10", "indexyouth.video", "indexyouth.04.12.2010"):
             with self.subTest(name=name):
