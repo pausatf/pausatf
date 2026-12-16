@@ -121,7 +121,7 @@ body.rtl .et-core-portability-import-form .et-core-button {
 }
 
 [data-et-core-modal*="data-et-core-portability"]:before {
-	font-family: 'ETmodules';
+	font-family: 'ETmodules', sans-serif;
 	font-size: 16px;
 	content: '\e900';
 	-webkit-font-smoothing: antialiased;

@@ -328,7 +328,7 @@ body.rtl #et_support_center .et_docs_articles {
 }
 
 #et_support_center .et_documentation_videos_list .dashicons-arrow-right {
-  font-family: "dashicons";
+  font-family: "dashicons", sans-serif;
   font-size: 20px;
   line-height: 1;
   display: inline-block;
@@ -575,7 +575,7 @@ body.rtl #et_support_center .card .et-dismiss-button {
 
 #et_support_center .card .et-dismiss-button:before {
   content: 'M';
-  font: 23px 'ETmodules';
+  font: 23px 'ETmodules', sans-serif;
   font-weight: 600;
   line-height: 32px;
 }
