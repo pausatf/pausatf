@@ -67,6 +67,10 @@ async function checkHomepage(page, path, width) {
             getComputedStyle(anchor).outlineStyle !== 'none' && anchor.textContent.trim().length > 0
         ), path + ' keyboard access to ' + expected[index]);
     }
+    const sidebarLinks = await page.$$eval('#sidebar li a', items => items.map(item => item.pathname));
+    for (const destination of ['/indexyouth.html', '/indexxc.html', '/indexofficials.html', '/indexcalendar.html']) {
+        assert.ok(sidebarLinks.includes(destination), path + ' sidebar missing ' + destination);
+    }
     const layout = await page.evaluate(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect();
         const sidebar = box('#sidebar');
