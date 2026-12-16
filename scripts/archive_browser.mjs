@@ -1,0 +1,83 @@
+// The Offline Archive Tests job mounts the generated site at /site.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import puppeteer from 'puppeteer';
+
+const reports = new Map([
+    ['/data/1996/MarMen.html', 1],
+    ['/data/1997/10KA97.html', 1],
+    ['/data/1997/13M97.html', 1],
+    ['/data/1997/26M97.html', 1],
+    ['/data/1997/XCNat97.html', 1],
+    ['/data/1998/12K98ag.html', 2],
+    ['/data/2005/RWteamresults2005.html', 6],
+    ['/data/2005/RWteamresults2005b.html', 3],
+    ['/data/2004/2005/RWteamresults2005.html', 6],
+    ['/data/2004/2005/RWteamresults2005b.html', 3],
+    ['/data/2006/RWteamresults2006.html', 6],
+]);
+
+async function serveArchive(page) {
+    // Fulfill only the selected reports and stylesheet, without a live web server.
+    const files = new Map();
+    for (const path of [...reports.keys(), '/legacy-archive.css']) {
+        files.set('https://archive.test' + path, {
+            contentType: path.endsWith('.css') ? 'text/css' : 'text/html',
+            body: await readFile('/site' + path),
+        });
+    }
+    await page.setRequestInterception(true);
+    page.on('request', request => {
+        const file = files.get(request.url());
+        return file ? request.respond(file) : request.abort();
+    });
+}
+
+async function checkKeyboard(page, path, regions) {
+    const count = regions.length;
+    // Some reports have an appeals link before the first group of results.
+    const links = await page.$$eval('a[href]', anchors => anchors.length);
+    let reached = 0;
+    for (let tab = 0; tab < count + links && reached < count; tab++) {
+        await page.keyboard.press('Tab');
+        const region = regions[reached];
+        if (!await region.evaluate(element => document.activeElement === element)) continue;
+
+        const label = await region.evaluate(element => {
+            const heading = document.getElementById(element.getAttribute('aria-labelledby'));
+            return heading?.textContent.trim();
+        });
+        assert.ok(label, path + ' missing region label');
+        assert.ok(await region.evaluate(element =>
+            element.matches(':focus-visible') && getComputedStyle(element).outlineStyle !== 'none'
+        ), path + ' missing focus indicator for ' + label);
+        assert.ok(await region.evaluate(element => element.scrollWidth > element.clientWidth),
+            path + ' expected wide results for ' + label);
+        const start = await region.evaluate(element => element.scrollLeft);
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction((element, left) => element.scrollLeft > left, { timeout: 3000 }, region, start);
+        reached++;
+    }
+    assert.equal(reached, count, path + ' keyboard traversal');
+}
+
+const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
+try {
+    const page = await browser.newPage();
+    await serveArchive(page);
+    for (const width of [320, 1200]) {
+        await page.setViewport({ width, height: 800 });
+        for (const [path, count] of reports) {
+            await page.goto('https://archive.test' + path);
+            const regions = await page.$$('.race-scroll');
+            assert.equal(regions.length, count, path);
+            const overflow = await page.evaluate(() =>
+                document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            assert.equal(overflow, 0, path + ' page overflow at ' + width);
+            if (width === 320) await checkKeyboard(page, path, regions);
+            console.log(width, path, 'passed');
+        }
+    }
+} finally {
+    await browser.close();
+}
