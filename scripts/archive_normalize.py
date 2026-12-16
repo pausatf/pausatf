@@ -205,7 +205,31 @@ def remove_legacy_charset(text):
     return "".join(pieces)
 
 
+RESULT_HOST = r"https?://(?:home\.earthlink\.net/~thomtrimble|www\.bdt\.com/home/trimble)"
+APPEAL_LINK = re.compile(rf'<a href="{RESULT_HOST}/Appeal\.html">\(DETAILS\)</a>', re.IGNORECASE)
+RESULT_DIVIDER = re.compile(
+    rf'<img width=400 height=5 +src="{RESULT_HOST}/(blue|green|yellow)line\.gif">'
+    rf'|<img src="{RESULT_HOST}/(blue)line\.gif" width="400" height="5">',
+    re.IGNORECASE,
+)
+
+
+def repair_results_markup(text):
+    """Replace obsolete result-page decorations and links outside literal sections."""
+    text = re.sub(r'href="https?://home\.earthlink\.net/thomtrimble/webdocs/10KP97w\.html"',
+                  'href="/data/1997/10KP97w.html"', text)
+    text = APPEAL_LINK.sub("(details unavailable in this archive)", text)
+
+    def divider(match):
+        color = (match[1] or match[2]).lower()
+        return f'<span class="result-divider" style="background-color: {color}" aria-hidden="true"></span>'
+
+    return RESULT_DIVIDER.sub(divider, text)
+
+
 def clean_markup(text, office_export, schedule_fonts=False):
+    if "home.earthlink.net/" in text or "www.bdt.com/" in text:
+        text = repair_results_markup(text)
     text = GENERATED_HEAD.sub(r"\1", text, count=1)
     text = remove_legacy_charset(text)
     if office_export:
