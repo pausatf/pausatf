@@ -302,6 +302,8 @@ def meet_results(records, *, edition=None):
         "presidio": ("Place", "Name", "First", "Last", "No.", "Age", "S", "City St", "Club", "Time", "Pace"),
         "santa-cruz": ("Place*", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace"),
         "tamalpa-2008": ("Place", "Last Name", "First Name", "Sex", "Age", "Division", "Club Name", "Time", "Bib #"),
+        "ggp": ("Place", "Name", "Team", "Time", "Division", "Division place"),
+        "xc-places": ("Team", "Scoring places", "Total", "Additional places"),
         "xc-age": ("Name", "Team", "Age or division", "Time"),
         "xc-open": ("Name", "Team", "Time"),
         "xc": ("Place", "Name", "Team", "Time"),
@@ -324,7 +326,7 @@ def meet_results(records, *, edition=None):
         label = event["label"]
         links.append(f'<li><a href="#{key}">{html.escape(label)}</a></li>')
         heading = columns[event["kind"]]
-        row_header = next((heading.index(name) for name in ("Last Name", "Name") if name in heading), 1)
+        row_header = next((heading.index(name) for name in ("Last Name", "Name", "Team") if name in heading), 1)
         rows = (row[edition] if isinstance(row, dict) else row for row in event["rows"])
         tables.append(result_table(key, label, heading, rows, row_header=row_header))
         tables.append('<p><a href="#top">Top of Page</a> | <a href="#events">Event List</a></p>')

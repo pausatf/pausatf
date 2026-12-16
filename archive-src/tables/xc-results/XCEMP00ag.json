@@ -1,0 +1,37 @@
+[
+  {"id": "OpenMen", "label": "Open Men", "kind": "xc-places", "rows": [
+    ["Aggies", "1, 2, 6, 7, 17", "33", ""],
+    ["Hoy's Excel", "8, 10, 11, 12, 13", "54", "15, 18"],
+    ["Humboldt", "3, 5, 9, 21, 22", "60", "23, 25"],
+    ["WVTC", "4, 14, 19, 24, 27", "88", "29"],
+    ["GVH", "16, 26, 28, 30, 31", "125", ""]
+  ]},
+  {"id": "MastersMen", "label": "Masters Men", "kind": "xc-places", "rows": [
+    ["Aggies", "1, 2, 3, 4, 5", "15", ""],
+    ["Tamalpa", "6, 7, 8, 9, 10", "40", ""]
+  ]},
+  {"id": "SeniorMen", "label": "Senior Men", "kind": "xc-places", "rows": [
+    ["Empire", "3, 4, 5", "12", "7, 8"],
+    ["WVTC", "1, 6, 11", "18", ""],
+    ["Chips", "2, 9, 10", "21", ""]
+  ]},
+  {"id": "SuperSeniorMen", "label": "Super Senior Men", "kind": "xc-places", "rows": [
+    ["Tamalpa", "1, 2, 3", "6", ""]
+  ]},
+  {"id": "OpenWomen", "label": "Open Women", "kind": "xc-places", "rows": [
+    ["Impalas", "1, 4, 6, 7, 9", "27", "11"],
+    ["WVTC", "2, 3, 8, 10, 16", "39", "23, 35"],
+    ["GVH", "12, 13, 17, 19, 20", "81", "27, 29"],
+    ["SCTC", "14, 15, 22, 31, 33", "115", ""],
+    ["Empire", "17, 21, 24, 28, 30", "120", "36, 37"],
+    ["Tamalpa", "5, 25, 26, 32, 34", "122", ""]
+  ]},
+  {"id": "MastersWomen", "label": "Masters Women", "kind": "xc-places", "rows": [
+    ["Impalas", "1, 2, 4", "7", "6, 7"],
+    ["Chips", "3, 5, 11", "19", ""],
+    ["SCTC", "8, 9, 10", "27", ""]
+  ]},
+  {"id": "SeniorWomen", "label": "Senior Women", "kind": "xc-places", "rows": [
+    ["Impalas", "1, 2, 3", "6", ""]
+  ]}
+]

@@ -1983,6 +1983,11 @@ class ArchiveBuildTests(unittest.TestCase):
         for path, counts in (
             ("2000/XCChamps00", [126]), ("2000/XCChampsMasters00", [108]),
             ("2000/XCChampsMen00", [97]),
+            ("2000/XCGGP00", [164]),
+            ("2000/XCGGPW00", [111]),
+            ("2000/XCGGP00ag", [8, 7, 5, 1, 8, 4, 1]),
+            ("2000/XCEMP00ag", [5, 2, 3, 1, 6, 3, 1]),
+            ("2000/XCHOY00ag", [6, 6, 5, 7, 3, 2]),
             ("2001/XCEMP01", [58, 72, 60]), ("2002/XCSC2002", [105, 83, 101]),
             ("2003/XCEMP2003", [66, 95, 36]), ("2003/XCTAM2003", [112, 164, 91]),
             ("2005/XCFLS2005", [51, 68, 90]), ("2004/2005/XCFLS2005", [51, 68, 90]),
@@ -2016,6 +2021,20 @@ class ArchiveBuildTests(unittest.TestCase):
                     else:
                         base = self.site if href.startswith("/") else report.parent
                         self.assertTrue((base / href.lstrip("/")).is_file(), href)
+
+    def test_cross_country_team_places_and_tiebreak(self):
+        directory = self.site / "data/2000"
+        park = (directory / "XCGGP00ag.html").read_text()
+        self.assertIn('<th scope="row">1. WVTC*</th><td>3, 5, 7</td><td>15</td>', park)
+        self.assertIn("WVTC wins 3rd runner tie breaker 7 to 9", park)
+        self.assertIn('<th scope="row">Impalas</th><td>1, 2, 3</td><td></td>', park)
+        empire = (directory / "XCEMP00ag.html").read_text()
+        # The published total differs from the sum of these five places.
+        self.assertIn('<th scope="row">GVH</th><td>16, 26, 28, 30, 31</td><td>125</td>', empire)
+        self.assertIn('<th scope="row">Impalas</th><td>1, 2, 4</td><td>7</td><td>6, 7</td>', empire)
+        self.assertIn('<th scope="row">Impalas</th><td>1, 2, 3</td><td>6</td>', empire)
+        women = (directory / "XCGGPW00.html").read_text()
+        self.assertIn('href="XCGGP00.html"', women)
 
     def test_championship_results_without_printed_places(self):
         directory = self.site / "data/2000"
