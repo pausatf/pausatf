@@ -469,12 +469,20 @@ class ArchiveBuildTests(unittest.TestCase):
                 row = (sections / family / "sections" / f"{name}.html").read_bytes()
                 self.assertEqual((self.site / "data" / page).read_bytes().count(row), count)
 
+    def test_relay_results_have_no_layout_column(self):
+        page = (self.site / "data/2001/Relay2001.html").read_text(encoding="utf-8")
+        rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, re.S)
+        self.assertEqual(len(rows), 172)
+        self.assertEqual(rows[0].count('<th scope="col">'), 7)
+        self.assertTrue(all(row.count("<td>") == 7 for row in rows[1:]))
+        self.assertNotIn("<spacer", page)
+
     def test_track_exports_keep_all_rows(self):
         for page, count in (
             ("2002/YTFResults042702.html", 1081),
             ("2003/YTF042603R.html", 1032),
             ("2006/YTFVolunteers2006.html", 222),
-            ("2008/tfgppoints6.28.08.html", 252),
+            ("2008/tfgppoints6.28.08.html", 247),  # Only the standings table remains.
         ):
             with self.subTest(page=page):
                 markup = (self.site / "data" / page).read_text(encoding="utf-8")

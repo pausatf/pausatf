@@ -342,6 +342,15 @@ table {
   overflow-wrap: anywhere;
 }
 
+.archive-story {
+  max-width: 80ch;
+  overflow-x: auto;
+}
+
+.archive-story > div + div {
+  margin-top: 1rem;
+}
+
 .athlete-profile article {
   max-width: 70ch;
 }
