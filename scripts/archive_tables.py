@@ -284,7 +284,7 @@ def shoreline_results(sources):
     ])
 
 
-def meet_results(records):
+def meet_results(records, *, edition=None):
     """Preserve printed places and event order, including ties and team scores."""
     events = json.loads(records.read_bytes())
     columns = {
@@ -293,6 +293,15 @@ def meet_results(records):
         "field": ("Place", "Athlete", "Affiliation", "Mark (m)", "Feet and inches"),
         "track": ("Place", "Athlete", "Affiliation", "Time"),
         "relay": ("Place", "Relay team", "Affiliation", "Time"),
+        "empire-team": ("Race Place", "First Name", "Last Name", "Age", "Club", "Division", "Div Place", "Time"),
+        "sierra": ("Place", "First Name", "Last Name", "Age", "Club", "Time"),
+        "empire-2003": ("Place", "Last Name", "First Name", "Age", "Sex", "Time", "Club"),
+        "tamalpa-2003": ("First Name", "Last Name", "Sex", "Age", "Division", "Club", "Time",
+                         "Place in Division", "Overall Place in Race"),
+        "asics": ("Place", "Last Name", "First Name", "Club", "Age", "Time"),
+        "presidio": ("Place", "Name", "First", "Last", "No.", "Age", "S", "City St", "Club", "Time", "Pace"),
+        "santa-cruz": ("Place*", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace"),
+        "tamalpa-2008": ("Place", "Last Name", "First Name", "Sex", "Age", "Division", "Club Name", "Time", "Bib #"),
         "xc": ("Place", "Name", "Team", "Time"),
         "xc-notes": ("Place", "Name", "Team", "Time", "Notes"),
         "xc-teams": ("Place", "Team", "Score"),
@@ -312,7 +321,10 @@ def meet_results(records):
         key = html.escape(event["id"])
         label = event["label"]
         links.append(f'<li><a href="#{key}">{html.escape(label)}</a></li>')
-        tables.append(result_table(key, label, columns[event["kind"]], event["rows"]))
+        heading = columns[event["kind"]]
+        row_header = heading.index("Last Name") if "Last Name" in heading else 1
+        rows = (row[edition] if isinstance(row, dict) else row for row in event["rows"])
+        tables.append(result_table(key, label, heading, rows, row_header=row_header))
         tables.append('<p><a href="#top">Top of Page</a> | <a href="#events">Event List</a></p>')
     opening = '<nav aria-labelledby="events"><ul class="meet-events">'
     return "\n".join([opening, *links, "</ul></nav>", *tables])
