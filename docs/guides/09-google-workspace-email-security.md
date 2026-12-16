@@ -412,9 +412,9 @@ Domain: pausatf.org
 - Email Authentication Best Practices: https://support.google.com/a/answer/10583557
 
 **Email Authentication Standards:**
-- SPF Standard (RFC 7208): https://tools.ietf.org/html/rfc7208
-- DKIM Standard (RFC 6376): https://tools.ietf.org/html/rfc6376
-- DMARC Standard (RFC 7489): https://tools.ietf.org/html/rfc7489
+- SPF Standard (RFC 7208): https://www.rfc-editor.org/rfc/rfc7208.html
+- DKIM Standard (RFC 6376): https://www.rfc-editor.org/rfc/rfc6376.html
+- DMARC Standard (RFC 7489): https://www.rfc-editor.org/rfc/rfc7489.html
 
 **Testing Tools:**
 - MXToolbox Email Health: https://mxtoolbox.com/emailhealth/
