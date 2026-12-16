@@ -19,7 +19,7 @@ from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
 from archive_tables import (
-    focus_scroll_regions, render_road_points, render_tables, render_team_results, render_xc_points, render_xc_standings,
+    focus_scroll_regions, render_road_points, render_standings, render_tables, render_team_results, render_xc_points,
 )
 
 
@@ -209,8 +209,9 @@ def build_archive(destination):
             if b'class="race-scroll"' in data:
                 text = data.decode("utf-8")
                 data = focus_scroll_regions(text, "race-scroll", text.count('<table aria-labelledby=')).encode("utf-8")
-            if b"<!-- archive-xc-columns" in data:
-                data = render_xc_standings(data.decode("utf-8"), SOURCES).encode("utf-8")
+            for series in ("xc", "road"):
+                if f"<!-- archive-{series}-columns".encode() in data:
+                    data = render_standings(data.decode("utf-8"), SOURCES, series).encode("utf-8")
             if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
                 data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive:youth-newsletter" in data:

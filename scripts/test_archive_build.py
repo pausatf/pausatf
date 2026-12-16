@@ -636,6 +636,45 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertIn('<a name="menVETERANS">', page)
                     self.assertEqual([name for name, _ in tables[-2:]], ["Veterans Women", "Veterans Men"])
 
+    def assert_standings_table(self, page, name, table, *, team=False):
+        self.assertIn(f'role="region" aria-labelledby="{name}" tabindex="0"', page)
+        # The mobile theme reads an empty rank cell and the preceding named anchor.
+        self.assertIn('<th scope="col" aria-label="Rank"></th>', table)
+        columns = re.findall(r'<th scope="col">(.*?)</th>', table)
+        if team:
+            self.assertEqual(columns[0], "Club")
+        else:
+            self.assertEqual(columns[:2], ["RUNNER", "CLUB"])
+        self.assertEqual(columns[-1], "TOTAL")
+        rows = re.findall(r"<TR>(.*?)</TR>", table, re.S)
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertRegex(row, r'<th scope="row">[^<]+</th>')
+            self.assertEqual(row.count("<TD>"), len(columns))
+        return len(rows)
+
+    def test_road_standings_link_every_division_and_label_each_result(self):
+        pages = tables = rows = divisions = 0
+        for page in self.site.rglob("RR*Stand*.html"):
+            markup = page.read_bytes()
+            if b'class="archive-road"' not in markup:
+                continue
+            with self.subTest(page=page.relative_to(self.site)):
+                pages += 1
+                text = markup.decode("utf-8")
+                headings = re.findall(r'<h3><a id="([^"]+)" name="\1">', text)
+                self.assertEqual(re.findall(r'href="#([^"]+)"', text), headings)
+                self.assertEqual(len(headings), len(set(headings)))
+                divisions += len(headings)
+                for name, table in re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', text, re.S):
+                    self.assertIn(name, headings)
+                    # Tab from a division link must enter its own scrolling region.
+                    self.assertIn(f'</h3>\n<div class="road-scroll" role="region" aria-labelledby="{name}"', text)
+                    tables += 1
+                    rows += self.assert_standings_table(text, name, table, team=page.name.startswith("RRTeam"))
+        # Includes the three 2005 mirrors under data/2004/2005/standings.
+        self.assertEqual((pages, divisions, tables, rows), (34, 332, 297, 15410))
+
     def test_cross_country_standings_label_races_and_runners(self):
         for path, divisions in [
             ("2002/XCMensStand2002.html", 5),
@@ -650,17 +689,7 @@ class ArchiveBuildTests(unittest.TestCase):
                 tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
                 self.assertEqual([name for name, _ in tables], headings[:divisions])
                 for name, table in tables:
-                    self.assertIn(f'role="region" aria-labelledby="{name}" tabindex="0"', page)
-                    columns = re.findall(r'<th scope="col">(.*?)</th>', table)
-                    # The mobile theme reads an empty rank cell and the preceding named anchor.
-                    self.assertIn('<th scope="col" aria-label="Rank"></th>', table)
-                    self.assertEqual(columns[:2], ["RUNNER", "CLUB"])
-                    self.assertEqual(columns[-1], "TOTAL")
-                    rows = re.findall(r"<TR>(.*?)</TR>", table, re.S)
-                    self.assertTrue(rows)
-                    for row in rows:
-                        self.assertRegex(row, r'<th scope="row">[^<]+</th>')
-                        self.assertEqual(row.count("<TD>"), len(columns))
+                    self.assert_standings_table(page, name, table)
 
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
