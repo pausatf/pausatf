@@ -22,14 +22,27 @@ const reports = new Map([
     ['/data/2007/RRMile2007.html', 28],
 ]);
 
+const banners = new Map([
+    ['/data/2001/LDRMinutes20010107.html', '/data/banners/HeaderLDR.gif'],
+    ['/data/LDRTravelMenu.html', '/data/banners/HeaderLDRTravel.gif'],
+    ['/data/2004/MTFResults2004.html', '/data/banners/HeaderMTF.gif'],
+    ['/data/2003/RWMinutes2003-10-25.html', '/data/banners/HeaderRW.gif'],
+    ['/data/2002/TFResults2002.html', '/data/banners/HeaderTF.gif'],
+    ['/data/2000/TFResults.html', '/data/banners/HeaderTrack.gif'],
+    ['/data/1998/UMResults98.html', '/data/banners/HeaderUM.gif'],
+    ['/data/2002/YTFResults2002.html', '/data/banners/HeaderY.gif'],
+    ['/data/2005/RRMile2005b.html', '/data/2007/HeaderRR.gif'],
+]);
+
 async function serveArchive(page) {
     const assets = new Map([
         ['/legacy-archive.css', 'text/css'],
         ['/data/2003/HeaderXC.gif', 'image/gif'],
         ['/data/2003/teamusa.jpg', 'image/jpeg'],
     ]);
+    for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
-    for (const path of [...reports.keys(), ...assets.keys()]) {
+    for (const path of [...reports.keys(), ...banners.keys(), ...assets.keys()]) {
         files.set('https://archive.test' + path, {
             contentType: assets.get(path) ?? 'text/html',
             body: await readFile('/site' + path),
@@ -76,6 +89,13 @@ try {
     await serveArchive(page);
     for (const width of [320, 1200]) {
         await page.setViewport({ width, height: 800 });
+        for (const [path, asset] of banners) {
+            await page.goto('https://archive.test' + path);
+            assert.ok(await page.$eval(`img[src="${asset}"]`, image =>
+                image.naturalWidth > 0 && image.width > 0 && image.width <= window.innerWidth &&
+                image.alt.trim().length > 0), path + ' missing, oversized or unlabeled banner');
+        }
+        console.log(width, banners.size, 'sport banners passed');
         for (const [path, count] of reports) {
             await page.goto('https://archive.test' + path);
             assert.ok(await page.$$eval('img', images => images.every(image => image.naturalWidth > 0)),
