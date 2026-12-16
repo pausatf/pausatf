@@ -560,6 +560,60 @@ class ArchiveBuildTests(unittest.TestCase):
                 photos.add(photo)
         self.assertEqual(len(photos), sum(counts.values()))
 
+    def test_1996_road_index_and_cal_10_scans_are_local(self):
+        folder = self.site / "data/1996"
+        index = (folder / "RRResults1996.html").read_text(encoding="utf-8")
+        results = (folder / "Cal10W.html").read_text(encoding="utf-8")
+        self.assertIn('href="Cal10W.html"', index)
+        self.assertEqual(index.count('scope="row"'), 10)
+        for page in (index, results):
+            for target in re.findall(r'(?:href|src)="([^"]+)"', page):
+                if target.startswith("#"):
+                    self.assertIn(f'id="{target[1:]}"', page)
+                else:
+                    path = self.site / target[1:] if target.startswith("/") else folder / target
+                    self.assertTrue(path.is_file(), target)
+        for number in range(1, 4):
+            scan = f"RR10m96f{number}.gif"
+            self.assertIn(f'href="{scan}"', index)
+            self.assertIn(f'href="{scan}"', results)
+            self.assertRegex(results, rf'<img src="{re.escape(scan)}"[^>]*alt="[^"]+"')
+            self.assertTrue((folder / scan).read_bytes().startswith(b"GIF8"))
+
+    def test_1996_cross_country_divisions_keep_results_and_team_targets(self):
+        folder = self.site / "data/1996"
+        index = (folder / "XCNat.html").read_text(encoding="utf-8")
+        for code, finishes, teams in (
+            ("SM", 231, 26), ("SW", 182, 20), ("SMB", 71, 2),
+            ("JM", 99, 8), ("JW", 62, 8), ("MM", 130, 11), ("MW", 34, 7),
+        ):
+            with self.subTest(division=code):
+                name = f"XCNat{code}"
+                self.assertIn(f'href="{name}.html"', index)
+                page = (folder / f"{name}.html").read_text(encoding="utf-8")
+                self.assertIn('href="XCNat.html"', page)
+                self.assertNotIn("bdt.com", page)
+                self.assertNotIn("<!-- archive:", page)
+                source = json.loads((ROOT / "archive-src/tables/xc-1996" / f"{name}.json").read_bytes())
+                for key, count in (("individual", finishes), ("team", teams)):
+                    self.assertIn(f'href="#{key}"', page)
+                    self.assertIn(f'<h2 id="{key}">', page)
+                    self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                    table = page.split(f'<table aria-labelledby="{key}">')[1].split("</table>")[0]
+                    self.assertEqual(table.count('<th scope="row">'), count)
+                    self.assertEqual(table.count('<th scope="col">'), len(source[key][0]))
+                    rows = re.findall(r"<tr>(.*?)</tr>", table.split("<tbody>")[1])
+                    values = [[unescape(cell) for cell in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row)]
+                              for row in rows]
+                    self.assertEqual(values, source[key])
+                if code == "SM":
+                    places = [row[0] for row in source["team"]]
+                    self.assertEqual((places.count("9"), places.count("18")), (2, 2))
+                if code == "SMB":
+                    self.assertEqual([row[0] for row in source["team"]], ["", ""])
+                label = "Times" if code in {"MM", "MW"} else "Places"
+                self.assertIn(f'<th scope="col">{label}</th>', page)
+
     def test_shoreline_search_and_results_share_accessible_finishes(self):
         folder = self.site / "data/2000"
         self.assertTrue((folder / "shoreline-search.js").is_file())

@@ -207,6 +207,24 @@ def result_table(key, label, columns, rows, *, walk_points=False):
     return "\n".join(output)
 
 
+def xc_nationals_1996(relative, sources):
+    """Keep the published team ties, unranked B race and masters time scoring."""
+    rows = json.loads((sources / "tables/xc-1996" / (relative.stem + ".json")).read_bytes())
+    # Junior men had two identical age fields. Masters men omitted the sex column.
+    columns = ["Place", "Athlete", "Age"]
+    if relative.stem != "XCNatMM":
+        columns.append("Sex")
+    columns.extend(("City", "State", "Club", "Time", "Pace"))
+    scoring = "Times" if relative.stem in {"XCNatMM", "XCNatMW"} else "Places"
+    team_columns = ["Place", "Team", scoring, "Total"]
+    if relative.stem != "XCNatSMB":
+        team_columns.append("Athletes")
+    return "\n".join((
+        result_table("individual", "Individual results", columns, rows["individual"]),
+        result_table("team", "Team results", team_columns, rows["team"]),
+    ))
+
+
 def shoreline_results(sources):
     """Publish the same printed finishes at both historical Shoreline URLs."""
     rows = json.loads((sources / "tables/shoreline-2000.json").read_bytes())

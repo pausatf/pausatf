@@ -293,6 +293,11 @@ table {
   background: #eef4fa;
 }
 
+.xc-nationals [aria-labelledby="team"] td:nth-child(5) {
+  white-space: normal;
+  min-width: 20ch;
+}
+
 .result-divider {
   display: inline-block;
   width: 400px;
