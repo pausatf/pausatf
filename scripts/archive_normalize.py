@@ -205,7 +205,7 @@ def remove_legacy_charset(text):
     return "".join(pieces)
 
 
-RESULT_HOST = r"http://(?:home\.earthlink\.net/~thomtrimble|www\.bdt\.com/home/trimble)"
+RESULT_HOST = r"https?://(?:home\.earthlink\.net/~thomtrimble|www\.bdt\.com/home/trimble)"
 APPEAL_LINK = re.compile(rf'<a href="{RESULT_HOST}/Appeal\.html">\(DETAILS\)</a>', re.IGNORECASE)
 RESULT_DIVIDER = re.compile(
     rf'<img width=400 height=5 +src="{RESULT_HOST}/(blue|green|yellow)line\.gif">'
@@ -216,8 +216,8 @@ RESULT_DIVIDER = re.compile(
 
 def repair_results_markup(text):
     """Replace obsolete result-page decorations and links outside literal sections."""
-    text = text.replace('href="http://home.earthlink.net/thomtrimble/webdocs/10KP97w.html"',
-                        'href="/data/1997/10KP97w.html"')
+    text = re.sub(r'href="https?://home\.earthlink\.net/thomtrimble/webdocs/10KP97w\.html"',
+                  'href="/data/1997/10KP97w.html"', text)
     text = APPEAL_LINK.sub("(details unavailable in this archive)", text)
 
     def divider(match):

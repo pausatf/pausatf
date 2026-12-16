@@ -23,6 +23,13 @@ class ArchiveNormalizationTests(unittest.TestCase):
         self.assertEqual(page.count("Appeal.html"), 1)
         self.assertIn("(details unavailable in this archive)", page)
 
+    def test_retired_https_result_references_also_use_local_content(self):
+        link = '<a href="https://home.earthlink.net/thomtrimble/webdocs/10KP97w.html">WOMEN</a>'
+        appeal = '<a href="https://www.bdt.com/home/trimble/Appeal.html">(DETAILS)</a>'
+        page = normalize_page("data/1997/10KP97m.html", (link + appeal).encode())
+        self.assertIn('<a href="/data/1997/10KP97w.html">WOMEN</a>', page)
+        self.assertIn("(details unavailable in this archive)", page)
+
     def test_meet_schedule_preserves_misnested_notices_and_literal_markup(self):
         path = "data/2007/ytfschedule2007.html"
         literal = "<!-- <font color='red'> -->" + '<script>const tag = "</font>";</script>'
