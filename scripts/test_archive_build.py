@@ -1979,6 +1979,54 @@ class ArchiveBuildTests(unittest.TestCase):
                 if fragment:
                     self.assertIn(f'name="{fragment}"'.encode(), target.read_bytes())
 
+    def test_cross_country_results_keep_event_order_and_cells(self):
+        for path, counts in (
+            ("2001/XCEMP01", [58, 72, 60]), ("2002/XCSC2002", [105, 83, 101]),
+            ("2003/XCEMP2003", [66, 95, 36]), ("2003/XCTAM2003", [112, 164, 91]),
+            ("2005/XCFLS2005", [51, 68, 90]), ("2004/2005/XCFLS2005", [51, 68, 90]),
+            ("2006/XCPRE2006", [76, 65, 80]), ("2006/XCSCRUZ2006", [63, 127]),
+            ("2008/XCTAM2008", [93, 62, 127]), ("2008/XCTAM2008a", [93, 62, 127]),
+        ):
+            with self.subTest(path=path):
+                report = self.site / "data" / (path + ".html")
+                page = report.read_text()
+                stem = report.stem
+                source = "XCTAM2008" if stem == "XCTAM2008a" else stem
+                events = json.loads((ROOT / f"archive-src/tables/xc-results/{source}.json").read_bytes())
+                self.assertEqual([len(event["rows"]) for event in events], counts)
+                blocks = re.findall(r'<table aria-labelledby="(\w+)">(.*?)</table>', page, re.S)
+                for (key, table), event in zip(blocks, events, strict=True):
+                    self.assertEqual(key, event["id"])
+                    self.assertIn(f'href="#{key}"', page)
+                    self.assertIn(f'<h2 id="{key}">', page)
+                    expected = [row[stem] if isinstance(row, dict) else row for row in event["rows"]]
+                    self.assertEqual(table.count('<th scope="col">'), len(expected[0]))
+                    self.assertEqual(table.count('<th scope="row">'), len(expected))
+                    body = table.split("<tbody>")[1]
+                    actual = [[unescape(value) for value in re.findall(r'<t[dh][^>]*>([^<]*)</t[dh]>', row)]
+                              for row in re.findall(r'<tr>(.*?)</tr>', body)]
+                    self.assertEqual(actual, expected)
+                links = Links()
+                links.feed(page)
+                for href in links.anchors | links.styles:
+                    if href.startswith("#"):
+                        self.assertIn(href[1:], links.ids)
+                    else:
+                        base = self.site if href.startswith("/") else report.parent
+                        self.assertTrue((base / href.lstrip("/")).is_file(), href)
+
+    def test_cross_country_notices_and_edition_differences(self):
+        data = self.site / "data"
+        presidio = (data / "2006/XCPRE2006.html").read_text()
+        self.assertIn("Disqualified by the Referee", presidio)
+        self.assertEqual(presidio.count('<td></td><th scope="row">*'), 4)
+        self.assertIn('href="XCPRE2006pa.html"', presidio)
+        notice = (data / "2003/XCTAM2003.html").read_text()
+        self.assertLess(notice.index("invalidate the results"), notice.index("<table"))
+        for suffix, age, club in (("", "38", "Pamakids"), ("a", "18", "UCSC")):
+            page = (data / f"2008/XCTAM2008{suffix}.html").read_text()
+            self.assertIn(f'<td>Malinda</td><td>F</td><td>{age}</td><td>O</td><td>{club}</td>', page)
+
     def test_fleet_mile_divisions_and_heats(self):
         for year, counts in (
             (2006, [18, 10, 37, 41, 55, 22, 21, 42]),

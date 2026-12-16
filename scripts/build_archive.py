@@ -346,6 +346,12 @@ def build_archive(destination):
                 if marker in data:
                     records = SOURCES / "tables" / f"{meet}.json"
                     data = data.replace(marker, meet_results(records).encode("utf-8"))
+            if b"<!-- archive:xc-results -->" in data:
+                # The Tamalpa editions differ in only one entry in the women's race.
+                stem = "XCTAM2008" if relative.stem == "XCTAM2008a" else relative.stem
+                records = SOURCES / "tables/xc-results" / f"{stem}.json"
+                results = meet_results(records, edition=relative.stem)
+                data = data.replace(b"<!-- archive:xc-results -->", results.encode("utf-8"))
             for series in ("youth-xc", "fleet-mile"):
                 marker = f"<!-- archive:{series}-results -->".encode("ascii")
                 if marker in data:

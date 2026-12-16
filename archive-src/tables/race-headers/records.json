@@ -1,6 +1,5 @@
 {
   "columns": {
-    "tamalpa-2008": ["Place", "Last Name", "First Name", "Sex", "Age", "Division", "Club\n  Name", "Time", "Bib #"],
     "xc-2001": ["Santa Cruz", "Empire", "Golden Gate", "Crystal Springs", "UC Davis", "Presidio", "Sierra", "Shoreline", "Tamalpa", "PA Champs", "TOTAL"],
     "road-bib": ["Place", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace"],
     "division-team": ["PLACE", "FIRST", "LAST", "SEX", "AGE", "DIV", "DIV PL", "TIME", "TEAM"],
@@ -9,15 +8,11 @@
     "age-grade": ["Place", "First", "Last", "City", "State", "Age", "Sex", "Time", "SexPl", "DivPl", "AgeGrade", "Pace"],
     "davis-mile": ["First", "Last", "Place", "Time", "Gender", "City", "State", "Age"],
     "walk-points": ["Place", "Name/Age", "Time", "Age-Graded%", "Points"],
-    "empire-team": ["Race Place", "First Name", "Last Name", "Age", "Club", "Division", "Div Place", "Time"],
     "empire-bars": ["|Place|", "PA", "Team", "T#", "Name", "", "Team", "Age", "Time", "Grand Prix Pts."],
     "empire": ["Place", "PA", "Team", "T#", "Name", "", "Team", "Age", "Time", "Grand Prix Pts."],
-    "golden-gate": ["Overall Pl.", "Name", "", "", "PA/USATF Club", "", "Time", "Division", "Division Pl."],
-    "presidio": ["Place", "Name", "First", "Last", "No.", "Age", "S", "City St", "Club", "Time", "Pace"],
-    "santa-cruz": ["Place*", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace"]
+    "golden-gate": ["Overall Pl.", "Name", "", "", "PA/USATF Club", "", "Time", "Division", "Division Pl."]
   },
   "styles": {
-    "tamalpa-2008": ["place-64", "width-64", "width-64", "width-64", "width-64", "width-64", "club-128", "width-64", "width-64"],
     "xc-2001": ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain", "red-total"],
     "centered-road": ["centered", "underlined", "underlined", "centered", "centered", "centered", "centered", "centered"],
     "mixed-road": ["plain", "plain", "plain", "arial-ten", "plain", "arial-fifteen", "arial-ten", "arial-ten"],

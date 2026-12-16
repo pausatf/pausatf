@@ -4,6 +4,16 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/2001/XCEMP01.html', 3],
+    ['/data/2002/XCSC2002.html', 3],
+    ['/data/2003/XCEMP2003.html', 3],
+    ['/data/2003/XCTAM2003.html', 3],
+    ['/data/2004/2005/XCFLS2005.html', 3],
+    ['/data/2005/XCFLS2005.html', 3],
+    ['/data/2006/XCPRE2006.html', 3],
+    ['/data/2006/XCSCRUZ2006.html', 2],
+    ['/data/2008/XCTAM2008.html', 3],
+    ['/data/2008/XCTAM2008a.html', 3],
     ['/indexyouth.alex.html', 0],
     ['/data/indexpafoundation.html', 0],
     ['/data/pafound.about.html', 0],
