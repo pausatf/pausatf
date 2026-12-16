@@ -214,7 +214,7 @@ def build_archive(destination):
                 text = data.decode("utf-8")
                 data = focus_scroll_regions(text, "race-scroll", text.count('<table aria-labelledby=')).encode("utf-8")
             for series in ("xc", "road"):
-                if f"<!-- archive-{series}-columns".encode() in data:
+                if f"<!-- archive-{series}-columns".encode() in data or (series == "xc" and b"<!-- archive-xc-team" in data):
                     data = render_standings(data.decode("utf-8"), SOURCES, series).encode("utf-8")
             if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
                 data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")

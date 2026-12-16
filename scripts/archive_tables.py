@@ -211,15 +211,48 @@ def focus_scroll_regions(text, table_class, expected):
     return text
 
 
+def xc_team_standings(text, sources):
+    """Select by publication date because the 2005 and 2006 snapshots share filenames."""
+    marker = re.search(r"<!-- archive-xc-teams ([0-9]{4}-[0-9]{2}-[0-9]{2}) -->", text)
+    if not marker:
+        raise ValueError("Missing cross country team standings date")
+    records = sources / "tables/xc-teams" / f"{marker[1]}.json"
+    divisions = json.loads(records.read_bytes())
+    links = []
+    output = []
+    for key, division in divisions.items():
+        label = DIVISIONS[key]
+        links.append(f'<a href="#{key}">{label}</a>')
+        output.append(f'<h3><a id="{key}" name="{key}">{label.upper()}:</a></h3>')
+        if division is None:
+            output.append("<p><strong>No Teams Yet</strong></p>")
+            continue
+        output.extend((
+            f'<div class="xc-scroll" role="region" aria-labelledby="{key}">',
+            f'<table aria-labelledby="{key}">',
+            f'<!-- archive-xc-columns team-{division["races"]} -->',
+            "<tbody>",
+        ))
+        for rank, club, *points in division["rows"]:
+            scores = "".join(f"<TD>{html.escape(value) or '&nbsp;'}</TD>" for value in points)
+            output.append(f'<TR><TD>{html.escape(rank)}</TD><th scope="row">{html.escape(club)}</th>{scores}</TR>')
+        output.append("</tbody></table></div>")
+    return text.replace("<!-- archive-xc-team-nav -->", "\n".join(links)).replace(marker[0], "\n".join(output))
+
+
 def render_standings(text, sources, series):
     """Use each edition's race order for the division headers."""
+    if series == "xc" and "<!-- archive-xc-team" in text:
+        text = xc_team_standings(text, sources)
     seasons = json.loads((sources / f"tables/{series}-races.json").read_text(encoding="utf-8"))
 
     def header(marker):
-        columns = seasons[marker[1]]
-        # Road standings also include teams, whose first label is Club.
+        key = marker[1]
         if series == "xc":
-            columns = ("RUNNER", "CLUB", *columns)
+            races = seasons[key.removeprefix("team-")]
+            columns = ("Club", *races) if key.startswith("team-") else ("RUNNER", "CLUB", *races)
+        else:
+            columns = seasons[key]
         # Keep the first cell text empty for the phone theme's standings parser.
         labels = ['<th scope="col" aria-label="Rank"></th>']
         labels.extend(f'<th scope="col">{html.escape(label)}</th>' for label in (*columns, "TOTAL"))

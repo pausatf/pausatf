@@ -673,11 +673,11 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertEqual(row.count("<TD>"), len(columns))
         return len(rows)
 
-    def test_road_standings_link_every_division_and_label_each_result(self):
+    def check_division_standings(self, pattern, series):
         pages = tables = rows = divisions = 0
-        for page in self.site.rglob("RR*Stand*.html"):
+        for page in self.site.rglob(pattern):
             markup = page.read_bytes()
-            if b'class="archive-road"' not in markup:
+            if f'class="archive-{series}"'.encode() not in markup:
                 continue
             with self.subTest(page=page.relative_to(self.site)):
                 pages += 1
@@ -689,11 +689,25 @@ class ArchiveBuildTests(unittest.TestCase):
                 for name, table in re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', text, re.S):
                     self.assertIn(name, headings)
                     # Tab from a division link must enter its own scrolling region.
-                    self.assertIn(f'</h3>\n<div class="road-scroll" role="region" aria-labelledby="{name}"', text)
+                    self.assertIn(f'</h3>\n<div class="{series}-scroll" role="region" aria-labelledby="{name}"', text)
                     tables += 1
-                    rows += self.assert_standings_table(text, name, table, team=page.name.startswith("RRTeam"))
+                    rows += self.assert_standings_table(text, name, table, team="Team" in page.name)
+                if series == "xc":
+                    year = re.search(r"<h1>([0-9]{4}) ", text)[1]
+                    if year >= "2003":
+                        payout = f"XCTeamPayouts{year}.html"
+                        self.assertIn(f'href="{payout}"', text)
+                        self.assertTrue(page.with_name(payout).is_file())
+        return pages, divisions, tables, rows
+
+    def test_cross_country_team_standings_and_payout_links(self):
+        counts = self.check_division_standings("XCTeamStand*.html", "xc")
+        self.assertEqual(counts, (13, 130, 111, 776))
+
+    def test_road_standings_link_every_division_and_label_each_result(self):
+        counts = self.check_division_standings("RR*Stand*.html", "road")
         # Includes the three 2005 mirrors under data/2004/2005/standings.
-        self.assertEqual((pages, divisions, tables, rows), (34, 332, 297, 15410))
+        self.assertEqual(counts, (34, 332, 297, 15410))
 
     def test_cross_country_standings_label_races_and_runners(self):
         for path, divisions in [
