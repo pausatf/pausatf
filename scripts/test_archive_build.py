@@ -1625,23 +1625,44 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertIn(b'role="presentation"', table)
                 self.assertEqual(len(re.findall(rb"<a\b[^>]*\bhref=", page, re.I)), links)
 
-    def test_mile_results_only_use_presentation_for_section_titles(self):
-        page = (self.site / "data/2007/RRMile2007.html").read_bytes()
-        tables = re.findall(rb"<table\b.*?</table>", page, re.I | re.S)
-        self.assertEqual(len(tables), 14)
-        for table in tables:
-            if b'role="presentation"' in table:
-                self.assertIn(b"Overall with Heat", table)
-                self.assertEqual(len(re.findall(rb"<td\b", table, re.I)), 1)
+    def test_fleet_mile_divisions_and_heats(self):
+        for year, counts in (
+            (2006, [18, 10, 37, 41, 55, 22, 21, 42]),
+            (2007, [13, 7, 6, 16, 14, 17, 22, 39, 2, 9, 12, 13, 4, 40,
+                    8, 3, 3, 4, 1, 10, 4, 5, 7, 12, 6, 30, 4, 13]),
+        ):
+            page = (self.site / f"data/{year}/RRMile{year}.html").read_text(encoding="utf-8")
+            events = re.findall(r'<li><a href="#([^"]+)">(.*?)</a></li>', page)
+            tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+            self.assertEqual([key for key, _ in tables], [key for key, _ in events])
+            self.assertEqual(len(set(key for key, _ in events)), len(counts))
+            self.assertEqual(len(set(label for _, label in events)), len(counts))
+            self.assertEqual([table.count('<th scope="row">') for _, table in tables], counts)
+            for (key, label), (_, table) in zip(events, tables):
+                self.assertIn(f'<h2 id="{key}">{label}</h2>', page)
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                width = table.count('<th scope="col">')
+                self.assertIn(width, (7, 8))
+                for row in re.findall(r'<tr>(.*?)</tr>', table)[1:]:
+                    self.assertEqual(row.count("<td>") + 1, width, row)
+            if year == 2006:
+                self.assertIn("July 9, 2006", page)
+                self.assertIn("rounded up to next full second", page)
+                self.assertIn('id="Combined">OPEN MEN', page)
+                self.assertIn('Elinor Yee</th><td>Folsom CA</td><td>33</td><td>02:41.8</td>'
+                              '<td>05:33.0</td><td>5:33/M</td><td></td>', page)
             else:
-                self.assertIn(b'<th scope="col"', table)
+                self.assertIn("June 3, 2007", page)
+                self.assertIn("Cristian Morinico", tables[8][1])
+                self.assertIn("Samir Benouar", tables[-1][1])
+                self.assertEqual([i for i, (_, table) in enumerate(tables) if ">Heat</th>" in table], [7, 13, 25])
+                self.assertIn('Betsy Keever</th><td>San Francisco CA</td><td>92</td><td>32</td>'
+                              '<td>1 F 30-34</td><td>4:54.3</td><td>A</td>', tables[25][1])
 
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
             ("data/2001/XCMensStand2001.html", '<th scope="col" data-archive-cell', 65),
             ("data/2002/QD02.html", '<th scope="col" data-archive-cell', 9),
-            ("data/2006/RRMile2006.html", '<th data-archive-cell scope="col"', 53),
-            ("data/2007/RRMile2007.html", '<th scope="col" data-archive-cell', 80),
             ("data/2008/officialscalendar2008.html", '<th data-archive-cell scope="col"', 9),
             ("data/2005/YXC1120Results.html", '<th scope="col" data-archive-cell', 60),
             ("data/2006/XCTAM2006.html", '<th scope="col" data-archive-cell', 27),

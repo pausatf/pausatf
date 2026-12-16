@@ -282,6 +282,11 @@ def meet_results(records):
         "xc": ("Place", "Name", "Team", "Time"),
         "xc-notes": ("Place", "Name", "Team", "Time", "Notes"),
         "xc-teams": ("Place", "Team", "Score"),
+        "mile-overall": ("Place", "Name", "City", "Age", "Overall", "Split Time", "Finish Time", "Pace"),
+        "mile-split": ("Place", "Name", "City", "Age", "Split", "Finish", "Pace"),
+        "mile-split-heat": ("Place", "Name", "City", "Age", "Split", "Finish", "Pace", "Heat"),
+        "mile-pace": ("Place", "Name", "City", "Age", "Overall", "Time", "Pace"),
+        "mile-heat": ("Place", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Heat"),
     }
     links = []
     tables = []

@@ -18,6 +18,8 @@ const reports = new Map([
     ['/data/2004/2005/RWteamresults2005.html', 6],
     ['/data/2004/2005/RWteamresults2005b.html', 3],
     ['/data/2006/RWteamresults2006.html', 6],
+    ['/data/2006/RRMile2006.html', 8],
+    ['/data/2007/RRMile2007.html', 28],
 ]);
 
 async function serveArchive(page) {
