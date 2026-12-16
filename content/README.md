@@ -44,6 +44,13 @@ When editing a shared page, build the archive and check each edition that
 uses it. The pages in `archive-src/youth-typography.json` use the archive
 stylesheet for their original news, navigation and membership text.
 
+The eight Foundation pages share navigation and donation links in
+`archive-src/foundation-*.html`. The original logo, collage and testimonial
+poster come from `backups/legacy/public_html/images/` at `167099bc`.
+Their copies in `content/data/foundation/` work on the data-only mount.
+Keep the poster transcript alongside the original image. The 2011 Foundation
+bylaws were missing from that snapshot and the original URL returned 404.
+
 ### Main Directories
 
 - **`data/`** - Historical race results, event schedules, and meet information organized by year (2006-2025)

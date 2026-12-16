@@ -927,3 +927,74 @@ a.youth-media:focus-visible {
 .youth-schedules th[scope="row"] {
   width: 40%;
 }
+
+.foundation {
+  max-width: 65rem;
+  color: #152d48;
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.foundation img {
+  display: block;
+  margin: 1rem auto;
+}
+
+.foundation header, .foundation footer {
+  text-align: center;
+  border-bottom: 2px solid #153959;
+}
+
+.foundation header nav {
+  display: flex;
+  gap: .75rem 1.25rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.foundation :is(h1, h2) {
+  color: #862138;
+  line-height: 1.2;
+}
+
+.foundation-columns {
+  display: grid;
+  gap: 1rem;
+}
+
+.foundation-columns > * {
+  background: #eef4fa;
+  padding: 0 1rem;
+}
+
+.foundation-columns > :is(nav, section:nth-child(3)) {
+  background: #faf2ef;
+}
+
+@media (min-width: 48rem) {
+  .foundation-columns {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.foundation main > table, .foundation-columns table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.foundation :is(td, th) {
+  padding: .45rem;
+  border-bottom: 1px solid #a4b3c1;
+}
+
+.foundation thead {
+  color: white;
+  background: #153959;
+}
+
+.foundation blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: .25rem solid #862138;
+}

@@ -220,6 +220,8 @@ def build_archive(destination):
         for name, item in json.loads((SOURCES / "youth-stories.json").read_bytes()).items()
     }
     shared_sections = {
+        b"<!-- archive:foundation-nav -->": "foundation-nav.html",
+        b"<!-- archive:foundation-giving -->": "foundation-giving.html",
         b"<!-- archive:walk-team -->": "walk-team.html",
         b"<!-- archive:walk-individual -->": "walk-individual.html",
         **{f"<!-- archive:payout-{name} -->".encode(): f"payout-{name}.html"

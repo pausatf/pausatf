@@ -1779,7 +1779,7 @@ class ArchiveBuildTests(unittest.TestCase):
         for path, years, layouts in (
             ("indexofficials.html", {"2014": 10, "2013": 14}, 3),
             ("indexofficialsa.html", {"2013": 4}, 1),
-            ("data/indexpafoundation.html", {"2013-2014": 5}, 2),
+            ("data/indexpafoundation.html", {"2013-2014": 5}, 0),
         ):
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
@@ -1796,6 +1796,41 @@ class ArchiveBuildTests(unittest.TestCase):
                     for row in rows:
                         self.assertEqual(row.count("<td>"), 2)
                         self.assertRegex(row.split("</td>")[0], r"[0-9]")
+
+    def test_foundation_pages_keep_records_and_links(self):
+        data = self.site / "data"
+        pages = [data / "indexpafoundation.html", *data.glob("pafound*.html")]
+        self.assertEqual(len(pages), 8)
+        for path in pages:
+            with self.subTest(path=path.name):
+                page = path.read_text(encoding="utf-8")
+                self.assertEqual(page.count("<h1"), 1)
+                self.assertNotIn("<!-- archive:", page)
+                self.assertNotIn('role="presentation"', page)
+                self.assertIn('src="/data/foundation/pafoundationlogo.png"', page)
+                links = Links()
+                links.feed(page)
+                for href in links.anchors:
+                    if href.startswith("/"):
+                        self.assertTrue((self.site / href[1:]).is_file(), href)
+                    elif ":" not in href:
+                        self.assertTrue((data / href).is_file(), href)
+                for label in re.findall(r'<table aria-labelledby="([^"]+)"', page):
+                    self.assertIn(label, links.ids)
+        for section, rows in (("contacts", 5), ("directorsinfo", 5), ("meetings", 6), ("archives", 1)):
+            page = (data / f"pafound.{section}.html").read_text()
+            self.assertEqual(page.count('<th scope="row">'), rows)
+            self.assertEqual(page.count('<th scope="col">'), 3 if rows == 5 else 2)
+        self.assertIn("/data/2014/pafound4-2-14minutes.docx", (data / "pafound.meetings.html").read_text())
+        home = pages[0].read_text()
+        self.assertIn("/data/2014/pafound6-16-2014minutesDRAFT.docx", home)
+        poster = (data / "pafoundtestimonials.html").read_text()
+        self.assertEqual(poster.count("<blockquote>"), 4)
+        self.assertIn("Gary Towne", poster)
+        self.assertIn("Stephanie Brown-Trafton", poster)
+        for page in (home, poster):
+            self.assertIn('href="/data/pafoundationdonation.pdf"', page)
+            self.assertIn('href="https://www.paypal.com/cgi-bin/webscr?', page)
 
     def test_official_guides_use_layout_tables_for_photos(self):
         for path in ("data/officialbecome.html", "data/2005/officialbecome.html"):
