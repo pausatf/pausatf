@@ -137,14 +137,36 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(page.lower().count('<html lang="en"'), count)
 
     def test_youth_pages_keep_navigation_without_retired_layout_assets(self):
-        for path in ("indexyouthX.html", "indexyouth2.18.10.html", "indexyouth3.2.10.html"):
+        for path in ("indexyouthX.html", "indexyouth2.18.10.html", "indexyouth3.2.10.html", "indexyouth.old.html"):
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
                 self.assertNotIn("yahooapis.com", page)
                 self.assertNotIn("YAHOO.", page)
                 self.assertIn('href="/menuExpandable2.css"', page)
-                self.assertIn('href="/pastylesheetyouth.css"', page)
+                if path == "indexyouthX.html":
+                    self.assertIn('href="/pastylesheetyouth.css"', page)
+                else:
+                    self.assertIn('class="youth-track"', page)
+                    self.assertIn('href="/legacy-archive.css"', page)
                 self.assertIn('id="doc4"', page)
+
+    def test_2010_youth_news_editions_preserve_dated_announcements(self):
+        for path, count, feature in [
+            ("indexyouth2.18.10.html", 11, "2009 JO Cross Country Championships Slideshow"),
+            ("indexyouth3.2.10.html", 18, "March 2, 2010"),
+            ("indexyouth.old.html", 15, "Trinity Wilson"),
+        ]:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                news = page.split("<h2>2010 News</h2>", 1)[1].split("</section>", 1)[0]
+                self.assertEqual(news.count("<li><strong>"), count)
+                self.assertIn(feature, page)
+                self.assertEqual("Jan. 8:" in news, path != "indexyouth.old.html")
+                self.assertEqual("March 1:" in news, path != "indexyouth2.18.10.html")
+                for target in ("rw6youths", "mtfschedule2010", "youth/youthkatienelms", "youth/yxcchairneeded"):
+                    self.assertIn(f'href="/data/2010/{target}.html"', news)
+                for obsolete in ("file:", "<font", "Read more...", "Quick Link", "<!-- archive:"):
+                    self.assertNotIn(obsolete, page)
 
     def test_legacy_page_fragments_are_unique(self):
         pages = (
