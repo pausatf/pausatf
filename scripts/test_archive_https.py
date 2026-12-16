@@ -14,7 +14,7 @@ from build_archive import build_archive
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = '/data/pausatf-legacy-analytics.js'
 SELECTOR = re.compile(rb'var gaJsHost\s*=\s*[^\r\n;]*;')
-LEGACY_PATHS = {
+MIGRATED_PATHS = {
     'content/data/2008/XC5Kmastersnationals.html',
     'content/data/2008/ldrminutes9.14.08.html',
     'content/data/rwgpstandingsarchives.html',
@@ -23,7 +23,6 @@ LEGACY_PATHS = {
     'content/data/2008/mtf0708news.html',
     'content/data/news.html',
     'content/data/2001/XCHOY01.html',
-    'content/data/2000/SearchShore.html',
     'content/data/pabylaws.html',
 }
 RUNNER = r'''
@@ -183,7 +182,11 @@ class ArchiveHttpsTests(unittest.TestCase):
             if selectors:
                 retained.add(relative)
                 legacy.extend({'path': relative, 'source': source.decode('ascii')} for source in selectors)
-        self.assertEqual(retained, LEGACY_PATHS)
+        self.assertEqual(retained, {'content/data/2000/SearchShore.html'})
+        for migrated in MIGRATED_PATHS:
+            providers = [item['provider'] for item in references if item['path'] == migrated]
+            expected = 'google-pageview' if migrated == 'content/data/news.html' else 'google'
+            self.assertEqual(providers, [expected], migrated)
         counts = collections.Counter(item['provider'] for item in references)
         # The 2007 clinic had two concatenated documents and three duplicate SDK loads.
         clinic = [item['provider'] for item in references
@@ -200,9 +203,9 @@ class ArchiveHttpsTests(unittest.TestCase):
         self.assertCountEqual(schedule, ['google', 'quantcast'])
         guide = [item['provider'] for item in references if item['path'] == 'content/data/LDRGuide.html']
         self.assertEqual(guide, ['google'])
-        self.assertEqual(counts, {'google': 2554, 'google-pageview': 81, 'google-library': 4,
+        self.assertEqual(counts, {'google': 2562, 'google-pageview': 82, 'google-library': 4,
                                   'quantcast': 2516, 'quantcast-options': 64})
-        self.assertEqual(len(legacy), 13)
+        self.assertEqual(len(legacy), 4)
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
         end = dynamic_source.index('document.head.appendChild(legacyAnalytics);', start)
