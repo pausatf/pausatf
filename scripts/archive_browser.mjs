@@ -92,6 +92,9 @@ const reports = new Map([
     ['/data/2006/RR8Ks2006.html', 1],
     ['/data/2007/RR8Ks2007.html', 2],
     ['/data/2008/RR8KS2008.html', 1],
+    ['/data/2011/xcschedule2011.html', 1],
+    ['/data/2011/offldr.html', 2],
+    ['/data/2011/pardoftheyear.html', 0],
 ]);
 
 const youthBulletin = '/indexyouth.5.18.2011.html';

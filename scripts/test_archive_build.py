@@ -853,6 +853,29 @@ class ArchiveBuildTests(unittest.TestCase):
                     kind = {".txt": "text", ".pdf": "PDF", ".html": "HTML"}[target.suffix]
                     self.assertTrue(label.endswith(f"({kind})"))
 
+    def test_2011_news_articles_and_cross_country_photo(self):
+        news = Links()
+        news.feed((self.site / "news.html").read_text(encoding="utf-8"))
+        photo = "/data/2006/joxcchamps06.jpg"
+        self.assertIn(photo, news.anchors)
+        self.assertEqual((self.site / photo.lstrip("/")).read_bytes()[:3], b"\xff\xd8\xff")
+        for filename, counts in (("xcschedule2011", [11]), ("offldr", [11, 5]), ("pardoftheyear", [])):
+            path = f"/data/2011/{filename}.html"
+            with self.subTest(path=path):
+                self.assertIn(path, news.anchors)
+                page = (self.site / path.lstrip("/")).read_text(encoding="utf-8")
+                self.assertIn('href="/legacy-archive.css"', page)
+                self.assertNotIn("<script", page.lower())
+                bodies = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
+                self.assertEqual([body.count('<th scope="row">') for body in bodies], counts)
+                self.assertEqual(page.count('<th scope="col">'), 3 * len(counts))
+                if counts:
+                    self.assertIn("Golden Gate Park Open", bodies[0])
+                    self.assertIn("9/11", bodies[0])
+                else:
+                    self.assertIn("September 30, 2011", page)
+                    self.assertIn("no longer available", page)
+
     def test_news_and_results_links_reach_archived_targets(self):
         for filename, targets in (
             ("news.html", ("2006/brandon_hill.htm", "2007/ytfpac07results.txt")),
