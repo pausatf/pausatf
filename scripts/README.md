@@ -31,9 +31,8 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 python3 -m unittest discover -s scripts/backup/tests -p 'test_*.py'
 ```
 
-Run them from the repository root. The first takes about ten seconds and runs 14
-tests; the second runs 2. Some of them need `git`, `node` and `php` on the path: the archive test
-runs JavaScript through `node`, and the widget visibility test runs the real
+Run them from the repository root with Git and PHP on the path.
+The widget visibility test runs the real
 mu-plugin through `php`. CI installs PHP 8.3 for this job.
 
 `scripts/backup/tests/test_manifest.py` lives in a directory without an
@@ -44,7 +43,7 @@ mu-plugin through `php`. CI installs PHP 8.3 for this job.
 | `test_snapshot_retention.py` | `snapshot-retention.py`: only matching snapshots of one droplet are candidates, fails closed if the new snapshot is not listed, retention minimum, name prefix validation. |
 | `test_phpcs_legacy_encoding.py` | `check_phpcs_changed_lines.py` keeps legacy-encoded bytes intact when parsing diffs and scanning the base version. |
 | `test_widget_visibility.py` | The `pausatf-widget-visibility.php` mu-plugin in the `wordpress` Ansible role: hides non-matching widgets, no longer evaluates stored PHP. |
-| `test_archive_https.py` | The shared analytics loader and the tracked legacy pages under `content/`: every shipped tracking reference uses the HTTPS loader or a verified variant. |
+| `test_archive_https.py` | Checks the built archive for third-party analytics scripts, tracking pixels and campaign redirects. |
 | `backup/tests/test_manifest.py` | Manifest generation in the recovery backup, without production hosts. |
 
 ## Other CI checks on this directory

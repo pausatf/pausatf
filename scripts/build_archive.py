@@ -165,7 +165,6 @@ def build_archive(destination):
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
         b"<!-- archive:youth-track-social -->": "youth-track-social.html",
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
-        b"<!-- archive:profile-analytics -->": "profile-analytics.html",
         b"<!-- archive:empire-open-2006 -->": "empire-open-2006.html",
     }
     normalized = set(json.loads((SOURCES / "normalize-paths.json").read_text(encoding="utf-8")))
