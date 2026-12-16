@@ -30,6 +30,12 @@ table {
   max-width: 100%;
 }
 
+.biography-division {
+  text-align: center;
+  font-size: larger;
+  color: #b00000;
+}
+
 /* Preserve the presentation of the original HTML font sizes and colors. */
 :where(.archive-font-small) {
   font-size: small;
