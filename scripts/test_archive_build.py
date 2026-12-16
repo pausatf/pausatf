@@ -1892,6 +1892,15 @@ class ArchiveBuildTests(unittest.TestCase):
                     heat = dict(tables)["midget-girls"]
                     self.assertEqual(heat.count("<tr><td>11</td>"), 2)
 
+    def test_road_athlete_layout_preserves_nested_classification_tables(self):
+        page = (self.site / "data/2005/rrcomplist2005.html").read_bytes()
+        layout, *groups = re.findall(rb"<table\b[^>]*>", page, re.I)
+        self.assertIn(b'role="presentation"', layout)
+        self.assertEqual(len(groups), 3)
+        for group in groups:
+            self.assertNotIn(b'role="presentation"', group)
+        self.assertEqual(page.count(b'<th scope="col">'), 12)
+
     def test_announcement_headers_belong_to_their_dated_entries(self):
         for path, years, layouts in (
             ("indexofficials.html", {"2014": 10, "2013": 14}, 3),
