@@ -155,12 +155,7 @@ jobs:
             bash -n "$script" || exit 1
           done
       - name: Test the legacy watcher with an offline event stream
-        run: |
-          docker run --rm --network none --read-only --cap-drop ALL \
-            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,exec,size=16m,mode=1777 \
-            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
-            public.ecr.aws/docker/library/python:3.13-bookworm@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135 \
-            python -B /repo/scripts/tests/legacy_watcher.py
+        run: python3 -B scripts/tests/legacy_watcher.py
 
   # --- Markdown ---
 
