@@ -107,6 +107,10 @@ class ArchiveBuildTests(unittest.TestCase):
 
     def test_ultra_rules_tables_have_confirmed_column_headers(self):
         page = (self.site / "data/umrules.html").read_text(encoding="utf-8")
+        source = (ROOT / "content/data/umrules.html").read_text(encoding="utf-8")
+        self.assertNotIn("data-archive-header-row=", source)
+        for label in ("Division", "Age range", "Duration", "Minimum distance"):
+            self.assertIn(f'<th scope="col">{label}</th>', source)
         tables = re.findall(r"<table\b.*?</table>", page, re.S)
         expected = {
             "Division": (["Division", "Age range"], 6),
@@ -125,6 +129,9 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertEqual(len(rows), data_rows + 1)
                     for row in rows[1:]:
                         self.assertEqual(row.count("<td>"), len(headers))
+        team_list = re.findall(r'<ul id="team-divisions"[^>]*>(.*?)</ul>', page, re.S)
+        self.assertEqual(len(team_list), 1)
+        self.assertEqual(re.findall(r"<li>([^<]+)</li>", team_list[0]), ["MEN", "WOMEN", "MIXED"])
 
     def test_modesto_schedule_keeps_field_locations_and_running_information(self):
         page = (self.site / "data/2007/tf07modestorelays.html").read_text()
