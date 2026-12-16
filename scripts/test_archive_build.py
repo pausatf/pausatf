@@ -1641,6 +1641,50 @@ class ArchiveBuildTests(unittest.TestCase):
                     self.assertIn(b'role="presentation"', table)
                 self.assertEqual(len(re.findall(rb"<a\b[^>]*\bhref=", page, re.I)), links)
 
+    def test_road_8k_finish_lists(self):
+        for name, width, counts in (
+            ("2004/RR8Ks2004", 10, [545]), ("2005/RR8Ks2005", 7, [495]),
+            ("2006/rr8kp2006", 7, [151, 128]), ("2006/RR8Ks2006", 7, [429]),
+            ("2007/RR8Ks2007", 8, [241, 285]), ("2008/RR8KS2008", 8, [650]),
+        ):
+            with self.subTest(name=name):
+                page = (self.site / "data" / (name + ".html")).read_text(encoding="utf-8")
+                tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+                self.assertEqual(len(tables), len(counts))
+                for (key, table), count in zip(tables, counts):
+                    self.assertIn(f'href="#{key}"', page)
+                    self.assertIn(f'<h2 id="{key}">', page)
+                    self.assertEqual(table.count('<th scope="col">'), width)
+                    places = re.findall(r'<tr><td>(\d+)</td><th scope="row">[^<]+</th>', table)
+                    self.assertEqual(list(map(int, places)), list(range(1, count + 1)))
+        early = (self.site / "data/2004/RR8Ks2004.html").read_text(encoding="utf-8")
+        self.assertIn("Margaret Hitchcock</th><td>252</td><td>30</td><td>F</td><td>50</td>"
+                      "<td>Davis</td><td>1:12:21</td><td>14:33</td><td>170</td>", early)
+        split = (self.site / "data/2007/RR8Ks2007.html").read_text(encoding="utf-8")
+        self.assertIn('id="Women">Female Finishers', split)
+        self.assertIn('id="Men">Male Finishers', split)
+
+    def test_road_8k_scoring_and_payout_links(self):
+        folder = self.site / "data"
+        self.assertEqual((folder / "2006/RR8Kps2006.html").read_bytes(),
+                         (folder / "2006/rr8kp2006.html").read_bytes())
+        for name in ("2004/RR8Ks2004", "2005/RR8Ks2005", "2006/RR8Kps2006",
+                     "2006/RR8Ks2006", "2007/RR8Ks2007", "2008/RR8KS2008"):
+            year, race = name.split("/")
+            page = (folder / (name + ".html")).read_text(encoding="utf-8")
+            self.assertNotIn("Check back for results", page)
+            self.assertNotIn(".asp?", page)
+            targets = {race + "pa", race + "ag", "RRIndividualPayouts" + year, "RRTeamPayouts" + year}
+            links = re.findall(r'href="(/data/[^"]+)"', page)
+            self.assertEqual({link.partition("#")[0] for link in links},
+                             {f"/data/{year}/{target}.html" for target in targets})
+            for link in links:
+                path, _, fragment = link.partition("#")
+                target = self.site / path.lstrip("/")
+                self.assertTrue(target.is_file(), link)
+                if fragment:
+                    self.assertIn(f'name="{fragment}"'.encode(), target.read_bytes())
+
     def test_fleet_mile_divisions_and_heats(self):
         for year, counts in (
             (2006, [18, 10, 37, 41, 55, 22, 21, 42]),
@@ -1682,7 +1726,6 @@ class ArchiveBuildTests(unittest.TestCase):
             ("data/2008/officialscalendar2008.html", '<th data-archive-cell scope="col"', 9),
             ("data/2005/YXC1120Results.html", '<th scope="col" data-archive-cell', 60),
             ("data/2006/XCTAM2006.html", '<th scope="col" data-archive-cell', 27),
-            ("data/2008/RR8KS2008.html", '<th scope="col" data-archive-cell', 56),
             ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
         ]
         for filename, header, count in cases:

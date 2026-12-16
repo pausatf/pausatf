@@ -282,6 +282,10 @@ def meet_results(records):
         "xc": ("Place", "Name", "Team", "Time"),
         "xc-notes": ("Place", "Name", "Team", "Time", "Notes"),
         "xc-teams": ("Place", "Team", "Score"),
+        "road-2004": ("Place", "Name", "Sex place", "Division place", "Sex", "Age",
+                      "Location", "Time", "Pace", "Bib"),
+        "road-age": ("Place", "Name", "City", "Age", "Age Group", "Time", "Pace"),
+        "road-bib": ("Place", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace"),
         "mile-overall": ("Place", "Name", "City", "Age", "Overall", "Split Time", "Finish Time", "Pace"),
         "mile-split": ("Place", "Name", "City", "Age", "Split", "Finish", "Pace"),
         "mile-split-heat": ("Place", "Name", "City", "Age", "Split", "Finish", "Pace", "Heat"),
@@ -298,6 +302,29 @@ def meet_results(records):
         tables.append('<p><a href="#top">Top of Page</a> | <a href="#events">Event List</a></p>')
     opening = '<nav aria-labelledby="events"><ul class="meet-events">'
     return "\n".join([opening, *links, "</ul></nav>", *tables])
+
+
+def road_8k_results(relative, sources):
+    """Keep race links valid from both the year directory and historical mirrors."""
+    year = relative.parent.name
+    # The Spangler scoring pages use a different spelling from the finish list.
+    scoring = "RR8Kps2006" if relative.stem == "rr8kp2006" else relative.stem
+    race = f"/data/{year}/{scoring}"
+    links = [
+        f'<a href="{race}pa.html">PA/USATF individual scoring</a>',
+        f'<a href="{race}ag.html">PA/USATF team results</a>',
+        f'<a href="/data/{year}/RRIndividualPayouts{year}.html">{year} individual payouts</a>',
+        f'<a href="/data/{year}/RRTeamPayouts{year}.html">{year} team payouts</a>',
+    ]
+    # These editions linked to divisions absent from their combined finish lists.
+    if scoring in ("RR8Ks2005", "RR8Kps2006"):
+        links.extend([
+            f'<a id="Men" href="{race}pa.html#menOPEN">Open men’s scoring</a>',
+            f'<a id="Women" href="{race}pa.html#womenOPEN">Open women’s scoring</a>',
+        ])
+    records = sources / "tables/road-8k" / (relative.stem + ".json")
+    nav = '<nav aria-label="Scoring and payouts">' + " | ".join(links) + "</nav>"
+    return "\n".join([nav, '<h2 id="events">Event List</h2>', meet_results(records)])
 
 
 def racewalk_results(relative, sources):

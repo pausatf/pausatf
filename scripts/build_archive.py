@@ -20,7 +20,8 @@ from archive_normalize import normalize_page
 from archive_table_headers import PRINTED_ROW_LABELS, REPEAT_RACE_HEADER, render_table_headers, repeat_race_header
 from archive_tables import (
     focus_scroll_regions, meet_results, racewalk_results, render_race_columns, render_road_points, render_standings,
-    render_tables, render_team_results, render_xc_points, road_performances, shoreline_results, xc_nationals_1996,
+    render_tables, render_team_results, render_xc_points, road_8k_results, road_performances,
+    shoreline_results, xc_nationals_1996,
 )
 
 
@@ -326,6 +327,9 @@ def build_archive(destination):
                 if marker in data:
                     records = SOURCES / "tables" / series / (relative.stem + ".json")
                     data = data.replace(marker, meet_results(records).encode("utf-8"))
+            if b"<!-- archive:road-8k-results -->" in data:
+                results = road_8k_results(relative, SOURCES)
+                data = data.replace(b"<!-- archive:road-8k-results -->", results.encode("utf-8"))
             if b"<!-- archive:racewalk-2006 -->" in data:
                 results = racewalk_results(relative, SOURCES)
                 data = data.replace(b"<!-- archive:racewalk-2006 -->", results.encode("utf-8"))
