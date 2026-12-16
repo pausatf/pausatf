@@ -797,6 +797,15 @@ class ArchiveBuildTests(unittest.TestCase):
         page = (self.site / "indexyouth.4.21.2014.html").read_text(encoding="utf-8")
         self.assertIn('Read now; — A "Thank You!" from Big Valley Meet Director Coach E.', unescape(page))
 
+    def test_december_cross_country_links_keep_each_editions_news(self):
+        for edition, badges in (("12.14.2011", 6), ("12012011", 7)):
+            page = (self.site / f"indexyouth.{edition}.html").read_text(encoding="utf-8")
+            links = page.split('<nav aria-labelledby="xc-quick-links">')[1].split("</nav>")[0]
+            self.assertEqual(links.count("<a "), 7)
+            self.assertEqual(links.count("<strong>New</strong>"), 4)
+            self.assertEqual(page.count("<strong>New</strong>"), badges)
+            self.assertNotIn("paxc_quicklinks.jpg", page)
+
     def test_simplot_captions_survive_missing_photos(self):
         page = (self.site / "indexyouth.alex.html").read_text(encoding="utf-8")
         self.assertNotIn("/images/simplot_", page)
