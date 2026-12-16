@@ -300,6 +300,17 @@ table {
   height: 5px;
 }
 
+.meet-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: .5rem 1rem;
+  padding-inline-start: 1.25rem;
+}
+
+.meet-events a {
+  display: block;
+}
+
 .walk-points {
   color: #006400;
 }

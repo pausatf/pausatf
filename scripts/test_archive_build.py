@@ -471,6 +471,22 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertTrue(all(row.count("<td>") == columns - 1 for _, row in rows))
         return headings, rows
 
+    def test_cal_poly_event_links_and_results(self):
+        page = (self.site / "data/2004/TrkMeetMar20.html").read_text(encoding="utf-8")
+        events = re.findall(r'<li><a href="#([0-9]+)">(.*?)</a></li>', page)
+        self.assertEqual([key for key, _ in events], [str(i) for i in range(1, 39)])
+        tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        self.assertEqual([key for key, _ in tables], [key for key, _ in events])
+        for (key, label), (_, table) in zip(events, tables):
+            self.assertIn(f'<h2 id="{key}">{label}</h2>', page)
+            self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+            self.assertIn("Relay team" if "Relay" in label else "Athlete", table)
+            self.assertIn("Feet and inches" if int(key) <= 16 else "Time", table)
+        self.assertEqual(page.count('<th scope="row">'), 589)
+        self.assertEqual(page.count("<tr><td></td>"), 48)
+        self.assertEqual(page.count('href="#events"'), 38)
+        self.assertEqual(page.count('href="#top"'), 38)
+
     def test_2006_walk_results_keep_finishers_and_age_grades(self):
         for date, counts in [
             ("0507", (10, 7, 16)), ("0528", (7, 5, 12)), ("0709", (10, 10, 19)),
