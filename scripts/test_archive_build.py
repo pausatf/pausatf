@@ -1229,6 +1229,42 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("data-archive-header-row=", markup)
                 self.assertNotIn("data-archive-row-header=", markup)
 
+    def test_shared_2005_indexes_keep_season_and_race_destinations(self):
+        for filename in ("XCstandings.html", "2005/xcstandings2005.html", "2004/2005/xcstandings2005.html"):
+            page = (self.site / "data" / filename).read_text(encoding="utf-8")
+            labels = re.findall(r'aria-label="([A-Z]+ standings [0-9]{4})"', page)
+            self.assertEqual(len(set(labels)), 20)
+            self.assertIn("TEAM standings 1998", labels)
+            self.assertIn("WOMEN standings 2005", labels)
+            self.assertEqual(page.count('<th scope="col"'), 8)
+        for filename in ("UMresults.html", "2005/umresults2005.html", "2004/2005/umresults2005.html"):
+            page = (self.site / "data" / filename).read_text(encoding="utf-8")
+            table = page.split('<th scope="col">Date</th>')[1].split('</table>')[0]
+            self.assertIn('<th scope="col">Race</th>', table)
+            self.assertEqual(table.count('<a href='), 24)
+            self.assertIn('href="/data/1998/UMResults98.html"', table)
+            self.assertIn('href="/data/2005/QD05.html"', table)
+
+    def test_archive_table_scope_and_spacers(self):
+        for filename, columns, spacers in (
+            ("2004/WS04.html", 10, 0),
+            ("2006/WS06.html", 14, 0),
+            ("2005/rrstandings2005.html", 13, 3),
+            ("umstandings.html", 13, 5),
+            ("2005/officalcalendar.html", 8, 0),
+        ):
+            with self.subTest(filename=filename):
+                markup = (self.site / "data" / filename).read_text(encoding="utf-8")
+                self.assertEqual(markup.count('<th scope="col"'), columns)
+                self.assertEqual(markup.count('<td data-archive-spacer'), spacers)
+                self.assertNotIn("<!-- archive:repeat-race-header", markup)
+
+        calendar = (self.site / "data/2005/officalcalendar.html").read_text(encoding="utf-8")
+        sections = re.findall(r"<tbody>(.*?)</tbody>", calendar, re.S)
+        self.assertEqual(len(sections), 3)
+        for section, label in zip(sections, ("OPEN AND COLLEGIATE", "HIGH SCHOOL", "YOUTH")):
+            self.assertEqual(re.findall(r'<th scope="rowgroup" colspan="8">([^<]+)</th>', section), [label])
+
     def test_index_and_sitemap_include_both_public_paths(self):
         index = Links()
         index.feed((self.site / INDEX).read_text(encoding="utf-8"))

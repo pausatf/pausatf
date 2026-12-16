@@ -213,6 +213,8 @@ def build_archive(destination):
         for name, item in json.loads((SOURCES / "youth-stories.json").read_bytes()).items()
     }
     shared_sections = {
+        b"<!-- archive:xc-standings-2005 -->": "xc-standings-2005.html",
+        b"<!-- archive:ultra-races-2005 -->": "ultra-races-2005.html",
         b"<!-- archive:xc-1996-meet -->": "xc-1996-meet.html",
         # Expand the combined results pages before their navigation and closing tags.
         b"<!-- archive:youth-results-2007 -->": "youth-results-2007.html",
