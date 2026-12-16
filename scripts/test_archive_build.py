@@ -274,6 +274,31 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertIn("/data/" + path, links.anchors)
             self.assertTrue((self.site / "data" / path).is_file(), path)
 
+    def test_youth_pages_publish_one_copyright_and_keep_story_navigation(self):
+        for name in ("indexyouth.old.html", "indexyouth.03.10.10.html", "yca.html", "tents.html"):
+            with self.subTest(name=name):
+                page = (self.site / name).read_text(encoding="utf-8")
+                self.assertEqual(page.count('<footer id="ft">'), 1)
+                self.assertEqual(unescape(page).count("Copyright PA/USATF©2010 All Rights Reserved."), 1)
+        for article in ("ytfarizonainvite", "ytfbsharprelaysa", "ytfbsharprelaysb",
+                        "ytftrinitywilson", "ytfumojainvite"):
+            with self.subTest(article=article):
+                page = (self.site / "data/2008" / (article + ".html")).read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:youth-story-navigation", page)
+                if article.startswith("ytfbsharp"):
+                    self.assertEqual(page.count("Things Sharpen-up at the B-Sharp Relays</b>"), 1)
+                    self.assertIn("/images/2008/kyliepalacio.jpg", page)
+                links = Links()
+                links.feed(page)
+                self.assertTrue({"/", "/data/pacontacts.html"} <= links.anchors)
+
+    def test_legacy_typography_preserves_preformatted_event_text(self):
+        flyer = (self.site / "data/2006/YTFApr22Flyer.html").read_text(encoding="utf-8")
+        self.assertIn("Ribbons will be awarded to all finishers.  \n", unescape(flyer))
+        relay = (self.site / "data/1997/Relay.html").read_text(encoding="utf-8")
+        self.assertNotRegex(relay, r"(?i)</?(?:font|center)\b")
+        self.assertIn("SEMICON RELAY AT\nTHE SAN FRANCISCO MARATHON", relay)
+
     def test_youth_pages_keep_navigation_without_retired_layout_assets(self):
         for path in ("indexyouthX.html", "indexyouth2.18.10.html", "indexyouth3.2.10.html", "indexyouth.old.html"):
             with self.subTest(path=path):

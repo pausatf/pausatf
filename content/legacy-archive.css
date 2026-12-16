@@ -90,7 +90,37 @@ table {
 }
 
 /* Preserve the presentation of the original HTML font sizes and colors. */
-:where(.archive-font-small) {
+:where(.archive-center) {
+  text-align: center;
+  text-align: -moz-center;
+  text-align: -webkit-center;
+}
+
+:where(.archive-font-x-small) {
+  font-size: x-small;
+}
+
+:where(.archive-font-medium) {
+  font-size: medium;
+}
+
+:where(.archive-font-large) {
+  font-size: large;
+}
+
+:where(.archive-font-x-large) {
+  font-size: x-large;
+}
+
+:where(.archive-font-xx-large) {
+  font-size: xx-large;
+}
+
+:where(.archive-font-xxx-large) {
+  font-size: xxx-large;
+}
+
+:where(.archive-font-small, body:not(.youth-track) .youth-copyright) {
   font-size: small;
 }
 
