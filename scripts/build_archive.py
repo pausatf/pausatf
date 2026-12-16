@@ -260,7 +260,11 @@ def build_archive(destination):
                 original = None
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
-                data = render_edition(data, (CONTENT / relative).parent, results_source=original)
+                directory = (CONTENT / relative).parent
+                # The same meet template serves both the 2006 and 2007 directories.
+                if data.startswith(b"<!-- archive:edition tom-moore-classic.html -->\n"):
+                    directory = SOURCES
+                data = render_edition(data, directory, results_source=original)
             for marker, filename in shared_sections.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())

@@ -1296,6 +1296,35 @@ class ArchiveBuildTests(unittest.TestCase):
                     heat = dict(tables)["midget-girls"]
                     self.assertEqual(heat.count("<tr><td>11</td>"), 2)
 
+    def test_tom_moore_notices_keep_their_schedule_and_navigation(self):
+        for path, date, deadline, rows, first_year in (
+            ("2006/TomMoore/tom_moore_home.html", "May 20, 2006", "extended to May 15", 26, 1998),
+            ("2007/tommoore2007.html", "May 19, 2007", "register is May 12", 28, 1999),
+            ("2007/ytftommoore.html", "May 19, 2007", "register is May 12", 28, 1999),
+        ):
+            with self.subTest(path=path):
+                source = self.site / "data" / path
+                page = source.read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:", page)
+                self.assertIn(f"Saturday, {date}", page)
+                self.assertIn(deadline, page)
+                self.assertIn(f"Sub-Bantam—born {first_year} or later", page)
+                self.assertEqual(page.count("<table"), 1)
+                self.assertEqual(page.count('<th scope="col">'), 2)
+                self.assertEqual(page.count('<th scope="rowgroup"'), 2)
+                self.assertEqual(page.count('<th scope="row">'), rows)
+                self.assertEqual(page.count("*50-meter run"), 1 if path.startswith("2006") else 2)
+                self.assertEqual("Parents/coaches 4x100 relay" in page, path.startswith("2007"))
+                self.assertEqual("problems with meet or club manager" in page, path.endswith("ytftommoore.html"))
+                links = Links()
+                links.feed(page)
+                for label in ("Top", "Events", "Directions"):
+                    self.assertIn("#" + label, links.anchors)
+                    self.assertEqual(links.ids.count(label), 1)
+                if path.startswith("2006"):
+                    self.assertIn("tom_moore_entry_06.pdf", links.anchors)
+                    self.assertTrue((source.parent / "tom_moore_entry_06.pdf").is_file())
+
     def test_navigation_and_article_layouts_keep_links_without_table_semantics(self):
         for filename, count, links in (
             ("sitemap.html", 24, 502),

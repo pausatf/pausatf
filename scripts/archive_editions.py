@@ -14,6 +14,9 @@ REGIONS = {
     b"senior-name", b"senior-places", b"open-men", b"masters-men", b"masters-women",
     b"masters-scores", b"masters-award", b"open-divisions", b"open-women", b"senior-men", b"senior-women",
     b"super-senior-men", b"super-senior-women",
+    b"meet-title", b"hurdles", b"relays", b"meet-art", b"meet-number",
+    b"meet-date", b"host-logo", b"registration", b"meet-contact", b"event-date",
+    b"awards", b"deadline", b"age-divisions", b"family-races", b"meet-footer",
     b"calendar-heading", b"novato-meet", b"eugene-contact", b"calendar-footer",
 }
 
