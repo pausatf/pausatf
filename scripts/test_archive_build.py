@@ -2261,6 +2261,34 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertIn('href="/data/1998/UMResults98.html"', table)
             self.assertIn('href="/data/2005/QD05.html"', table)
 
+    def test_historical_race_indexes_keep_headers_and_links(self):
+        for filename, rows, headers, links in (
+            ("1998/UMResults98.html", 13, 4, 11),
+            ("1999/UMResults99.html", 15, 4, 13),
+            ("2001/YXCResults2001.html", 10, 2, 4),
+            ("2002/YXCResults2002.html", 11, 2, 10),
+            ("2003/YXCResults2003.html", 13, 2, 12),
+            ("2004/RWIndResults2004.html", 7, 3, 12),
+            ("2004/YXCResults2004.html", 12, 1, 11),
+            ("2005/rwresults2005.html", 7, 3, 12),
+            ("2005/yxcresults2005.html", 12, 1, 11),
+            ("2006/rwresults2006.html", 7, 3, 12),
+            ("2006/yxcresults2006.html", 11, 1, 10),
+            ("2007/rwresults2007.html", 8, 2, 7),
+            ("2007/yxcresults2007.html", 12, 2, 9),
+            ("2008/rwresults2008.html", 6, 2, 5),
+            ("2008/yxcresults2008.html", 16, 2, 0),
+            ("yxcresults2007.html", 12, 2, 3),
+        ):
+            with self.subTest(filename=filename):
+                page = (self.site / "data" / filename).read_bytes()
+                start = page.index(b'<th scope="col">Date')
+                table = re.split(rb"</table>", page[start:], maxsplit=1, flags=re.I)[0]
+                self.assertEqual(len(re.findall(rb"</tr>", table, re.I)), rows)
+                self.assertEqual(table.count(b'<th scope="col">'), headers)
+                self.assertEqual(len(re.findall(rb"<a\s", table, re.I)), links)
+                self.assertEqual(len(re.findall(rb"</a>", table, re.I)), links)
+
     def test_archive_table_scope_and_spacers(self):
         for filename, columns, spacers in (
             ("2004/WS04.html", 10, 0),
