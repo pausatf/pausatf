@@ -171,6 +171,27 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn(b"\x00", cross_country)
         self.assertIn(b"December 7 1997", cross_country)
 
+    def test_archive_has_no_blank_or_break_only_headings(self):
+        empty = re.compile(rb"<h([1-6])\b[^>]*>(?:\s|&nbsp;|<br\s*/?>)*</h\1>", re.I)
+        blank = [
+            str(page.relative_to(self.site))
+            for page in self.site.rglob("*")
+            if page.suffix.lower() in {".html", ".htm", ".php"} and page.is_file()
+            and empty.search(page.read_bytes())
+        ]
+        self.assertEqual(blank, [])
+
+    def test_archive_image_headings_have_text_alternatives(self):
+        for name in ("BioMM.html", "BioMW.html", "BioOW.html", "BioSMW.html", "BioVMW.htm", "BioVMW.html"):
+            with self.subTest(name=name):
+                page = (self.site / "data" / name).read_bytes()
+                self.assertRegex(page, rb'(?i)<img [^>]*usatf_bios\.gif"[^>]*alt="[^"]*biographies"')
+        flyer = (self.site / "data/2007/YTFJun09Flyer.html").read_bytes()
+        self.assertIn(b'alt="USA Track &amp; Field"', flyer)
+        prix = (self.site / "data/2007/tfgrandprix2007.html").read_bytes()
+        self.assertEqual(prix.lower().count(b"<h2"), 1)
+        self.assertIn(b'alt="2007 Track and Field Grand Prix standings as of May 23"', prix)
+
     def test_repaired_document_heads_supply_one_title_and_match_index(self):
         index = (self.site / INDEX).read_text(encoding="utf-8")
         for path, title in (

@@ -2667,7 +2667,6 @@ Marc Lund 650-966-1511
 </table>
 </div>
 <div class="post2">
-<h2 class="title"></h2>
 <p class="byline"><small> </small></p>
 <p class="meta"> </p>
 </div>
@@ -2683,7 +2682,6 @@ Marc Lund 650-966-1511
 </li>
 					</ul>
 					<li>
-					<h2></h2>
 </li>
 </ul>
 </div>
