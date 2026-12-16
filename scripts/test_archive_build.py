@@ -754,7 +754,15 @@ class ArchiveBuildTests(unittest.TestCase):
                     depth += -1 if tag == "</div>" else 1
                     self.assertIn(depth, (-1, 0))
                 self.assertEqual(depth, 0)
-                self.assertEqual(page.count("How Wind Assistance Works"), 1)
+                # The headline also names its link in the accessibility tree.
+                text = []
+                parser = HTMLParser()
+                parser.handle_data = text.append
+                parser.feed(page)
+                parser.close()
+                headline = "How Wind Assistance Works in T&F"
+                self.assertEqual("".join(text).count(headline), 1)
+                self.assertEqual(unescape(page).count(f'aria-label="Read More » — {headline}"'), 1)
 
     def test_youth_refund_link_ends_before_the_next_meet(self):
         page = (self.site / "indexyouth.html").read_text(encoding="utf-8")
