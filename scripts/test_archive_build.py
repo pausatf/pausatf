@@ -492,8 +492,15 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertIn('<th scope="col">', table)
         self.assertEqual(page.count('scope="colgroup"'), 2)
         self.assertEqual(page.count('scope="row"'), 85)
+        sitemap = (self.site / "sitemap.xml").read_bytes()
+        self.assertIn(b"<loc>https://www.pausatf.org/data/LDRGuide.html</loc>", sitemap)
+        self.assertNotIn(b"/data/ldrguide.html", sitemap)
+        incoming = 0
         for source in self.site.rglob("*.htm*"):
-            self.assertNotIn(b"/data/ldrguide.html", source.read_bytes(), str(source))
+            data = source.read_bytes()
+            self.assertNotIn(b"/data/ldrguide.html", data, str(source))
+            incoming += data.count(b'/data/LDRGuide.html"')
+        self.assertGreaterEqual(incoming, 30)
 
     def test_cal_poly_event_links_and_results(self):
         page = (self.site / "data/2004/TrkMeetMar20.html").read_text(encoding="utf-8")

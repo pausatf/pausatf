@@ -9,6 +9,15 @@ from archive_normalize import HEAD, normalize_page
 
 
 class ArchiveNormalizationTests(unittest.TestCase):
+    def test_road_guide_case_repair_is_local_to_archive_links(self):
+        old = '<a href="/data/ldrguide.html">Guide</a>'
+        literal = f"<!-- {old} -->"
+        external = '<a href="https://example.org/data/ldrguide.html">Other guide</a>'
+        page = normalize_page("index.html", (old + literal + external).encode())
+        self.assertIn('<a href="/data/LDRGuide.html">Guide</a>', page)
+        self.assertIn(literal, page)
+        self.assertIn(external, page)
+
     def test_result_dividers_and_appeals_leave_literal_sections_intact(self):
         base = "http://home.earthlink.net/~thomtrimble"
         image = f'<IMG WIDTH=400 HEIGHT=5 SRC="{base}/greenline.gif">'

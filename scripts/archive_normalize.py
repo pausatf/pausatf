@@ -230,6 +230,9 @@ def repair_results_markup(text):
 def clean_markup(text, office_export, schedule_fonts=False):
     if "home.earthlink.net/" in text or "www.bdt.com/" in text:
         text = repair_results_markup(text)
+    # Old menu exports use a lowercase filename that fails on the case-sensitive archive.
+    if "/data/ldrguide.html" in text:
+        text = re.sub(r'href="(?:https?://www\.pausatf\.org)?/data/ldrguide\.html"', 'href="/data/LDRGuide.html"', text)
     text = GENERATED_HEAD.sub(r"\1", text, count=1)
     text = remove_legacy_charset(text)
     if office_export:
