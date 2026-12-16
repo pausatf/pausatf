@@ -62,7 +62,9 @@ class ArchiveBuildTests(unittest.TestCase):
 
     def test_home_and_contacts_navigation_preserves_article_tables(self):
         for path in ("youthmin1.24.09.html", "data/coachlinks.html", "data/2005/coachlinks.html",
-                     "data/2004/2005/coachlinks.html"):
+                     "data/2004/2005/coachlinks.html", "data/2005/RRschedule2005.html",
+                     "data/2007/XCtrotter.html", "data/2007/ytfjochamps.html", "data/2008/ytfnicoweiler.html",
+                     "data/2008/XC5Kmastersnationals.html", "data/rrbidform.html", "data/youthresultsarchives.html"):
             with self.subTest(path=path):
                 page = (self.site / path).read_text(encoding="utf-8")
                 nav = re.findall(r'<nav class="archive-links" aria-label="Pacific Association">(.*?)</nav>',
@@ -72,10 +74,32 @@ class ArchiveBuildTests(unittest.TestCase):
                                  [("/", "Home"), ("/data/pacontacts.html", "Contacts")])
                 self.assertNotIn("<table", page.partition(nav[0])[0].lower())
                 self.assertIn("/legacy-archive.css", page)
+                if path == "data/2005/RRschedule2005.html":
+                    self.assertEqual(page.lower().count("<table"), 2)
+                    self.assertIn("2006 Road Race Schedule", page)
+                    self.assertIn("2005 Road Race Schedule", page)
+                if path == "data/2008/ytfnicoweiler.html":
+                    self.assertNotIn("<table", page.lower())
+                    self.assertEqual(re.findall(r'/images/2008/DSC_(\d+).jpg', page),
+                                     ["4544", "4542", "4535", "4534", "4543"])
                 if path == "data/coachlinks.html":
                     self.assertIn("<table", page.partition(nav[0])[2].lower())
                     self.assertIn("PAUSATF Contacts", page)
         self.assertTrue((self.site / "index.html").is_file())
+
+    def test_modesto_schedule_keeps_field_locations_and_running_information(self):
+        page = (self.site / "data/2007/tf07modestorelays.html").read_text()
+        for key, last_column, count in [("field", "Location", 13), ("running", "Information", 24)]:
+            with self.subTest(section=key):
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                table = page.split(f'<table aria-labelledby="{key}">')[1].split("</table>")[0]
+                self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', table),
+                                 ["Event Time", "Event", "Minimum Mark", "Classification", last_column])
+                rows = re.findall(r"<tr>(.*?)</tr>", table.split("<tbody>")[1])
+                self.assertEqual(len(rows), count)
+                for row in rows:
+                    self.assertEqual(row.count("<td>"), 4)
+                    self.assertEqual(row.count('<th scope="row">'), 1)
 
     def test_combined_youth_pages_keep_both_navigation_sections(self):
         folder = self.site / "data/2007"
