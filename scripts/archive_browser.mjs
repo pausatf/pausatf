@@ -4,6 +4,14 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/indexpafoundation.html', 0],
+    ['/data/pafound.about.html', 0],
+    ['/data/pafound.archives.html', 0],
+    ['/data/pafound.contacts.html', 1],
+    ['/data/pafound.directorsinfo.html', 1],
+    ['/data/pafound.meetings.html', 0],
+    ['/data/pafound.mission.html', 0],
+    ['/data/pafoundtestimonials.html', 0],
     ['/data/2004/RWStandings2004.html', 4],
     ['/data/2004/RW2004Rules.html', 1],
     ['/data/2005/RW2005Rules.html', 1],
@@ -102,6 +110,9 @@ async function checkHomepage(page, path, width) {
 
 async function serveArchive(page) {
     const assets = new Map([
+        ['/data/foundation/pafoundationlogo.png', 'image/png'],
+        ['/data/foundation/pafoundcollage.jpg', 'image/jpeg'],
+        ['/data/foundation/patestimonialsweb.jpg', 'image/jpeg'],
         ['/legacy-archive.css', 'text/css'],
         ['/index2009b.css', 'text/css'],
         ['/data/2008/Logopage2.jpg', 'image/jpeg'],
