@@ -66,7 +66,10 @@ sudo cat /var/lib/pausatf-ops/backup-success.json
 
 Before publishing `backup-success.json`, the recovery wrapper compares the exact Spaces keys and
 byte counts for the database and legacy archives, deployment, host configuration, media inventory,
-new container images and manifest. It uses the two archive sizes from the current backup receipt.
+new container images and manifest. It also requires both archive receipts to have positive sizes,
+well-formed SHA-256 digests, and matching storage prefixes and backup timestamps. That timestamp
+can precede the recovery set timestamp. The wrapper validates each Docker image ID before it
+looks for a cached archive. Invalid metadata leaves the previous success marker in place.
 A failed listing stops the run even if it returned some matching output. A cached image needs a
 positive byte count, since the wrapper has no local copy to compare.
 

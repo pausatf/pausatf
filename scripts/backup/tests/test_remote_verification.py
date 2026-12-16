@@ -1,23 +1,37 @@
 """Exercise the recovery wrapper's publication path with a simulated Spaces client."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
 
 WRAPPER = Path(__file__).resolve().parents[1] / "pausatf-recovery-backup.sh"
+WORDPRESS = "a" * 64
+MAIL = "b" * 64
+NEW_IMAGE = f"image-{WORDPRESS}.tar.gz.age"
+CACHED_IMAGE = f"image-{MAIL}.tar.gz.age"
+DATABASE = "prod-db-20261214T235959Z.sql.gz.age"
+LEGACY = "prod-legacy-20261214T235959Z.tar.gz.age"
 FIXTURE = r"""
 set -euo pipefail
-DEST=s3://fixture/recovery
-KEYSET=fixture
+DEST=s3://pausatf/backups/recovery
+KEYSET=0123456789abcdef
 RECIPIENTS=fixture
 stamp=20261215T000000Z
 docker() {
   case "$1" in
-    inspect) echo "sha256:${4#pausatf-}" ;;
+    inspect)
+      if [[ $4 == pausatf-wordpress ]]; then
+        echo "sha256:$wordpress"
+      else
+        echo "sha256:$mail"
+      fi
+      ;;
     image) printf 'image' ;;
     *) exit 2 ;;
   esac
@@ -55,7 +69,7 @@ s3cmd() {
 
 
 class PublicationTests(unittest.TestCase):
-    def exercise(self, fault="", mode=""):
+    def exercise(self, fault="", mode="", *, invalid=""):
         source = WRAPPER.read_text()
         helpers = source[source.index("remote_bytes()"):source.index("# Recovery sets")]
         publish = source[source.index("for container in pausatf-wordpress"):]
@@ -66,34 +80,65 @@ class PublicationTests(unittest.TestCase):
             marker = root / "backup-success.json"
             marker.write_text("previous")
             receipt = {}
-            for name in ("database", "legacy"):
-                (remote / name).write_bytes(b"test")
-                receipt[name] = {"uri": f"s3://fixture/site backups/{name}", "bytes": 4}
+            for kind, filename in (("database", DATABASE), ("legacy", LEGACY)):
+                payload = kind.encode()
+                (remote / filename).write_bytes(payload)
+                receipt[kind] = {
+                    "uri": f"s3://fixture/site backups/{filename}",
+                    "bytes": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                }
+            if invalid == "missing hash":
+                del receipt["database"]["sha256"]
+            elif invalid == "bad hash":
+                receipt["legacy"]["sha256"] = "z" * 64
+            elif invalid == "mixed runs":
+                other = LEGACY.replace("235959", "235958")
+                (remote / LEGACY).rename(remote / other)
+                receipt["legacy"]["uri"] = receipt["legacy"]["uri"].replace(LEGACY, other)
+            elif invalid == "different prefix":
+                receipt["database"]["uri"] = f"s3://fixture/other/{DATABASE}"
             (root / "database-receipt.json").write_text(json.dumps(receipt))
-            for name in ("deployment.tar.gz.age", "host-config.tar.gz.age", "media-inventory.json"):
+            for name in ("deployment.tar.gz.age", "host-config.tar.gz.age"):
                 (root / name).write_bytes(b"sample")
-            (remote / "image-mail.tar.gz.age").write_bytes(b"cached")
+            (root / "media-inventory.json").write_text(json.dumps({
+                "objects": 1, "inventory": {"test.png": {"destination_version": "v1"}},
+            }))
+            (root / "uploads").touch()
+            (remote / CACHED_IMAGE).write_bytes(b"cached")
             result = subprocess.run(
                 ["bash", "-c", FIXTURE + helpers + publish], capture_output=True, text=True,
-                env=dict(os.environ, work=directory, STATE=directory, remote=str(remote), fault=fault, mode=mode),
+                env=dict(os.environ, work=directory, STATE=directory, remote=str(remote), fault=fault, mode=mode,
+                         wordpress="invalid" if invalid == "bad image" else WORDPRESS, mail=MAIL),
             )
             uploads = (root / "uploads").read_text().splitlines()
-            self.assertNotIn("image-mail.tar.gz.age", uploads)
-            if fault:
-                self.assertNotEqual(result.returncode, 0, fault)
+            self.assertNotIn(CACHED_IMAGE, uploads)
+            if fault or invalid:
+                self.assertNotEqual(result.returncode, 0, fault or invalid)
                 self.assertEqual(marker.read_text(), "previous")
                 if fault != "manifest.json":
                     self.assertNotIn("manifest.json", uploads)
             else:
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("image-wordpress.tar.gz.age", uploads)
+                self.assertIn(NEW_IMAGE, uploads)
                 self.assertEqual(marker.read_bytes(), (remote / "manifest.json").read_bytes())
+
+                # Download under the artifact names expected by the offline recovery tool.
+                (remote / DATABASE).rename(remote / "database")
+                (remote / LEGACY).rename(remote / "legacy")
+                verifier = WRAPPER.parents[1] / "check_recovery_set.py"
+                subprocess.run([sys.executable, "-O", str(verifier), str(remote)], check=True, capture_output=True)
+
+    def test_unrestorable_metadata_never_advances_freshness(self):
+        for invalid in ("missing hash", "bad hash", "mixed runs", "different prefix", "bad image"):
+            with self.subTest(invalid=invalid):
+                self.exercise(invalid=invalid)
 
     def test_verified_uploads_publish_manifest_and_reuse_cached_image(self):
         self.exercise()
 
     def test_size_mismatch_never_advances_freshness(self):
-        for name in ("database", "legacy", "image-wordpress.tar.gz.age", "deployment.tar.gz.age",
+        for name in (DATABASE, LEGACY, NEW_IMAGE, "deployment.tar.gz.age",
                      "host-config.tar.gz.age", "media-inventory.json", "manifest.json"):
             with self.subTest(name=name):
                 self.exercise(name, "wrong")
@@ -106,4 +151,4 @@ class PublicationTests(unittest.TestCase):
     def test_invalid_cache_listing_never_replaces_an_image(self):
         for mode in ("empty", "partial"):
             with self.subTest(mode=mode):
-                self.exercise("image-mail.tar.gz.age", mode)
+                self.exercise(CACHED_IMAGE, mode)

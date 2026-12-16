@@ -87,6 +87,10 @@ tar -C / -czf - etc/ssl/pausatf etc/pausatf etc/apparmor.d/pausatf-wordpress \
   root/.s3cfg | age -R "$RECIPIENTS" > "$work/host-config.tar.gz.age"
 for container in pausatf-wordpress pausatf-mail; do
   image=$(docker inspect --format '{{.Image}}' "$container")
+  if [[ ! $image =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    echo "FAIL: invalid image ID for $container" >&2
+    exit 1
+  fi
   filename="image-${image#sha256:}.tar.gz.age"
   cached_bytes=$(remote_bytes "$DEST/images/$KEYSET/$filename")
   if [[ -z $cached_bytes ]]; then
@@ -101,17 +105,31 @@ for artifact in deployment.tar.gz.age host-config.tar.gz.age media-inventory.jso
 done
 export stamp DEST STATE work
 python3 - <<'PY'
-import hashlib,json,os,time
+import hashlib, json, os, re, time
 from pathlib import Path
 artifacts=json.loads((Path(os.environ['work'])/'database-receipt.json').read_text())
-if set(artifacts) != {'database', 'legacy'}:
+if not isinstance(artifacts, dict) or set(artifacts) != {'database', 'legacy'}:
     raise SystemExit('Database backup did not provide both invocation artifacts')
+
+# Reject receipts that would fail offline preflight before publishing a recovery point.
+for artifact in artifacts.values():
+    if not isinstance(artifact, dict):
+        raise SystemExit('Invalid database artifact receipt')
+    uri, size, digest = artifact.get('uri'), artifact.get('bytes'), artifact.get('sha256')
+    if (not isinstance(uri, str) or any(c in uri for c in '\r\n\t')
+            or type(size) is not int or size <= 0
+            or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
+        raise SystemExit('Invalid database artifact receipt')
+
+# Match the database invocation, not the later recovery set timestamp.
+db = re.fullmatch(r'(s3://[^/\s]+(?:/.*)?)/prod-db-([0-9]{8}T[0-9]{6}Z)\.sql\.gz\.age',
+                  artifacts['database']['uri'])
+if not db or artifacts['legacy']['uri'] != f'{db[1]}/prod-legacy-{db[2]}.tar.gz.age':
+    raise SystemExit('Inconsistent database and legacy receipts')
+
 with (Path(os.environ['work']) / 'database-sizes').open('w') as sizes:
     for artifact in artifacts.values():
-        uri, size = artifact['uri'], artifact['bytes']
-        if not uri.startswith('s3://') or any(c in uri for c in '\r\n\t') or type(size) is not int or size <= 0:
-            raise SystemExit('Invalid database artifact receipt')
-        print(size, uri, sep='\t', file=sizes)
+        print(artifact['bytes'], artifact['uri'], sep='\t', file=sizes)
 for name in ['deployment.tar.gz.age','host-config.tar.gz.age','media-inventory.json']:
     p=Path(os.environ['work'])/name
     artifacts[name]={'uri':os.environ['DEST']+'/sets/'+os.environ['stamp']+'/'+name,'bytes':p.stat().st_size,'sha256':hashlib.file_digest(p.open('rb'),'sha256').hexdigest()}
