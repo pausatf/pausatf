@@ -69,7 +69,7 @@ These playbook runs configure the host web stack. The Docker stack that runs on 
 | Workflow | Triggers | What it does |
 | --- | --- | --- |
 | `do-snapshot-health.yml` | Daily 13:23 UTC and manual on main | Fails if either weekly snapshot is missing after the Sunday 13:00 UTC deadline. |
-| `do-restore-drill.yml` | Confirmed manual dispatch on main | Tests a synthetic MySQL backup on a disposable Droplet. |
+| `do-restore-drill.yml` | Drill or backup changes on PRs and main, manual dispatch | Rehearses encrypted restores locally. Only an approved manual dispatch on main can create a Droplet. |
 | `do-nightly-snapshot.yml` | Sundays 10:00 UTC; manual | Snapshots the production droplet with `doctl` and keeps the four newest. |
 | `do-weekly-stage-snapshot.yml` | Sundays 11:00 UTC; manual | Snapshots the staging droplet and keeps the two newest. |
 | `sync-jetpack-ips.yml` | Mondays 07:00 UTC; manual | Fetches Jetpack's published IPv4 ranges, rewrites the `jetpack_ip_ranges` list when it changed, and opens a pull request. Uses the built-in `GITHUB_TOKEN` with `contents`, `pull-requests` and `issues` write access. |
@@ -92,13 +92,15 @@ Hourly reconciliation checks the completed main workflow attempt and waits an ho
 It checks the Droplet tag or key comment and confirms ownership again before deletion.
 An ambiguous resource requires manual inspection. Local drills use their own cleanup only.
 
-For a database rehearsal, dispatch the drill on main with the cost confirmation or run
+For a billable recovery rehearsal, dispatch the drill on main with the cost confirmation or run
 `bash scripts/do-restore-drill.sh --create-disposable` with an authenticated doctl context.
 It creates one temporary key and one blank Ubuntu Droplet, with a maximum listed hourly rate of
-$0.05. It verifies a compressed dump, restores into a new MySQL volume, checks both tables and
-compares restored values. The script checks removal of both resources. On interruption, use the
-printed name and IDs to confirm deletion in DigitalOcean. A forced runner stop can bypass cleanup.
-The offline variant is `bash scripts/mysql-restore-drill.sh`.
+$0.05. It generates a disposable age identity, verifies encrypted database and legacy archives,
+checks a restored file and rejects a truncated archive. It restores the database into a new MySQL
+volume, checks both tables and compares restored values. The script checks removal of the SSH key
+and Droplet. On interruption, use the printed name and IDs to confirm deletion in DigitalOcean.
+A forced runner stop can bypass cleanup.
+The [local Docker drill](../../scripts/backup/README.md#encrypted-recovery-drill) uses the same synthetic fixtures.
 
 This synthetic drill never boots a copy of an origin. It does not satisfy the production
 [backup and restore requirements](../runbooks/deployment.md).

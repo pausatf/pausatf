@@ -71,12 +71,17 @@ verify every referenced object with a metadata request. The manifest records art
 the service journal and latest manifest after every backup code change. Keep the age private key off-host and test
 restoration periodically; a backup is not proven recoverable until decrypted and restored in an isolated environment.
 
-## MySQL recovery drill
+## Encrypted recovery drill
 
-Pull requests and pushes to main that change the database backup scripts, drill scripts or
-drill workflow run a synthetic restore in two isolated Docker containers. Run
-`bash scripts/mysql-restore-drill.sh` locally to check the dump options, SHA-256 checksum,
-table integrity and restored values, including four-byte UTF-8 characters.
+Run `bash scripts/mysql-restore-drill.sh` with Docker, Bash, age (including `age-keygen`),
+tar, gzip and `sha256sum` available. The same drill runs on pull requests and pushes to main that
+change either backup script, either drill script or the drill workflow.
 
-The drill uses synthetic data. It does not test Spaces downloads or age decryption.
-Only an approved manual run on main can start the billable DigitalOcean drill after Docker passes.
+The drill generates a temporary age identity and encrypts a synthetic database dump and legacy
+file archive. It checks both ciphertext hashes, restores the binary file and compares its SHA-256
+digest, then confirms age rejects a truncated archive. It imports the dump into a second isolated
+MySQL container with a fresh data directory and checks table integrity and values, including
+four-byte UTF-8 characters. Cleanup removes the containers, volumes, temporary identity and files.
+
+This exercise leaves production keys, data and Spaces downloads untested. Only an approved
+manual run on main can start the billable DigitalOcean drill after Docker passes.

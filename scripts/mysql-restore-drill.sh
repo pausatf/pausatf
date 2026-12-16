@@ -1,19 +1,40 @@
 #!/usr/bin/env bash
-# Exercise a logical backup and a fresh MySQL data directory, without site data.
+# Rehearse the encrypted database and legacy backups using only synthetic data.
 set -euo pipefail
 image=mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
-work=$(mktemp -d)
+umask 077
+work=$(mktemp -d "${TMPDIR:-/tmp}/pausatf-restore.XXXXXXXX")
 db=''
 cleanup() {
     local result=$?
     if [[ -n $db ]]; then
         docker rm -fv "$db" >/dev/null || result=1
     fi
-    rm -f "$work/dump.gz" "$work/checksum" || result=1
+    rm -f "$work/identity" "$work/checksum" "$work/database.sql.gz.age" \
+        "$work/legacy.tar.gz.age" "$work/truncated.age" "$work/legacy/results.bin" || result=1
+    if [[ -d $work/legacy ]]; then
+        rmdir "$work/legacy" || result=1
+    fi
     rmdir "$work" || result=1
     exit "$result"
 }
 trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+# Keep the private identity on the drill host and pass only synthetic data to MySQL.
+age-keygen -o "$work/identity" 2>&1 | sed '/^Public key: /d'
+recipient=$(age-keygen -y "$work/identity")
+decrypt() {
+    age -d -i "$work/identity" "$1"
+}
+
+# Use incompressible bytes so the archive spans more than one age payload chunk.
+mkdir "$work/legacy"
+dd if=/dev/urandom of="$work/legacy/results.bin" bs=1024 count=96 2>/dev/null
+expected=$(sha256sum < "$work/legacy/results.bin")
+COPYFILE_DISABLE=1 tar -C "$work/legacy" -czf - . | age -r "$recipient" > "$work/legacy.tar.gz.age"
+rm "$work/legacy/results.bin"
+
 start_mysql() {
     db=$(docker run -d --network none -e MYSQL_ALLOW_EMPTY_PASSWORD=yes "$image")
     for _ in {1..100}; do
@@ -35,14 +56,28 @@ INSERT INTO rehearsal.wp_posts VALUES (1,'Pacific'),(2,'Café 🏃');
 SQL
 docker exec "$db" mysqldump -h127.0.0.1 -uroot \
     --ssl-mode=REQUIRED --single-transaction --quick --set-gtid-purged=OFF \
-    --no-tablespaces --databases rehearsal | gzip -9 > "$work/dump.gz"
-sha256sum "$work/dump.gz" > "$work/checksum"
+    --no-tablespaces --databases rehearsal | gzip -9 | age -r "$recipient" > "$work/database.sql.gz.age"
+sha256sum "$work/database.sql.gz.age" "$work/legacy.tar.gz.age" > "$work/checksum"
 docker rm -fv "$db" >/dev/null
+db=''
+
+sha256sum -c "$work/checksum"
+decrypt "$work/legacy.tar.gz.age" | tar -C "$work/legacy" -xzf -
+[[ $(sha256sum < "$work/legacy/results.bin") == "$expected" ]]
+
+# An incomplete final chunk must fail even if earlier chunks were readable.
+size=$(wc -c < "$work/legacy.tar.gz.age")
+head -c "$((size - 1))" "$work/legacy.tar.gz.age" > "$work/truncated.age"
+if decrypt "$work/truncated.age" >/dev/null 2>&1; then
+    echo 'Unexpectedly decrypted a truncated archive' >&2
+    exit 1
+fi
+echo 'Encrypted legacy restore and truncation checks passed.'
+
 start_mysql
 schemas=$(docker exec "$db" mysql -uroot -Nse "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='rehearsal'")
 [[ $schemas == 0 ]]
-sha256sum -c "$work/checksum"
-gzip -dc "$work/dump.gz" | docker exec -i "$db" mysql -uroot
+decrypt "$work/database.sql.gz.age" | gzip -dc | docker exec -i "$db" mysql -uroot
 docker exec "$db" mysql -uroot -Nse 'CHECK TABLE rehearsal.wp_options, rehearsal.wp_posts' |
     awk '$3 != "status" || $4 != "OK" { exit 1 } END { if (NR != 2) exit 1 }'
 posts=$(docker exec "$db" mysql --default-character-set=utf8mb4 -uroot -Nse \

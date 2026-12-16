@@ -88,7 +88,7 @@ done
 cloud-init status --wait
 export DEBIAN_FRONTEND=noninteractive
 apt-get -qq update
-apt-get -qq install -y docker.io >/dev/null
+apt-get -qq install -y docker.io age >/dev/null
 systemctl start docker
 BOOT
 "${remote[@]}" 'timeout 600 bash -se' < mysql-restore-drill.sh
