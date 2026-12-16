@@ -60,6 +60,26 @@ class ArchiveBuildTests(unittest.TestCase):
         cls.site = cls.work / "published"
         subprocess.run([sys.executable, BUILD, cls.site], cwd=cls.work, check=True)
 
+    def test_news_notices_are_readable_without_filtering(self):
+        page = (self.site / "data/news.html").read_text(encoding="utf-8")
+        links = Links()
+        links.feed(page)
+        self.assertEqual([key for key in links.ids if re.fullmatch(r"news-\d+", key)],
+                         [f"news-{n}" for n in range(1, 1468)])
+        self.assertEqual(page.count("original page unavailable"), 4)
+        self.assertIn('<div id="news-filters" hidden>', page)
+        self.assertEqual(set(re.findall(r'data-topic="([^"]+)"', page)),
+                         set(re.findall(r'<option value="([^"]+)"', page)))
+        self.assertIn("/data/2011/paboaagenda3.15.11.pdf", links.anchors)
+        self.assertIn("/data/2009/RRResults2009.html", links.anchors)
+        self.assertIn("/road-racing/", links.anchors)
+        self.assertNotRegex(page, r'(?i)(?:href="file:|/data/data/|href="/index[a-z]*\.html|<font\b|<table\b)')
+        for href in links.anchors:
+            self.assertRegex(href, r"^(?:https://[^/]+|/(?!/)|#)")
+        for asset in ("news-filter.js", "rrldrbanquetweb.jpg", "tfolympics.png"):
+            self.assertIn(f'"/data/{asset}"', page)
+            self.assertTrue((self.site / "data" / asset).is_file())
+
     def test_racewalk_schedule_keeps_dates_and_links_to_reno_results(self):
         schedule = self.site / "data/2004/RWSchedule2004.html"
         page = schedule.read_text(encoding="utf-8")

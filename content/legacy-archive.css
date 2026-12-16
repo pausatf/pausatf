@@ -571,3 +571,35 @@ a.youth-media:focus-visible {
   padding-block: 1rem;
   border-top: 1px solid #163859;
 }
+
+.news-archive #news-filters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #eef4fa;
+}
+
+.news-archive :is(input, select, button) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+.news-archive #headlines {
+  padding-inline-start: 3rem;
+}
+
+.news-archive #headlines li {
+  padding-block: 0.625rem;
+  border-bottom: 1px solid #ccd6e0;
+}
+
+.news-archive #headlines span {
+  display: inline-block;
+  min-width: 11rem;
+  font-weight: bold;
+  color: #173a58;
+}
