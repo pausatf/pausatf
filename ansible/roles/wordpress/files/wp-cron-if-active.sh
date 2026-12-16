@@ -8,7 +8,7 @@ set -euo pipefail
 MARKER="/etc/pausatf/is-active-web"
 WP_PATH="/var/www/html"
 
-if [ ! -f "$MARKER" ]; then
+if [[ ! -f "$MARKER" ]]; then
     exit 0
 fi
 

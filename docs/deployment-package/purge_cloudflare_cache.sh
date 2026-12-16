@@ -9,7 +9,7 @@ log() {
     echo "[$(date +%Y-%m-%d\ %H:%M:%S)] $*" | tee -a /var/log/cloudflare-purge.log
 }
 
-if [ -z "${1:-}" ]; then
+if [[ -z "${1:-}" ]]; then
     PAYLOAD="{\"purge_everything\":true}"
     LOG_MSG="Full cache purge"
 else
