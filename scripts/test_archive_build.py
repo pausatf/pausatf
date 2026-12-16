@@ -811,11 +811,20 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertIn("Read More » — Palo Alto XC Results", unescape(page))
             self.assertEqual("Region 14 XC Championship Recap" in page, edition == "12.14.2011")
 
-    def test_simplot_captions_survive_missing_photos(self):
+    def test_simplot_photos_keep_their_results(self):
         page = (self.site / "indexyouth.alex.html").read_text(encoding="utf-8")
         self.assertNotIn("/images/simplot_", page)
-        for result in ("Ashton Purvis 60M US#1 7.36", "CATC Mens 4x200 US#3", "ISC Iesha Hardiman 400M Gold (55.8)"):
-            self.assertIn(result, page)
+        self.assertNotIn("<table", page)
+        self.assertIn("2010 Simplot Games", page)
+        self.assertIn("1:29.41 to 1:29.58", page)
+        photos = re.findall(
+            r'<figure>\s*<img src="/data/youth/simplot_(\w+)\.jpg" [^>]*alt="[^"]+">\s*'
+            r'<figcaption>([^<]+)</figcaption>', page)
+        self.assertEqual(photos, [
+            ("purvis", "Ashton Purvis 60M US#1 7.36"),
+            ("hardiman", "ISC Iesha Hardiman 400M Gold (55.8)"),
+            ("catc", "CATC Mens 4x200 US#3"),
+        ])
 
     def test_youth_highlights_retain_media_without_flash_players(self):
         for page in self.site.glob("indexyouth*.html"):

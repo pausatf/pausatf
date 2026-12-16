@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/indexyouth.alex.html', 0],
     ['/data/indexpafoundation.html', 0],
     ['/data/pafound.about.html', 0],
     ['/data/pafound.archives.html', 0],
@@ -123,7 +124,7 @@ async function serveArchive(page) {
     for (const photo of [
         'Kosinski', 'Richardson', 'tn_billyMills', 'tn_diazConnell', 'youngbloodgwi',
         'ytfbrianastewart', 'ytfntljos07racewalk', 'ytfsorensen07th', 'ytfyoungbloodsm',
-        'youthbannerC', 'valentine7actionb',
+        'youthbannerC', 'valentine7actionb', 'simplot_purvis', 'simplot_catc', 'simplot_hardiman',
     ]) assets.set('/data/youth/' + photo + '.jpg', 'image/jpeg');
     for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
