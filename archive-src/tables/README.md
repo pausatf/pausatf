@@ -29,7 +29,7 @@ directives retain trailing whitespace from the export. The quoted separator in
 each group marker preserves the spacing between rows. The 2006 coach directory
 uses extra blank lines in both its groups and its shared sections.
 
-In the 2005 team racewalk results and the 2006 volunteer assignments, the
+In the 2005 team racewalk results, the
 second column names each row. The publisher reads these labels directly from
 the historical forms. Other results can identify a row of column labels with
 `data-archive-header-row="native"` on the row. The publisher marks named
@@ -53,6 +53,10 @@ store the result, event, bib, athlete, division and club. Other layouts
 use numbered text fragments in reading order to preserve the original
 formatting, including breaks within cells. Unique rows stay in the page.
 The build expands groups before assigning table headers.
+
+The 2006 volunteer roster groups assignments by date and position status.
+Each row stores the position, the printed slot count and the volunteers or
+team. Keep empty counts empty and retain the original blank row.
 
 ## Repeated headings and spacers
 

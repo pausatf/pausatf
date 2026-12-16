@@ -1,273 +1,256 @@
 {
   "group-001": {"rows": [
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "-----------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist"},
-    {"layout": "row-02", "cell_1": "·", "cell_2": "Registration --------------", "cell_3": "--------------------------", "cell_4": "(2)", "cell_5": "Renee Johnson, Joanne Slaton-Camargo"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Announcer", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Willie Young, Darrell Hampton"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Renee Johnson, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Announcer", "slots": "(2)", "volunteers": "Willie Young, Darrell Hampton"},
+    {"layout": "position", "position": "Starter", "slots": "(2)", "volunteers": "Bob Shor, Mike Shimansky"},
+    {"layout": "position", "position": "Finishlynx", "slots": "(2)", "volunteers": "Anthony Camargo, Debra Harvey"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Pre-meet packaging", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Hurdle Crew", "slots": "(10)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Lap counter", "slots": "(2)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Pole Vault", "slots": "(10)", "volunteers": "Soul Air Pole Vault Club, Tri Valley Vault Club"}
   ]},
   "group-002": {"rows": [
-    {"layout": "row-03", "cell_1": "·", "cell_2": "Finishlynx", "cell_3": "----------------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Anthony Camargo, Debra Harvey"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Membership", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(1)", "cell_6": "Tony Williams"},
-    {"layout": "row-04", "cell_1": "·", "cell_2": "Pre-meet packaging -----", "cell_3": "--------------------------", "cell_4": "Roseville Express TC"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Hurdle Crew", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Roseville Express TC"},
-    {"layout": "row-02", "cell_1": "·", "cell_2": "Lap counter ---------------", "cell_3": "--------------------------", "cell_4": "(2)", "cell_5": "Roseville Express TC"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Pole Vault", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Soul Air Pole Vault Club, Tri Valley Vault\n  Club"}
+    {"layout": "position", "position": "Finish Line", "slots": "(10)", "volunteers": "Dolton Simmons, Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Data Entry", "slots": "(4)", "volunteers": "Maria Castillo"},
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(8)", "volunteers": "Traevon Williams, Full Stride TC(2),"},
+    {"layout": "position", "position": "Set Up", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Deborah Sample, Renee Johnson,"},
+    {"layout": "position", "position": "Clean Up", "slots": "(20)", "volunteers": "Willie Young, Mike Hammerquist, Deborah Sample, Joanne Slaton-Camargo,"},
+    {"layout": "position", "position": "Umpire", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Community Service", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Deborah Sample"},
+    {"layout": "position", "position": "Runners", "slots": "(8)", "volunteers": "Asia Sample, Erica Whittey, Full Stride TC(2),"},
+    {"layout": "position", "position": "Long Jump", "slots": "(20)", "volunteers": "Carl Bryant, Full Stride TC(2),"},
+    {"layout": "position", "position": "High Jump", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Javelin", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Mini Javelin", "slots": "(6)", "volunteers": "Full Stride TC(1),"},
+    {"layout": "position", "position": "Wind Gauge Operators", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Awards", "slots": "(10)", "volunteers": "Full Stride TC(2), Desiree Jackson,"},
+    {"layout": "position", "position": "Turn Judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Weights & Measures", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Finishline security", "slots": "(2)", "volunteers": "Ralph Jackson,"},
+    {"layout": "position", "position": "Warm-up area security", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Shot Put", "slots": "(12)", "volunteers": "Mike Hammerquist"},
+    {"layout": "position", "position": "Discus", "slots": "(12)", "volunteers": "Mike Hammerquist"},
+    {"layout": "blank"}
   ]},
   "group-003": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Finish Line ---------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Dolton Simmons, Full Stride TC(1), Janet\n  Jackson,"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Data Entry ----------------", "cell_3": "--------------------------", "cell_4": "(4)", "cell_5": "Maria Castillo"},
-    {"layout": "row-06", "cell_1": "·", "cell_2": "Clerk of the Course -----", "cell_3": "--------------------------", "cell_4": "(8)", "cell_5": "Traevon", "cell_6": "\n  Williams, Full Stride TC(2), "}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Renee Johnson, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Announcer", "slots": "(2)", "volunteers": "Willie Young, Darrell Hampton"},
+    {"layout": "position", "position": "Starter", "slots": "(2)", "volunteers": "Bob Shor, Mike Shimansky"},
+    {"layout": "position", "position": "Finishlynx", "slots": "(2)", "volunteers": "Anthony Camargo, Debra Harvey"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Lap counters", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Hurdle Crew", "slots": "(10)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Pole Vault", "slots": "(10)", "volunteers": "Soul Air Pole Vault Club, Tri Valley Vault Club"}
   ]},
   "group-004": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Clean Up -----------------", "cell_3": "--------------------------", "cell_4": "(20)", "cell_5": "Willie Young, Mike Hammerquist, Deborah\n  Sample, Joanne Slaton-Camargo, "},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Umpire --------------------", "cell_3": "--------------------------", "cell_4": "(4)"},
-    {"layout": "row-08", "cell_1": "·", "cell_2": "Community Service", "cell_3": "----", "cell_4": "--------------------------", "cell_5": "(20)", "cell_6": "Joanne Slaton-Camargo, Deborah Sample"},
-    {"layout": "row-09", "cell_1": "·", "cell_2": "Runners", "cell_3": "------------------", "cell_4": "--------------------------", "cell_5": "(8)", "cell_6": "Asia Sample, Erica ", "cell_7": "Whittey", "cell_8": ",\n  Full Stride TC(2),"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Long Jump", "cell_3": "--------------", "cell_4": "--------------------------", "cell_5": "(20)", "cell_6": "Carl Bryant, Full Stride TC(2),"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "High Jump", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(6)"}
+    {"layout": "position", "position": "Finish Line", "slots": "(10)", "volunteers": "Dolton Simmons, Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(8)", "volunteers": "Traevon Williams, Full Stride TC(2),"},
+    {"layout": "position", "position": "Data Entry", "slots": "(4)", "volunteers": "Maria Castillo"},
+    {"layout": "position", "position": "Set Up", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Deborah Sample,"},
+    {"layout": "position", "position": "Clean Up", "slots": "(20)", "volunteers": "Willie Young, Mike Hammerquist, Deborah Sample, Joanne Slaton-Camargo,"},
+    {"layout": "position", "position": "Umpire", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Community Service", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Deborah Sample"},
+    {"layout": "position", "position": "Runners", "slots": "(8)", "volunteers": "Asia Sample, Erica Whittey, Full Stride TC(2),"},
+    {"layout": "position", "position": "Long Jump", "slots": "(20)", "volunteers": "Carl Bryant, Full Stride TC(2),"},
+    {"layout": "position", "position": "Triple Jump", "slots": "(10)", "volunteers": "Carl Bryant"},
+    {"layout": "position", "position": "High Jump", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Wind Gauge Operators", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Awards", "slots": "(10)", "volunteers": "Full Stride TC(2), Desiree Jackson,"},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Shot Put", "slots": "(12)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Discus", "slots": "(12)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Turn Judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Weights & Measures", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Warm up area security", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Finishline security", "slots": "(2)", "volunteers": "Ralph Jackson,"}
   ]},
   "group-005": {"rows": [
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Mini Javelin", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(6)", "cell_6": "Full Stride TC(1),"},
-    {"layout": "row-12", "cell_1": "·", "cell_2": "Wind Gauge Operators", "cell_3": "--------------------------", "cell_4": "(3)"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Awards", "cell_3": "-------------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Full Stride TC(2), Desiree Jackson,"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Turn Judges", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(3)"},
-    {"layout": "row-13", "cell_1": "·", "cell_2": "Weights & Measures", "cell_3": "---", "cell_4": "--------------------------", "cell_5": "(2)"},
-    {"layout": "row-14", "cell_1": "·", "cell_2": "Finishline", "cell_3": "\n  security ------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Ralph Jackson,"},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Warm-up area security", "cell_3": "--------------------------", "cell_4": "(4)"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Bathrooms", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(6)"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Shot Put ------------------", "cell_3": "--------------------------", "cell_4": "(12)", "cell_5": "Mike Hammerquist"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Discus ---------------------", "cell_3": "--------------------------", "cell_4": "(12)", "cell_5": "Mike Hammerquist"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Data Entry", "slots": "(2)", "volunteers": "Anthony Camargo, Mario Camargo"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Long Jump", "slots": "(5)", "volunteers": "Anthony Camargo, Joanne Slaton-Camargo, Mike Shimansky, Mario Camargo"},
+    {"layout": "position", "position": "Set Up", "slots": "(10)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Anthony Camargo, Mario Camargo, Brad Morisoli"},
+    {"layout": "position", "position": "Clean Up", "slots": "(10)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Anthony Camargo, Mario Camargo, Brad Morisoli"}
   ]},
   "group-006": {"rows": [
-    {"layout": "row-15", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "-----------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Renee Johnson, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Announcer", "slots": "(2)", "volunteers": "Willie Young, Darrell Hampton"},
+    {"layout": "position", "position": "Starter", "slots": "(2)", "volunteers": "Bob Shor, Dick Iwamiya"},
+    {"layout": "position", "position": "Finishlynx", "slots": "(2)", "volunteers": "Anthony Camargo, Debra Harvey"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Pre-meet packaging", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Lap Counters", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Hurdle Crew", "slots": "(10)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Pole Vault", "slots": "(10)", "volunteers": "Soul Air Pole Vault Club, Tri Valley Vault Club"}
   ]},
   "group-007": {"rows": [
-    {"layout": "row-15", "cell_1": "·", "cell_2": "Announcer", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Willie Young, Darrell Hampton"}
+    {"layout": "position", "position": "Finish Line", "slots": "(10)", "volunteers": "Dolton Simmons, Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(8)", "volunteers": "Full Stride TC(2), Traevon Williams,"},
+    {"layout": "position", "position": "Data Entry", "slots": "(4)", "volunteers": "Maria Castillo"},
+    {"layout": "position", "position": "Set Up", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Brad Morisoli, Tri Valley Vault Club"},
+    {"layout": "position", "position": "Clean Up", "slots": "(20)", "volunteers": "Willie Young, Mike Hammerquist, Deborah Sample, Joanne Slaton-Camargo, Brad Morisoli, Tri Valley Vault Club"},
+    {"layout": "position", "position": "Umpire", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Community Service", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Brad Morisoli"},
+    {"layout": "position", "position": "Runners", "slots": "(8)", "volunteers": "Asia Sample, Erica Whittey, Full Stride TC(2),"},
+    {"layout": "position", "position": "Long Jump", "slots": "(20)", "volunteers": "Carl Bryant, Full Stride TC(2),"},
+    {"layout": "position", "position": "High Jump", "slots": "(6)", "volunteers": "Bruce Colman, Margaret Sheehan"},
+    {"layout": "position", "position": "Javelin", "slots": "(6)", "volunteers": "Bob Thompson,"},
+    {"layout": "position", "position": "Mini Javelin", "slots": "(6)", "volunteers": "Full Stride TC(1),"},
+    {"layout": "position", "position": "Racewalk Officials", "slots": "(3)", "volunteers": "Charlie Sheppard,"},
+    {"layout": "position", "position": "Wind Gauge Operators", "slots": "(2)", "volunteers": "Greg Newman"},
+    {"layout": "position", "position": "Awards", "slots": "(10)", "volunteers": "Full Stride TC(2), Desiree Jackson,"},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Shot Put", "slots": "(12)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Discus", "slots": "(12)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Turn Judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Weights & Measures", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Finishline security", "slots": "(2)", "volunteers": "Ralph Jackson,"},
+    {"layout": "position", "position": "Warm-up area security", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Marshal", "slots": "(2)", "volunteers": "Deborah Sample"}
   ]},
   "group-008": {"rows": [
-    {"layout": "row-15", "cell_1": "·", "cell_2": "Membership", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(1)", "cell_6": "Tony Williams"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Debra Harvey, Deborah Sample"},
+    {"layout": "position", "position": "Announcer", "slots": "(2)", "volunteers": "Willie Young, Darrell Hampton"},
+    {"layout": "position", "position": "Starter", "slots": "(1)", "volunteers": "Bob Shor, Dick Iwamiya"},
+    {"layout": "position", "position": "Finishlynx", "slots": "(2)", "volunteers": "Anthony Camargo, Debra Harvey"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Lap counters", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Hurdle Crew", "slots": "(10)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Pole Vault", "slots": "(10)", "volunteers": "Soul Air Pole Vault Club, Tri Valley Vault Club"}
   ]},
   "group-009": {"rows": [
-    {"layout": "row-15", "cell_1": "·", "cell_2": "Hurdle Crew", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Roseville Express TC"}
+    {"layout": "position", "position": "Finish Line", "slots": "(10)", "volunteers": "Dolton Simmons, Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(8)", "volunteers": "Full Stride TC(2), Traevon Williams,"},
+    {"layout": "position", "position": "Set Up", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Brad Morisoli, Anthony Camargo, Tri Valley Vault Club,"},
+    {"layout": "position", "position": "Clean Up", "slots": "(20)", "volunteers": "Willie Young, Mike Hammerquist, Deborah Sample, Brad Morisoli, Mario Camargo, Tri Valley Vault Club"},
+    {"layout": "position", "position": "Umpire", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Marshal", "slots": "(2)", "volunteers": "Deborah Sample"},
+    {"layout": "position", "position": "Community Service", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Brad Morisoli"},
+    {"layout": "position", "position": "Runners", "slots": "(8)", "volunteers": "Asia Sample, Erica Whittey, Full Stride TC(2),"},
+    {"layout": "position", "position": "Long Jump", "slots": "(20)", "volunteers": "Carl Bryant, Full Stride TC(2),"},
+    {"layout": "position", "position": "Triple Jump", "slots": "(10)", "volunteers": "Carl Bryant, Full Stride TC(2),"},
+    {"layout": "position", "position": "High Jump", "slots": "(6)", "volunteers": "Bruce Colman, Margaret Sheehan"},
+    {"layout": "position", "position": "Wind Gauge Operators", "slots": "(3)", "volunteers": "Greg Newman"},
+    {"layout": "position", "position": "Awards", "slots": "(10)", "volunteers": "Full Stride TC(2), Desiree Jackson,"},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Shot Put", "slots": "(12)", "volunteers": "Mike Hammerquist, Bob Thompson,"},
+    {"layout": "position", "position": "Discus", "slots": "(12)", "volunteers": "Mike Hammerquist, Bob Thompson,"},
+    {"layout": "position", "position": "Turn Judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Weights & Measures", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Finishline security", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Warm-up area security", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Finish Line Security", "slots": "", "volunteers": "Ralph Jackson,"}
   ]},
   "group-010": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Finish Line ---------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Dolton Simmons, Full Stride TC(1), Janet\n  Jackson,"},
-    {"layout": "row-06", "cell_1": "·", "cell_2": "Clerk of the Course -----", "cell_3": "--------------------------", "cell_4": "(8)", "cell_5": "Traevon", "cell_6": "\n  Williams, Full Stride TC(2),"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Data Entry ----------------", "cell_3": "--------------------------", "cell_4": "(4)", "cell_5": "Maria Castillo"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Cliff Scott, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Announcer", "slots": "(1)", "volunteers": "Cliff Scott"},
+    {"layout": "position", "position": "Starter", "slots": "(1)", "volunteers": "Bob Shor"},
+    {"layout": "position", "position": "Data Entry", "slots": "(2)", "volunteers": "Anthony Camargo, Mario Camargo"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Finish Lynx", "slots": "(2)", "volunteers": "Anthony Camargo, Mario Camargo"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Traevon Williams"}
   ]},
   "group-011": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Clean Up -----------------", "cell_3": "--------------------------", "cell_4": "(20)", "cell_5": "Willie Young, Mike Hammerquist, Deborah\n  Sample, Joanne Slaton-Camargo, "},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Umpire --------------------", "cell_3": "--------------------------", "cell_4": "(4)"},
-    {"layout": "row-08", "cell_1": "·", "cell_2": "Community Service", "cell_3": "----", "cell_4": "--------------------------", "cell_5": "(20)", "cell_6": "Joanne Slaton-Camargo, Deborah Sample"},
-    {"layout": "row-09", "cell_1": "·", "cell_2": "Runners", "cell_3": "------------------", "cell_4": "--------------------------", "cell_5": "(8)", "cell_6": "Asia Sample, Erica ", "cell_7": "Whittey", "cell_8": ",\n  Full Stride TC(2),"}
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(6)", "volunteers": "Full Stride TC(2), Traevon William"},
+    {"layout": "position", "position": "Finish Line", "slots": "(8)", "volunteers": "Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Set Up", "slots": "(10)", "volunteers": "Deborah Sample, Tamisha Mouton, Joanne Slaton-Camargo,"},
+    {"layout": "position", "position": "Data Entry", "slots": "(2)", "volunteers": "Mario Camargo"},
+    {"layout": "position", "position": "Clean Up", "slots": "(15)", "volunteers": "Willie Young, Mike Hammerquist, Deborah Sample, Joanne Slaton-Camargo, Full Stride TC,"},
+    {"layout": "position", "position": "Runners", "slots": "(6)", "volunteers": "Asia Sample, Erica Whittey, Full Stride TC(3),"},
+    {"layout": "position", "position": "Shot Put", "slots": "(5)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Long Jump", "slots": "(5)", "volunteers": "Carl Bryant,"},
+    {"layout": "position", "position": "Mini Javelin", "slots": "(5)", "volunteers": "Mike Hammerquist"},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Turn judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Awards", "slots": "(4)", "volunteers": "Full Stride TC(1), Desiree Jackson,"}
   ]},
   "group-012": {"rows": [
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Triple Jump", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Carl Bryant"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "High Jump", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(6)"},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Wind Gauge Operators -", "cell_3": "--------------------------", "cell_4": "(3)"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Awards", "cell_3": "-------------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Full Stride TC(2), Desiree Jackson,"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Bathrooms", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(6)"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Shot Put", "cell_3": "------------------", "cell_4": "--------------------------", "cell_5": "(12)", "cell_6": "Mike Hammerquist, "},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Discus", "cell_3": "--------------------", "cell_4": "--------------------------", "cell_5": "(12)", "cell_6": "Mike Hammerquist, "},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Turn Judges", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(3)"},
-    {"layout": "row-13", "cell_1": "·", "cell_2": "Weights & Measures", "cell_3": "---", "cell_4": "--------------------------", "cell_5": "(2)"},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Warm up area security -", "cell_3": "--------------------------", "cell_4": "(4)"},
-    {"layout": "row-14", "cell_1": "·", "cell_2": "Finishline", "cell_3": "\n  security ------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Ralph Jackson,"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Hammerthrow", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Long Jump", "slots": "(10)", "volunteers": "Anthony Camargo, Mario Camargo, Joanne Slaton-Camargo, Full Stride TC(1),"},
+    {"layout": "position", "position": "Set Up", "slots": "(5)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Anthony Camargo, Mario Camargo"},
+    {"layout": "position", "position": "Clean Up", "slots": "(10)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist, Anthony Camargo, Mario Camargo"}
   ]},
   "group-013": {"rows": [
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "------------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist"},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Data Entry ----------------", "cell_3": "--------------------------", "cell_4": "(2)", "cell_5": "Anthony Camargo, Mario Camargo "},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Registration ---------------", "cell_3": "--------------------------", "cell_4": "(2)", "cell_5": "Joanne Slaton-Camargo"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Membership", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(1)", "cell_6": "Tony Williams"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Data Entry, Registration", "slots": "(2)", "volunteers": "Anthony Camargo, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Announcer", "slots": "(2)", "volunteers": "Willie Young, Darrell Hampton"},
+    {"layout": "position", "position": "Starter", "slots": "(1)", "volunteers": "Bob Shor, Dick Iwamiya"},
+    {"layout": "position", "position": "Finishlynx", "slots": "(2)", "volunteers": "Anthony Camargo, Debra Harvey"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Pre-meet packaging", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Lap counters", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Hurdle Crew", "slots": "(10)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Referee", "slots": "", "volunteers": "Jerry Colman"},
+    {"layout": "position", "position": "Pole Vault", "slots": "(10)", "volunteers": "Soul Air Pole Vault Club, Tri Valley Vault Club"}
   ]},
   "group-014": {"rows": [
-    {"layout": "row-18", "cell_1": "·", "cell_2": "Set Up ---------------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Joanne Slaton-Camargo, Mike Hammerquist,\n  Anthony Camargo, Mario Camargo, Brad ", "cell_6": "Morisoli"},
-    {"layout": "row-18", "cell_1": "·", "cell_2": "Clean Up ------------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Joanne Slaton-Camargo, Mike Hammerquist,\n  Anthony Camargo, Mario Camargo, Brad ", "cell_6": "Morisoli"}
+    {"layout": "position", "position": "Finish Line", "slots": "(10)", "volunteers": "Dolton Simmons, Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Data Entry", "slots": "(4)", "volunteers": "Maria Castillo"},
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(8)", "volunteers": ""},
+    {"layout": "position", "position": "Set Up", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist,"},
+    {"layout": "position", "position": "Clean Up", "slots": "(20)", "volunteers": "Willie Young, Mike Hammerquist, Joanne Slaton-Camargo, Deborah Sample,"},
+    {"layout": "position", "position": "Umpire", "slots": "(4)", "volunteers": "Nancy Connors,"},
+    {"layout": "position", "position": "Community Service", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Runners", "slots": "(8)", "volunteers": "Asia Sample, Erica Whittey, Full Stride TC(1)"},
+    {"layout": "position", "position": "Long Jump", "slots": "(20)", "volunteers": "Full Stride TC(1), Carl Bryant, Dick Connors, Allan Smith,"},
+    {"layout": "position", "position": "High Jump", "slots": "(6)", "volunteers": "Bruce Colman, Margaret Sheehan"},
+    {"layout": "position", "position": "Javelin", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Mini Javelin", "slots": "(6)", "volunteers": "Full Stride TC(1)"},
+    {"layout": "position", "position": "Racewalk Officials", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Marshal", "slots": "(2)", "volunteers": "Deborah Sample"},
+    {"layout": "position", "position": "Wind Gauge Operators", "slots": "(3)", "volunteers": "Greg Newman"},
+    {"layout": "position", "position": "Awards", "slots": "(10)", "volunteers": "Frank Slaton, Sandy Slaton, Desiree Jackson"},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Shot Put", "slots": "(10)", "volunteers": "Mike Hammerquist"},
+    {"layout": "position", "position": "Discus", "slots": "(10)", "volunteers": "Mike Hammerquist"},
+    {"layout": "position", "position": "Turn Judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Weights & Measures", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Warm-up area security", "slots": "(4)", "volunteers": ""},
+    {"layout": "position", "position": "Finish line security", "slots": "(2)", "volunteers": "Ralph Jackson,"}
   ]},
   "group-015": {"rows": [
-    {"layout": "row-19", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "------------", "cell_4": "---------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist"},
-    {"layout": "row-19", "cell_1": "·", "cell_2": "Registration", "cell_3": "--------------", "cell_4": "---------------------", "cell_5": "(2)", "cell_6": "Renee Johnson, Joanne Slaton-Camargo"},
-    {"layout": "row-19", "cell_1": "·", "cell_2": "Announcer", "cell_3": "---------------", "cell_4": "---------------------", "cell_5": "(2)", "cell_6": "Willie Young, Darrell Hampton"}
+    {"layout": "position", "position": "Meet Director", "slots": "(2)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist"},
+    {"layout": "position", "position": "Registration", "slots": "(2)", "volunteers": "Anthony Camargo, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Announcer", "slots": "(2)", "volunteers": "Willie Young, Darrell Hampton"},
+    {"layout": "position", "position": "Starter", "slots": "(2)", "volunteers": "Bob Shor, Dick Iwamiya"},
+    {"layout": "position", "position": "Finishlynx", "slots": "(2)", "volunteers": "Anthony Camargo, Debra Harvey"},
+    {"layout": "position", "position": "Membership", "slots": "(1)", "volunteers": "Tony Williams"},
+    {"layout": "position", "position": "Lap counter", "slots": "", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Hurdle Crew", "slots": "(10)", "volunteers": "Roseville Express TC"},
+    {"layout": "position", "position": "Pole Vault", "slots": "(10)", "volunteers": "Soul Air Pole Vault Club, Tri Valley Vault Club"},
+    {"layout": "position", "position": "Referee", "slots": "", "volunteers": "Jerry Colman"}
   ]},
   "group-016": {"rows": [
-    {"layout": "row-19", "cell_1": "·", "cell_2": "Membership", "cell_3": "-------------", "cell_4": "---------------------", "cell_5": "(1)", "cell_6": "Tony Williams"},
-    {"layout": "row-20", "cell_1": "·", "cell_2": "Pre-meet packaging -----", "cell_3": "---------------------", "cell_4": "Roseville Express TC"},
-    {"layout": "row-20", "cell_1": "·", "cell_2": "Lap Counters ------------- ", "cell_3": "---------------------", "cell_4": "Roseville Express TC"},
-    {"layout": "row-19", "cell_1": "·", "cell_2": "Hurdle Crew", "cell_3": "-------------", "cell_4": "---------------------", "cell_5": "(10)", "cell_6": "Roseville Express TC"},
-    {"layout": "row-19", "cell_1": "·", "cell_2": "Pole Vault", "cell_3": "----------------", "cell_4": "---------------------", "cell_5": "(10)", "cell_6": "Soul Air Pole Vault Club, Tri Valley Vault\n  Club"}
-  ]},
-  "group-017": {"rows": [
-    {"layout": "row-21", "cell_1": "·", "cell_2": "Finish Line ---------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Dolton Simmons, Full Stride TC(1), Janet\n  Jackson,"},
-    {"layout": "row-22", "cell_1": "·", "cell_2": "Clerk of the Course ------", "cell_3": "--------------------------", "cell_4": "(8)", "cell_5": "Full Stride TC(2), ", "cell_6": "Traevon", "cell_7": "\n  Williams,"},
-    {"layout": "row-21", "cell_1": "·", "cell_2": "Data Entry ----------------", "cell_3": "--------------------------", "cell_4": "(4)", "cell_5": "Maria Castillo"}
-  ]},
-  "group-018": {"rows": [
-    {"layout": "row-22", "cell_1": "·", "cell_2": "Clean Up ------------------", "cell_3": "--------------------------", "cell_4": "(20)", "cell_5": "Willie Young, Mike Hammerquist, Deborah\n  Sample, Joanne Slaton-Camargo, Brad ", "cell_6": "Morisoli", "cell_7": ", Tri\n  Valley Vault Club"},
-    {"layout": "row-23", "cell_1": "·", "cell_2": "Umpire --------------------", "cell_3": "--------------------------", "cell_4": "(4)"}
-  ]},
-  "group-019": {"rows": [
-    {"layout": "row-24", "cell_1": "·", "cell_2": "Runners", "cell_3": "------------------", "cell_4": "--------------------------", "cell_5": "(8)", "cell_6": "Asia Sample, Erica ", "cell_7": "Whittey", "cell_8": ",\n  Full Stride TC(2),"},
-    {"layout": "row-25", "cell_1": "·", "cell_2": "Long Jump", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(20)", "cell_6": "Carl Bryant, Full Stride TC(2),"},
-    {"layout": "row-24", "cell_1": "·", "cell_2": "High Jump", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(6)", "cell_6": "Bruce ", "cell_7": "Colman", "cell_8": ",\n  Margaret Sheehan"},
-    {"layout": "row-25", "cell_1": "·", "cell_2": "Javelin", "cell_3": "--------------------", "cell_4": "--------------------------", "cell_5": "(6)", "cell_6": "Bob Thompson, "},
-    {"layout": "row-25", "cell_1": "·", "cell_2": "Mini Javelin", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(6)", "cell_6": "Full Stride TC(1),"}
-  ]},
-  "group-020": {"rows": [
-    {"layout": "row-25", "cell_1": "·", "cell_2": "Awards", "cell_3": "-------------------", "cell_4": "--------------------------", "cell_5": "(10)", "cell_6": "Full Stride TC(2), Desiree Jackson,"},
-    {"layout": "row-26", "cell_1": "·", "cell_2": "Bathrooms", "cell_3": "---------------", "cell_4": "--------------------------", "cell_5": "(6)"},
-    {"layout": "row-25", "cell_1": "·", "cell_2": "Shot Put", "cell_3": "------------------", "cell_4": "--------------------------", "cell_5": "(12)", "cell_6": "Mike Hammerquist, "},
-    {"layout": "row-25", "cell_1": "·", "cell_2": "Discus", "cell_3": "--------------------", "cell_4": "--------------------------", "cell_5": "(12)", "cell_6": "Mike Hammerquist, "},
-    {"layout": "row-26", "cell_1": "·", "cell_2": "Turn Judges", "cell_3": "--------------", "cell_4": "--------------------------", "cell_5": "(3)"}
-  ]},
-  "group-021": {"rows": [
-    {"layout": "row-23", "cell_1": "·", "cell_2": "Warm-up area security --", "cell_3": "--------------------------", "cell_4": "(4)"},
-    {"layout": "row-21", "cell_1": "·", "cell_2": "Marshal -------------------", "cell_3": "--------------------------", "cell_4": "(2)", "cell_5": "Deborah Sample"}
-  ]},
-  "group-022": {"rows": [
-    {"layout": "row-02", "cell_1": "·", "cell_2": "Meet Director --------", "cell_3": "--------------------", "cell_4": "(2)", "cell_5": "Joanne Slaton-Camargo, Mike Hammerquist"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Registration", "cell_3": "---------", "cell_4": "--------------------", "cell_5": "(2)", "cell_6": "Debra Harvey, Deborah Sample"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Announcer", "cell_3": "-----------", "cell_4": "--------------------", "cell_5": "(2)", "cell_6": "Willie Young, Darrell Hampton"}
-  ]},
-  "group-023": {"rows": [
-    {"layout": "row-03", "cell_1": "·", "cell_2": "Finishlynx", "cell_3": "-----------", "cell_4": "--------------------", "cell_5": "(2)", "cell_6": "Anthony Camargo, Debra Harvey"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Membership", "cell_3": "--------", "cell_4": "--------------------", "cell_5": "(1)", "cell_6": "Tony Williams"},
-    {"layout": "row-04", "cell_1": "·", "cell_2": "Lap counters ---------", "cell_3": "--------------------", "cell_4": "Roseville Express TC"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Hurdle Crew", "cell_3": "--------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Roseville Express TC"},
-    {"layout": "row-01", "cell_1": "·", "cell_2": "Pole Vault", "cell_3": "-----------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Soul Air Pole Vault Club, Tri Valley Vault\n  Club"}
-  ]},
-  "group-024": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Finish Line -----------", "cell_3": "--------------------", "cell_4": "(10)", "cell_5": "Dolton Simmons, Full Stride TC(1), Janet\n  Jackson,"}
-  ]},
-  "group-025": {"rows": [
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Umpire ---------------", "cell_3": "--------------------", "cell_4": "(4)"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Marshal", "cell_3": "--------------", "cell_4": "--------------------", "cell_5": "(2)", "cell_6": "Deborah Sample"}
-  ]},
-  "group-026": {"rows": [
-    {"layout": "row-09", "cell_1": "·", "cell_2": "Runners", "cell_3": "--------------", "cell_4": "--------------------", "cell_5": "(8)", "cell_6": "Asia Sample, Erica ", "cell_7": "Whittey", "cell_8": ",\n  Full Stride TC(2),"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Long Jump", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(20)", "cell_6": "Carl Bryant, Full Stride TC(2), "},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Triple Jump", "cell_3": "---------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Carl Bryant, Full Stride TC(2), "},
-    {"layout": "row-09", "cell_1": "·", "cell_2": "High Jump", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(6)", "cell_6": "Bruce ", "cell_7": "Colman", "cell_8": ",\n  Margaret Sheehan"}
-  ]},
-  "group-027": {"rows": [
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Awards", "cell_3": "--------------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Full Stride TC(2), Desiree Jackson,"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Bathrooms", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(6)"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Shot Put", "cell_3": "-------------", "cell_4": "--------------------", "cell_5": "(12)", "cell_6": "Mike Hammerquist, Bob Thompson, "},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Discus", "cell_3": "---------------", "cell_4": "--------------------", "cell_5": "(12)", "cell_6": "Mike Hammerquist, Bob Thompson,"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Turn Judges", "cell_3": "--------", "cell_4": "--------------------", "cell_5": "(3)"},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Weights & Measures ", "cell_3": "--------------------", "cell_4": "(2)"}
-  ]},
-  "group-028": {"rows": [
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Warm-up area security ", "cell_3": "--------------------", "cell_4": "(4)"}
-  ]},
-  "group-029": {"rows": [
-    {"layout": "row-27", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "--------", "cell_4": "---------------------", "cell_5": "(2)", "cell_6": "Cliff Scott, Joanne Slaton-Camargo"},
-    {"layout": "row-27", "cell_1": "·", "cell_2": "Announcer", "cell_3": "-----------", "cell_4": "---------------------", "cell_5": "(1)", "cell_6": "Cliff Scott"},
-    {"layout": "row-28", "cell_1": "·", "cell_2": "Starter", "cell_3": "---------------", "cell_4": "---------------------", "cell_5": "(1)", "cell_6": "Bob Shor"},
-    {"layout": "row-27", "cell_1": "·", "cell_2": "Data Entry", "cell_3": "-----------", "cell_4": "---------------------", "cell_5": "(2)", "cell_6": "Anthony Camargo, Mario Camargo"},
-    {"layout": "row-27", "cell_1": "·", "cell_2": "Membership", "cell_3": "---------", "cell_4": "---------------------", "cell_5": "(1)", "cell_6": "Tony Williams"},
-    {"layout": "row-29", "cell_1": "·", "cell_2": "Finish Lynx -----------", "cell_3": "---------------------", "cell_4": "(2)", "cell_5": "Anthony Camargo, Mario Camargo"}
-  ]},
-  "group-030": {"rows": [
-    {"layout": "row-29", "cell_1": "·", "cell_2": "Finish Line -----------", "cell_3": "--------------------", "cell_4": "(8)", "cell_5": "Full Stride TC(1), Janet Jackson, "}
-  ]},
-  "group-031": {"rows": [
-    {"layout": "row-29", "cell_1": "·", "cell_2": "Data Entry -----------", "cell_3": "--------------------", "cell_4": "(2)", "cell_5": "Mario Camargo"},
-    {"layout": "row-29", "cell_1": "·", "cell_2": "Clean Up -------------", "cell_3": "--------------------", "cell_4": "(15)", "cell_5": "Willie Young, Mike Hammerquist, Deborah\n  Sample, Joanne Slaton-Camargo, Full Stride TC, "}
-  ]},
-  "group-032": {"rows": [
-    {"layout": "row-29", "cell_1": "·", "cell_2": "Shot Put -------------- ", "cell_3": "--------------------", "cell_4": "(5)", "cell_5": "Mike Hammerquist,"}
-  ]},
-  "group-033": {"rows": [
-    {"layout": "row-29", "cell_1": "·", "cell_2": "Mini Javelin ---------", "cell_3": "--------------------", "cell_4": "(5)", "cell_5": "Mike Hammerquist"}
-  ]},
-  "group-034": {"rows": [
-    {"layout": "row-28", "cell_1": "·", "cell_2": "Awards", "cell_3": "-------------", "cell_4": "--------------------", "cell_5": "(4)", "cell_6": "Full Stride TC(1), Desiree Jackson,"}
-  ]},
-  "group-035": {"rows": [
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "------------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Registration", "cell_3": "--------------", "cell_4": "--------------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Membership", "cell_3": "-------------", "cell_4": "--------------------------", "cell_5": "(1)", "cell_6": "Tony Williams"},
-    {"layout": "row-30", "cell_1": "·", "cell_2": "Hammerthrow -----------", "cell_3": "--------------------------", "cell_4": "(4)"},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Long Jump ---------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Anthony Camargo, Mario Camargo, Joanne\n  Slaton-Camargo, Full Stride TC(1), "},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Set Up ---------------------", "cell_3": "--------------------------", "cell_4": "(5)", "cell_5": "Joanne Slaton-Camargo, Mike Hammerquist,\n  Anthony Camargo, Mario Camargo"},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Clean Up ------------------", "cell_3": "--------------------------", "cell_4": "(10)", "cell_5": "Joanne Slaton-Camargo, Mike Hammerquist,\n  Anthony Camargo, Mario Camargo"}
-  ]},
-  "group-036": {"rows": [
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Meet Director ------", "cell_3": "---------------------", "cell_4": "(2)", "cell_5": "Joanne Slaton-Camargo, Mike Hammerquist"}
-  ]},
-  "group-037": {"rows": [
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Announcer", "cell_3": "--------", "cell_4": "--------------------", "cell_5": "(2)", "cell_6": "Willie Young, Darrell Hampton"}
-  ]},
-  "group-038": {"rows": [
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Membership", "cell_3": "-------", "cell_4": "--------------------", "cell_5": "(1)", "cell_6": "Tony Williams"},
-    {"layout": "row-31", "cell_1": "·", "cell_2": "Pre-meet packaging ", "cell_3": "--------------------", "cell_4": "Roseville Express TC"},
-    {"layout": "row-31", "cell_1": "·", "cell_2": "Lap counters -------", "cell_3": "--------------------", "cell_4": "Roseville Express TC"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Hurdle Crew", "cell_3": "------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Roseville Express TC"}
-  ]},
-  "group-039": {"rows": [
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Pole Vault", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Soul Air Pole Vault Club, Tri Valley Vault\n  Club"}
-  ]},
-  "group-040": {"rows": [
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Finish Line ---------", "cell_3": "---------------------", "cell_4": "(10)", "cell_5": "Dolton Simmons, Full Stride TC(1), Janet\n  Jackson,"},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Data Entry ----------", "cell_3": "--------------------", "cell_4": "(4)", "cell_5": "Maria Castillo"},
-    {"layout": "row-30", "cell_1": "·", "cell_2": "Clerk of the Course ", "cell_3": "--------------------", "cell_4": "(8)"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Set Up", "cell_3": "--------------", "cell_4": "--------------------", "cell_5": "(20)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist, "}
-  ]},
-  "group-041": {"rows": [
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Umpire -------------", "cell_3": "--------------------", "cell_4": "(4)", "cell_5": "Nancy Connors,"},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Community Service -", "cell_3": "--------------------", "cell_4": "(20)", "cell_5": "Joanne Slaton-Camargo"},
-    {"layout": "row-32", "cell_1": "·", "cell_2": "Runners", "cell_3": "--------------", "cell_4": "--------------------", "cell_5": "(8)", "cell_6": "Asia Sample, Erica ", "cell_7": "Whittey", "cell_8": ",\n  Full Stride TC(1)"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Long Jump", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(20)", "cell_6": "Full Stride TC(1), Carl Bryant, Dick Connors,\n  Allan Smith, "},
-    {"layout": "row-32", "cell_1": "·", "cell_2": "High Jump", "cell_3": "-----------", "cell_4": "--------------------", "cell_5": "(6)", "cell_6": "Bruce ", "cell_7": "Colman", "cell_8": ",\n  Margaret Sheehan"},
-    {"layout": "row-33", "cell_1": "·", "cell_2": "Javelin", "cell_3": "---------------", "cell_4": "--------------------", "cell_5": "(6)"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Mini Javelin", "cell_3": "--------", "cell_4": "--------------------", "cell_5": "(6)", "cell_6": "Full Stride TC(1)"}
-  ]},
-  "group-042": {"rows": [
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Marshal --------------", "cell_3": "--------------------", "cell_4": "(2)", "cell_5": "Deborah Sample"}
-  ]},
-  "group-043": {"rows": [
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Awards", "cell_3": "--------------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Frank Slaton, Sandy Slaton, Desiree Jackson"},
-    {"layout": "row-33", "cell_1": "·", "cell_2": "Bathrooms", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(6)"},
-    {"layout": "row-16", "cell_1": "·", "cell_2": "Shot Put", "cell_3": "-------------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Mike Hammerquist "},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Discus ----------------", "cell_3": "--------------------", "cell_4": "(10)", "cell_5": "Mike Hammerquist"},
-    {"layout": "row-33", "cell_1": "·", "cell_2": "Turn Judges", "cell_3": "---------", "cell_4": "--------------------", "cell_5": "(3)"},
-    {"layout": "row-30", "cell_1": "·", "cell_2": "Weights & Measures ", "cell_3": "--------------------", "cell_4": "(2)"},
-    {"layout": "row-30", "cell_1": "·", "cell_2": "Warm-up area security ", "cell_3": "--------------------", "cell_4": "(4)"},
-    {"layout": "row-17", "cell_1": "·", "cell_2": "Finish line security --", "cell_3": "--------------------", "cell_4": "(2)", "cell_5": "Ralph Jackson, "}
-  ]},
-  "group-044": {"rows": [
-    {"layout": "row-34", "cell_1": "·", "cell_2": "Meet Director", "cell_3": "------", "cell_4": "-------------------", "cell_5": "(2)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist"},
-    {"layout": "row-34", "cell_1": "·", "cell_2": "Registration", "cell_3": "--------", "cell_4": "-------------------", "cell_5": "(2)", "cell_6": "Anthony Camargo, Joanne Slaton-Camargo"},
-    {"layout": "row-34", "cell_1": "·", "cell_2": "Announcer", "cell_3": "---------", "cell_4": "-------------------", "cell_5": "(2)", "cell_6": "Willie Young, Darrell Hampton"}
-  ]},
-  "group-045": {"rows": [
-    {"layout": "row-35", "cell_1": "·", "cell_2": "Membership---------", "cell_3": "-------------------", "cell_4": "(1)", "cell_5": "Tony Williams"}
-  ]},
-  "group-046": {"rows": [
-    {"layout": "row-35", "cell_1": "·", "cell_2": "Hurdle Crew --------", "cell_3": "-------------------", "cell_4": "(10)", "cell_5": "Roseville Express TC"},
-    {"layout": "row-34", "cell_1": "·", "cell_2": "Pole Vault", "cell_3": "---------", "cell_4": "-------------------", "cell_5": "(10)", "cell_6": "Soul Air Pole Vault Club, Tri Valley Vault\n  Club"}
-  ]},
-  "group-047": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Finish Line ----------", "cell_3": "-------------------", "cell_4": "(10)", "cell_5": "Dolton Simmons, Full Stride TC(1), Janet\n  Jackson,"},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Clerk of the Course-", "cell_3": "-------------------", "cell_4": "(8)"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Data Entry -----------", "cell_3": "-------------------", "cell_4": "(4)", "cell_5": "Maria Castillo"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Set Up", "cell_3": "---------------", "cell_4": "-------------------", "cell_5": "(20)", "cell_6": "Joanne Slaton-Camargo, Mike Hammerquist, "}
-  ]},
-  "group-048": {"rows": [
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Umpire ---------------", "cell_3": "--------------------", "cell_4": "(4)", "cell_5": "Nancy Connors, "},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Marshal", "cell_3": "-------------", "cell_4": "--------------------", "cell_5": "(2)", "cell_6": "Deborah Sample"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Community Service", "cell_3": "--------------------", "cell_4": "(20)", "cell_5": "Joanne Slaton-Camargo"},
-    {"layout": "row-09", "cell_1": "·", "cell_2": "Runners", "cell_3": "-------------", "cell_4": "--------------------", "cell_5": "(8)", "cell_6": "Asia Sample, Erica ", "cell_7": "Whittey", "cell_8": ","},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Long Jump", "cell_3": "---------", "cell_4": "--------------------", "cell_5": "(20)", "cell_6": "Carl Bryant, Dick Connors, Allan Smith,"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Triple Jump", "cell_3": "--------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Carl Bryant, Dick Connors, Allan Smith,"},
-    {"layout": "row-09", "cell_1": "·", "cell_2": "High Jump", "cell_3": "----------", "cell_4": "--------------------", "cell_5": "(6)", "cell_6": "Bruce ", "cell_7": "Colman", "cell_8": ",\n  Margaret Sheehan"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Wind Gauge Operators ", "cell_3": "--------------------", "cell_4": "(3)", "cell_5": "Greg Newman"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Awards", "cell_3": "--------------", "cell_4": "---------------------", "cell_5": "(10)", "cell_6": "Frank Slaton, Sandy Slaton, Desiree Jackson,"},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Bathrooms", "cell_3": "----------", "cell_4": "---------------------", "cell_5": "(6)"},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Shot Put", "cell_3": "-------------", "cell_4": "--------------------", "cell_5": "(10)", "cell_6": "Mike Hammerquist, "},
-    {"layout": "row-10", "cell_1": "·", "cell_2": "Discus", "cell_3": "---------------", "cell_4": "---------------------", "cell_5": "(10)", "cell_6": "Mike Hammerquist, "},
-    {"layout": "row-11", "cell_1": "·", "cell_2": "Turn Judges", "cell_3": "---------", "cell_4": "---------------------", "cell_5": "(3)"},
-    {"layout": "row-12", "cell_1": "·", "cell_2": "Weights & Measures", "cell_3": "---------------------", "cell_4": "(2)"},
-    {"layout": "row-07", "cell_1": "·", "cell_2": "Warm-up area security", "cell_3": "--------------------", "cell_4": "(2)"},
-    {"layout": "row-05", "cell_1": "·", "cell_2": "Finish line security --", "cell_3": "--------------------", "cell_4": "(2)", "cell_5": "Ralph Jackson,"}
+    {"layout": "position", "position": "Finish Line", "slots": "(10)", "volunteers": "Dolton Simmons, Full Stride TC(1), Janet Jackson,"},
+    {"layout": "position", "position": "Clerk of the Course", "slots": "(8)", "volunteers": ""},
+    {"layout": "position", "position": "Data Entry", "slots": "(4)", "volunteers": "Maria Castillo"},
+    {"layout": "position", "position": "Set Up", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo, Mike Hammerquist,"},
+    {"layout": "position", "position": "Clean Up", "slots": "(20)", "volunteers": "Willie Young, Mike Hammerquist, Deborah Sample, Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Umpire", "slots": "(4)", "volunteers": "Nancy Connors,"},
+    {"layout": "position", "position": "Marshal", "slots": "(2)", "volunteers": "Deborah Sample"},
+    {"layout": "position", "position": "Community Service", "slots": "(20)", "volunteers": "Joanne Slaton-Camargo"},
+    {"layout": "position", "position": "Runners", "slots": "(8)", "volunteers": "Asia Sample, Erica Whittey,"},
+    {"layout": "position", "position": "Long Jump", "slots": "(20)", "volunteers": "Carl Bryant, Dick Connors, Allan Smith,"},
+    {"layout": "position", "position": "Triple Jump", "slots": "(10)", "volunteers": "Carl Bryant, Dick Connors, Allan Smith,"},
+    {"layout": "position", "position": "High Jump", "slots": "(6)", "volunteers": "Bruce Colman, Margaret Sheehan"},
+    {"layout": "position", "position": "Wind Gauge Operators", "slots": "(3)", "volunteers": "Greg Newman"},
+    {"layout": "position", "position": "Awards", "slots": "(10)", "volunteers": "Frank Slaton, Sandy Slaton, Desiree Jackson,"},
+    {"layout": "position", "position": "Bathrooms", "slots": "(6)", "volunteers": ""},
+    {"layout": "position", "position": "Shot Put", "slots": "(10)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Discus", "slots": "(10)", "volunteers": "Mike Hammerquist,"},
+    {"layout": "position", "position": "Turn Judges", "slots": "(3)", "volunteers": ""},
+    {"layout": "position", "position": "Weights & Measures", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Warm-up area security", "slots": "(2)", "volunteers": ""},
+    {"layout": "position", "position": "Finish line security", "slots": "(2)", "volunteers": "Ralph Jackson,"}
   ]}
 }
