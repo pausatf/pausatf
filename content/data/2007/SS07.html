@@ -17,7 +17,7 @@
 	text-decoration:none;
 	font-family:Verdana;
 	border:none;}
-td
+td, th:where([data-archive-cell])
 	{padding-top:1px;
 	padding-right:1px;
 	padding-left:1px;
@@ -46,13 +46,13 @@ td
 				<col width=75 span=6>
 				<col width=75>
 				<tr height=13>
-					<td height=13 width=75>Place</td>
-					<td width=75>LastName</td>
-					<td width=75>FirstName</td>
-					<td width=75>GEN</td>
-					<td width=75>Age</td>
-					<td width=75>State</td>
-					<td width=75>Time</td>
+					<th scope="col" data-archive-cell height=13 width=75>Place</th>
+					<th scope="col" data-archive-cell width=75>LastName</th>
+					<th scope="col" data-archive-cell width=75>FirstName</th>
+					<th scope="col" data-archive-cell width=75>GEN</th>
+					<th scope="col" data-archive-cell width=75>Age</th>
+					<th scope="col" data-archive-cell width=75>State</th>
+					<th scope="col" data-archive-cell width=75>Time</th>
 				</tr>
 				<tr height=13>
 					<td height=13 align=right>1</td>

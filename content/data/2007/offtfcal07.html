@@ -59,7 +59,7 @@ a:visited
 	text-decoration:none;
 	font-family:Arial;
 	border:none;}
-td
+td, th:where([data-archive-cell])
 	{padding-top:1px;
 	padding-right:1px;
 	padding-left:1px;
@@ -403,15 +403,15 @@ td
 				<td class=xl96>updated 2/15/2007</td>
 			</tr>
  <tr class=xl42 height=11>
-  <td height=11 class=xl50>DATE</td>
-  <td class=xl48>DAY</td>
-  <td class=xl48>MEET</td>
-  <td class=xl48>SITE</td>
-  <td class=xl48>CONTACT</td>
-  <td class=xl48>E-MAIL</td>
-				<td class=xl47 width=95>PHONE</td>
+  <th scope="col" data-archive-cell height=11 class=xl50>DATE</th>
+  <th scope="col" data-archive-cell class=xl48>DAY</th>
+  <th scope="col" data-archive-cell class=xl48>MEET</th>
+  <th scope="col" data-archive-cell class=xl48>SITE</th>
+  <th scope="col" data-archive-cell class=xl48>CONTACT</th>
+  <th scope="col" data-archive-cell class=xl48>E-MAIL</th>
+				<th scope="col" data-archive-cell class=xl47 width=95>PHONE</th>
 				<td class=xl47 width=24 height="11"></td>
-				<td class=xl50>Start</td>
+				<th scope="col" data-archive-cell class=xl50>Start</th>
 			</tr>
  <tr class=xl42 height=14>
   <td height=14 class=xl50></td>
