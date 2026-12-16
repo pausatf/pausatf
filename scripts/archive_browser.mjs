@@ -4,6 +4,12 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/2007/TFpaIAAFWorlds.html', 0],
+    ['/data/2007/YXCPAChamps07.html', 0],
+    ['/data/2007/nikecharity.html', 0],
+    ['/data/test-pausatf.html', 0],
+    ['/data/test5.html', 0],
+    ['/test.html', 0],
     ['/data/ytfagegroups.html', 0],
     ['/data/ytfagegroups2011.html', 0],
     ['/data/2007/ybckchks.html', 1],
@@ -150,6 +156,8 @@ async function serveArchive(page) {
         ['/data/foundation/pafoundcollage.jpg', 'image/jpeg'],
         ['/data/foundation/patestimonialsweb.jpg', 'image/jpeg'],
         ['/legacy-archive.css', 'text/css'],
+        ['/data/banners/PAbanner2007.jpg', 'image/jpeg'],
+        ['/data/archive-tabs.js', 'text/javascript'],
         ['/index2009b.css', 'text/css'],
         ['/data/2008/Logopage2.jpg', 'image/jpeg'],
         ['/data/2003/HeaderXC.gif', 'image/gif'],
@@ -174,6 +182,23 @@ async function serveArchive(page) {
         const file = files.get(request.url());
         return file ? request.respond(file) : request.abort();
     });
+}
+
+async function checkPhotoTabs(page) {
+    await page.focus('#tabOneLabel');
+    for (const [key, id] of [
+        ['ArrowLeft', 'tabthree'], ['ArrowRight', 'tabone'], ['End', 'tabthree'], ['Home', 'tabone'],
+    ]) {
+        await page.keyboard.press(key);
+        assert.equal(await page.$eval('[role="tab"]:focus', tab => tab.getAttribute('aria-controls')), id);
+        assert.equal(await page.$eval('[role="tabpanel"]:not([hidden])', panel => panel.id), id);
+    }
+    await page.hover('#tabTwoLabel');
+    assert.ok(await page.$$eval('#tabtwo img', photos =>
+        photos.length === 2 && photos.every(photo => photo.loading === 'eager')));
+    await page.click('#tabTwoLabel');
+    assert.equal(await page.$eval('[aria-selected="true"]', tab => tab.id), 'tabTwoLabel');
+    assert.equal(await page.$$eval('[role="tabpanel"]:not([hidden]) img', photos => photos.length), 2);
 }
 
 async function checkKeyboard(page, path, regions) {
@@ -230,6 +255,14 @@ try {
         console.log(width, banners.size, 'sport banners passed');
         for (const [path, count] of reports) {
             await page.goto('https://archive.test' + path);
+            if (path === '/data/test5.html') await checkPhotoTabs(page);
+            if (path === '/test.html') {
+                await page.focus('summary');
+                for (const open of [false, true]) {
+                    await page.keyboard.press('Enter');
+                    assert.equal(await page.$eval('#left', details => details.open), open);
+                }
+            }
             await page.$$eval('img', images => Promise.all(images.map(image => {
                 image.loading = 'eager';
                 return image.decode();

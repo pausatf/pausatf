@@ -51,6 +51,11 @@ Their copies in `content/data/foundation/` work on the data-only mount.
 Keep the poster transcript alongside the original image. The 2011 Foundation
 bylaws were missing from that snapshot and the original URL returned 404.
 
+The banner for `data/test-pausatf.html` comes from
+`backups/legacy/public_html/images/PAbanner2007.jpg` at `167099bc`.
+The five original Yahoo example images returned 404. The tab demo at
+`data/test5.html` uses existing youth archive photos in their place.
+
 ### Main Directories
 
 - **`data/`** - Historical race results, event schedules, and meet information organized by year (2006-2025)
