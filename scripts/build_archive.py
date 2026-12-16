@@ -14,7 +14,6 @@ import sys
 import tempfile
 
 from archive_newsletter import render_newsletter
-from archive_youth_animation import ARCHIVED_ANIMATION
 from archive_youth_typography import YouthTypography
 from archive_editions import render_edition
 from archive_normalize import normalize_page
@@ -101,6 +100,39 @@ def label_results(stage):
         shutil.copystat(CONTENT / relative, page)
 
 
+def youth_media():
+    """Share edition-specific images and accessible alternatives in the youth archive."""
+    media = {path.stem: path.read_text(encoding="utf-8").rstrip("\n")
+             for path in (SOURCES / "youth-media").glob("*.html")}
+    for name, number, label in (
+        ("stories", "01", "Stories &amp; Profiles"),
+        ("quick-links", "02", "Quick Links"),
+        ("news", "03", "Latest News"),
+        ("schedule", "04", "Schedule at a Glance"),
+        ("updates", "06", "Latest Updates"),
+    ):
+        media[name] = f'<img src="/data/youth/patitle{number}.jpg" width="240" height="43" alt="{label}">'
+
+    for number in ("", "2", "3", "8", "11", "15", "17"):
+        media[f"still-{number or 'original'}"] = (
+            f'<img src="/data/youth/youthbannerC{number}.jpg" width="800" height="219" '
+            'alt="Pacific Association youth athletics">'
+        )
+
+    home = 'href="/indexyouth.html" target="_top"'
+    for name, image in (("cross-country", "xcbannerC1"), ("coaches", "coachesbannerC2")):
+        media[name] = (
+            f'<a class="youth-banner" {home}><img src="/data/youth/{image}.jpg" '
+            'width="800" height="219" alt="PAUSATF Youth Site"></a>'
+        )
+    for count in (14, 17, 23):
+        media[f"banner-{count}"] = (
+            f'<a class="youth-banner" {home} data-banner-count="{count}">PAUSATF Youth Site</a>'
+            '<script type="module" src="/data/youth/banner.js"></script>'
+        )
+    return {f"<!-- archive:youth-media {key} -->".encode(): value.encode("utf-8") for key, value in media.items()}
+
+
 def youth_link(label, url):
     if not re.match(r"^(?:https?://|/(?!/))", url):
         raise ValueError(f"Invalid youth menu destination {url}")
@@ -153,11 +185,7 @@ def build_archive(destination):
         for path in (SOURCES / "heads").glob("*.html")
     }
     navigation = youth_navigation(json.loads((SOURCES / "youth-menus.json").read_bytes()))
-    media = {
-        f"<!-- archive:youth-media {path.stem} -->".encode(): path.read_bytes().rstrip(b"\n")
-        for path in (SOURCES / "youth-media").glob("*.html")
-    }
-    media[b"<!-- archive:youth-media animation -->"] = ARCHIVED_ANIMATION.encode("ascii")
+    media = youth_media()
     shared_sections = {
         b"<!-- archive:xc-1996-meet -->": "xc-1996-meet.html",
         # Expand the combined results pages before their navigation and closing tags.

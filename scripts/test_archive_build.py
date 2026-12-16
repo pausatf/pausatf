@@ -337,6 +337,41 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("accesskey=", page)
 
+    def test_youth_banners_and_image_titles_are_local_and_labeled(self):
+        for page, count in (
+            ("indexyouth.04.12.2010.html", 14),
+            ("indexyouth.4.28.2010.html", 17),
+            ("indexyouth.html", 23),
+            ("yfxcountry2012.html", 23),
+        ):
+            with self.subTest(page=page):
+                markup = (self.site / page).read_text(encoding="utf-8")
+                self.assertIn(f'data-banner-count="{count}">PAUSATF Youth Site</a>', markup)
+                self.assertEqual(markup.count('src="/data/youth/banner.js"'), 1)
+                self.assertIn("Original youth animation (archived Flash file)", markup)
+                self.assertNotIn("replayFlash()", markup)
+                self.assertNotIn("adBanner1", markup)
+
+        script = (self.site / "data/youth/banner.js").read_text(encoding="utf-8")
+        self.assertNotIn("document.write", script)
+        for suffix in ("", 12, 2, 3, 4, 6, 7, 8, 9, 11, 14, 15, 13, *range(16, 26)):
+            self.assertTrue((self.site / f"data/youth/youthbannerC{suffix}.jpg").is_file())
+        for page, image in (("yca.html", "coachesbannerC2"), ("yfxcountry.html", "xcbannerC1"),
+                            ("indexyouth.03.10.10.html", "youthbannerC2")):
+            with self.subTest(page=page):
+                markup = (self.site / page).read_text(encoding="utf-8")
+                self.assertIn(f'src="/data/youth/{image}.jpg"', markup)
+                self.assertNotIn("banner.js", markup)
+                self.assertTrue((self.site / f"data/youth/{image}.jpg").is_file())
+
+        article = (self.site / "indexyouth.03.10.10.html").read_text(encoding="utf-8")
+        headings = re.findall(r'<img src="(/data/youth/patitle\d+.jpg)"[^>]*alt="([^"]+)"', article)
+        self.assertEqual([unescape(label) for _, label in headings], [
+            "Stories & Profiles", "Schedule at a Glance", "Quick Links", "Latest News", "Latest Updates",
+        ])
+        for filename, _ in headings:
+            self.assertTrue((self.site / filename.lstrip("/")).is_file())
+
     def test_youth_highlights_retain_media_without_flash_players(self):
         for page in self.site.glob("indexyouth*.html"):
             with self.subTest(page=page.name):
