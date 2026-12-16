@@ -171,6 +171,27 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn(b"\x00", cross_country)
         self.assertIn(b"December 7 1997", cross_country)
 
+    def test_repaired_document_heads_supply_one_title_and_match_index(self):
+        index = (self.site / INDEX).read_text(encoding="utf-8")
+        for path, title in (
+            ("2003/TrkMeetApr26.html", "Cal Invitational Results | April 25–26, 2003"),
+            ("2003/BOAAgenda20030503.htm", "Pacific Association Board of Athletics Meeting | May 20, 2003"),
+            ("2005/MTFresults071605.html", "Pacific Association Masters Track and Field Championships | July 16, 2005"),
+            ("2005/YTF0521results.html", "Tom Moore Youth Track Classic Results | May 21, 2005"),
+            ("2007/paselect.html", "Pacific Association Selected for National Championships | December 2007"),
+            ("2009/2009XCscheduledetailed.htm", "2009 Pacific Association Cross Country Grand Prix Schedule"),
+            ("test5.html", "YUI Grid Builder and ImageLoader with TabView Example"),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                self.assertEqual(page.lower().count("<!doctype"), 1)
+                self.assertEqual(page.lower().count("<head>"), 1)
+                self.assertEqual(page.lower().count("<title>"), 1)
+                head = page.split("</head>")[0]
+                self.assertNotIn("<body", head.lower())
+                self.assertIn(f"<title>{title}</title>", unescape(head))
+                self.assertIn(f'href="{path}">{title}</a>', unescape(index))
+
     def test_all_declared_mirrors_match_their_canonical_file(self):
         with (ROOT / "archive-src/aliases.csv").open(encoding="utf-8", newline="") as source:
             for row in csv.DictReader(source):
