@@ -463,6 +463,23 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', table), ["Place", "School", "Code", "Points"])
             self.assertEqual(table.count('<th scope="row">'), count)
 
+    def test_1997_schedule_and_related_result_links(self):
+        folder = self.site / "data/1997"
+        schedule = (folder / "RRSchedule1997.html").read_text(encoding="utf-8")
+        self.assertIn('id="Schedule"', schedule)
+        self.assertEqual(schedule.count('<th scope="row">'), 17)
+        self.assertIn("Pacific Sun Rescheduled to Sept 1", schedule)
+        links = re.findall(r'<a href="([^"]+)"', schedule)
+        self.assertEqual(len(set(links)), 17)
+        self.assertIn("/data/1996/RRResults1996.html", links)
+        for source, target in (("10KP97m.html", "10KP97w.html"), ("XCChamps.html", "XC97.html")):
+            page = (folder / source).read_text(encoding="utf-8")
+            self.assertIn(f'href="/data/1997/{target}"', page)
+            self.assertNotIn("Appeal.html", page)
+            links.append(f"/data/1997/{target}")
+        for link in links:
+            self.assertTrue((self.site / link.lstrip("/")).is_file(), link)
+
     def test_early_cross_country_index_links_to_archived_results(self):
         page = (self.site / "data/1998/XCRes98.htm").read_text(encoding="utf-8")
         self.assertEqual(page.count('<th scope="row">'), 19)

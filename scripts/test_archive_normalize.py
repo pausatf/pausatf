@@ -9,6 +9,20 @@ from archive_normalize import HEAD, normalize_page
 
 
 class ArchiveNormalizationTests(unittest.TestCase):
+    def test_result_dividers_and_appeals_leave_literal_sections_intact(self):
+        base = "http://home.earthlink.net/~thomtrimble"
+        image = f'<IMG WIDTH=400 HEIGHT=5 SRC="{base}/greenline.gif">'
+        link = f'<A href="{base}/Appeal.html">(DETAILS)</A>'
+        literal = f'<!-- {link} --><script>const line = \'{image}\';</script>'
+        other = '<img src="http://www.bdt.com/home/trimble/CALF1.GIF">'
+        source = (literal + image + link + other).encode()
+        page = normalize_page("data/1997/example.html", source)
+        self.assertIn(literal, page)
+        self.assertIn(other, page)
+        self.assertIn('class="result-divider" style="background-color: green" aria-hidden="true"', page)
+        self.assertEqual(page.count("Appeal.html"), 1)
+        self.assertIn("(details unavailable in this archive)", page)
+
     def test_meet_schedule_preserves_misnested_notices_and_literal_markup(self):
         path = "data/2007/ytfschedule2007.html"
         literal = "<!-- <font color='red'> -->" + '<script>const tag = "</font>";</script>'

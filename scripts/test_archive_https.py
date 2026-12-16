@@ -196,8 +196,11 @@ class ArchiveHttpsTests(unittest.TestCase):
         recertification = [item['provider'] for item in references
                            if item['path'] == 'content/data/officialrecertification.html']
         self.assertCountEqual(recertification, ['google', 'quantcast'])
-        self.assertEqual(counts, {'google': 2555, 'google-pageview': 81, 'google-library': 4,
-                                  'quantcast': 2517, 'quantcast-options': 64})
+        schedule = [item['provider'] for item in references
+                    if item['path'] == 'content/data/1997/RRSchedule1997.html']
+        self.assertCountEqual(schedule, ['google', 'quantcast'])
+        self.assertEqual(counts, {'google': 2553, 'google-pageview': 81, 'google-library': 4,
+                                  'quantcast': 2516, 'quantcast-options': 64})
         self.assertEqual(len(legacy), 14)
         dynamic_source = (output / 'indexyouth.js').read_text()
         start = dynamic_source.index('const legacyAnalytics = document.createElement("script");')
