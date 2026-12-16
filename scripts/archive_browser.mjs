@@ -4,6 +4,10 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/2000/XCChamps00.html', 1],
+    ['/data/2000/XCChampsMasters00.html', 1],
+    ['/data/2000/XCChampsWomen00.html', 1],
+    ['/data/2000/XCChampsMen00.html', 1],
     ['/data/2001/XCEMP01.html', 3],
     ['/data/2002/XCSC2002.html', 3],
     ['/data/2003/XCEMP2003.html', 3],

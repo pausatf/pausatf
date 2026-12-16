@@ -1981,6 +1981,8 @@ class ArchiveBuildTests(unittest.TestCase):
 
     def test_cross_country_results_keep_event_order_and_cells(self):
         for path, counts in (
+            ("2000/XCChamps00", [126]), ("2000/XCChampsMasters00", [108]),
+            ("2000/XCChampsMen00", [97]),
             ("2001/XCEMP01", [58, 72, 60]), ("2002/XCSC2002", [105, 83, 101]),
             ("2003/XCEMP2003", [66, 95, 36]), ("2003/XCTAM2003", [112, 164, 91]),
             ("2005/XCFLS2005", [51, 68, 90]), ("2004/2005/XCFLS2005", [51, 68, 90]),
@@ -2014,6 +2016,17 @@ class ArchiveBuildTests(unittest.TestCase):
                     else:
                         base = self.site if href.startswith("/") else report.parent
                         self.assertTrue((base / href.lstrip("/")).is_file(), href)
+
+    def test_championship_results_without_printed_places(self):
+        directory = self.site / "data/2000"
+        women = (directory / "XCChampsWomen00.html").read_text()
+        self.assertEqual(women, (directory / "XCChamps00.html").read_text())
+        self.assertIn('<th scope="row">Sarna Becker</th><td>Farm Team</td><td>Open</td><td>23:31</td>', women)
+        for stem in ("XCChampsMen00", "XCChampsMasters00"):
+            self.assertIn(f'href="{stem}.html"', women)
+        masters = (directory / "XCChampsMasters00.html").read_text()
+        self.assertIn('<th scope="row">Terence Boynton</th><td>Reebok Aggies</td><td>40-44</td>', masters)
+        self.assertEqual(masters.count("<td>33:45</td>"), 5)
 
     def test_cross_country_notices_and_edition_differences(self):
         data = self.site / "data"
