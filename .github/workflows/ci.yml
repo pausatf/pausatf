@@ -32,6 +32,21 @@ jobs:
       # scripts/backup/tests has no __init__.py, so the discover above skips it.
       - run: python3 -m unittest discover -s scripts/backup/tests -p 'test_*.py'
 
+  archive-offline:
+    name: Offline Archive Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - *checkout
+      - name: Build, restore and check the published archive without external access
+        run: |
+          docker run --rm --network none --read-only \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=2g,mode=1777 \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            --workdir /repo/scripts \
+            python:3.13-bookworm@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135 \
+            python -B -m unittest test_archive_build test_archive_https
+
   # --- Ansible ---
 
   ansible-lint:
