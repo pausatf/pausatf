@@ -240,6 +240,63 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("accesskey=", page)
 
+    def test_youth_highlights_retain_media_without_flash_players(self):
+        for page in self.site.glob("indexyouth*.html"):
+            with self.subTest(page=page.name):
+                source = page.read_bytes().lower()
+                self.assertNotIn(b"<embed ", source)
+                self.assertNotIn(b"application/x-shockwave-flash", source)
+                self.assertNotIn(b"new swfobject(", source)
+                self.assertNotIn(b"<!-- archive:youth-media", source)
+
+        for page, destination in [
+            ("indexyouth.04.12.2010.html", "flotrack.org/video/5193966-"),
+            ("indexyouth.old.html", "flotrack.org/video/5193863-"),
+            ("indexyouth.5.18.2011.html", "youtube.com/watch?v=YcO5Zjlnt3g"),
+            ("indexyouth2009Archive.html", "flickr.com/search/?q=2009+USATF"),
+            ("indexyouth033009.html", "flickr.com/search/?q=CIF+2008"),
+            ("indexyouth_7.28.2010.html", "/data/2010/youth/espnrise.html"),
+        ]:
+            with self.subTest(page=page):
+                source = (self.site / page).read_text(encoding="utf-8")
+                media = re.findall(r'<a class="youth-media" href="([^"]+)"', source)
+                self.assertTrue(any(destination in href for href in media))
+
+        for page, movie in [
+            ("indexyouth111.html", "2011 bvals 095.mpg"),
+            ("indexyouth_2011.html", "greene.mp4"),
+            ("yftrackandfield.html", "greene.mp4"),
+            ("indexyouth_DestroyEverything.html", "destroyyesterday.mp4"),
+            ("indexyouth_twitter.html", "destroyyesterday.mp4"),
+        ]:
+            with self.subTest(page=page):
+                links = Links()
+                links.feed((self.site / page).read_text(encoding="utf-8"))
+                self.assertIn("/" + movie.replace(" ", "%20"), links.anchors)
+                self.assertGreater((self.site / movie).stat().st_size, 0)
+
+    def test_july_youth_archive_keeps_updates_and_news_links(self):
+        page = (self.site / "indexyouth_7.28.2010.html").read_text(encoding="utf-8")
+        self.assertIn("<h2>Athlete Highlights</h2>", page)
+        for heading, count in [("Quick Links", 3), ("Latest Updates", 6), ("Latest News", 10)]:
+            section = page.split(f"<h2>{heading}</h2>", 1)[1].split("</ul>", 1)[0]
+            self.assertEqual(section.count("<li>"), count, heading)
+        links = Links()
+        links.feed(page)
+        self.assertIn("/data/2010/youth/youthkatienelms.html", links.anchors)
+        self.assertIn("http://www.usatffoundation.org/news/2010-2-9.asp", links.anchors)
+
+    def test_march_youth_archive_keeps_stories_and_meet_updates(self):
+        page = (self.site / "indexyouth033009.html").read_text(encoding="utf-8")
+        self.assertNotIn("<table", page)
+        self.assertIn("Stories &amp; Profiles", page)
+        self.assertIn("2009 News", page)
+        self.assertIn("April 4 - Stockton Saints", page)
+        self.assertIn("April 25 - Nor Cal Pacesetters", page)
+        self.assertIn("NOT BEEN CANCELLED", page)
+        self.assertIn("archived Flash file", page)
+        self.assertEqual(page.count("<img "), 8)
+
     def test_youth_menu_destinations_stay_local(self):
         for path, destination in [
             ("indexyouth.4.6.2012.html", "indexyouth033009.html"),

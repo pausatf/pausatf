@@ -151,6 +151,10 @@ def build_archive(destination):
         for path in (SOURCES / "heads").glob("*.html")
     }
     navigation = youth_navigation(json.loads((SOURCES / "youth-menus.json").read_bytes()))
+    media = {
+        f"<!-- archive:youth-media {path.stem} -->".encode(): path.read_bytes().rstrip(b"\n")
+        for path in (SOURCES / "youth-media").glob("*.html")
+    }
     shared_results = {
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
         b"<!-- archive:empire-open-2006 -->": "empire-open-2006.html",
@@ -177,6 +181,11 @@ def build_archive(destination):
             for marker, filename in shared_results.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())
+            if b"<!-- archive:youth-media" in data:
+                for marker, link in media.items():
+                    data = data.replace(marker, link)
+                if b"<!-- archive:youth-media" in data:
+                    raise ValueError(f"Unknown youth media in {relative}")
             # Expand shared historical headers before normalizing Office markup and encodings.
             if b"<!-- archive:head " in data:
                 for marker, header in heads.items():
