@@ -265,7 +265,7 @@ def build_archive(destination):
            for name in (
                "walker-2007", "profiles-2007", "worlds-2007", "region-2007", "schedules-2009",
                "story-navigation", "b-sharp-relays", "bulletin", "page-styles", "page-opening", "masthead-end", "jo-2011", "march-meets",
-               "article-header", "article-links", "article-panel", "xc-opening", "xc-2011", "xc-schedule", "xc-quick-links",
+               "article-header", "article-links", "article-panel", "xc-opening", "xc-2007-opening", "xc-2011", "xc-schedule", "xc-quick-links",
                "sacramento-intro", "program-intro", "spring-intro", "sacramento-logo", "sacramento-link",
                "simplot-profile", "coach-thanks", "summer-social", "track-july", "cross-fall",
                "june-opening", "june-end", "spring-vault",
