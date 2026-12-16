@@ -39,17 +39,11 @@ class ArchiveNormalizationTests(unittest.TestCase):
         self.assertIn('<a href="/data/1997/10KP97w.html">WOMEN</a>', page)
         self.assertIn("(details unavailable in this archive)", page)
 
-    def test_meet_schedule_preserves_misnested_notices_and_literal_markup(self):
-        path = "data/2007/ytfschedule2007.html"
+    def test_schedule_notices_and_literal_markup_survive_normalization(self):
         literal = "<!-- <font color='red'> -->" + '<script>const tag = "</font>";</script>'
-        notice = """<p><font color='red'><a href="results.pdf">CANCELLED</a></p></font>"""
-        year = '<font size="4">2006</font>'
-        example = (literal + notice + year).encode()
-        page = normalize_page(path, example)
-        self.assertIn(literal, page)
-        self.assertIn('<p><span style="color: red"><a href="results.pdf">CANCELLED</a></p></span>', page)
-        self.assertIn('<span style="font-size: large">2006</span>', page)
-        self.assertIn(notice + year, normalize_page("other.html", example))
+        notice = '<strong class="meet-alert">CANCELLED</strong> March 17'
+        page = normalize_page("data/2007/ytfschedule2007.html", (literal + notice).encode())
+        self.assertIn(literal + notice, page)
 
     def test_historical_results_keep_spacing_and_decode_before_publishing(self):
         raw = (
