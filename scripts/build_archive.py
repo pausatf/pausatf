@@ -19,7 +19,8 @@ from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import PRINTED_ROW_LABELS, REPEAT_RACE_HEADER, render_table_headers, repeat_race_header
 from archive_tables import (
-    focus_scroll_regions, meet_results, payout_table, racewalk_results, render_race_columns, render_road_points, render_standings,
+    clearance_list, focus_scroll_regions, meet_results,
+    payout_table, racewalk_results, render_race_columns, render_road_points, render_standings,
     render_tables, render_team_results, render_xc_points, road_8k_results, road_performances,
     shoreline_results, xc_nationals_1996,
 )
@@ -366,6 +367,8 @@ def build_archive(destination):
             if b"<!-- archive:payout-table -->" in data:
                 table = payout_table(relative, SOURCES)
                 data = data.replace(b"<!-- archive:payout-table -->", table.encode("utf-8"))
+            if b"<tbody data-clearance-list>" in data:
+                data = clearance_list(data.decode("utf-8")).encode("utf-8")
             if b'class="race-scroll"' in data:
                 text = data.decode("utf-8")
                 results = text.count('<table aria-labelledby=') + text.count('<pre class="race-text">')
