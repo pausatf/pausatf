@@ -101,7 +101,7 @@ Store securely in password manager:
    - Timer: production `pausatf-db-backup.timer` (daily)
    - Location: private age-encrypted database and legacy-data objects under `s3://pausatf/backups/prod/`, plus deployment and host-configuration archives, container images, and a manifest under `s3://pausatf/backups/recovery/`
    - Production's systemd drop-in runs the recovery wrapper, which invokes the database/legacy backup before creating and uploading the recovery set
-   - `/var/lib/pausatf-ops/backup-success.json` follows successful uploads plus metadata checks of deployment/configuration objects; it does not independently verify every referenced object
+   - The repository wrapper checks Spaces keys and sizes before publishing `/var/lib/pausatf-ops/backup-success.json`. Confirm the installed version before relying on these checks. Cached images are checked for nonzero size only. Verify artifact hashes and restore in isolation.
    - Restore requires the off-host age private key; see `scripts/backup/README.md`
 
 5. **Static Upload Versioning**
