@@ -14,6 +14,7 @@ import tarfile
 import tempfile
 from threading import Thread
 import unittest
+from urllib.parse import unquote
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
@@ -501,6 +502,30 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertNotIn(b"/data/ldrguide.html", data, str(source))
             incoming += data.count(b'/data/LDRGuide.html"')
         self.assertGreaterEqual(incoming, 30)
+
+    def test_beijing_profiles_publish_one_copy_of_each_photo_and_tracker(self):
+        folder = self.site / "data/2008"
+        photos = set()
+        counts = {
+            "athleteprofiles": 3, "tfalysiajohnsonprofile": 4, "tfbrowntraftonprofile": 0,
+            "tfnicoleteterprofile": 9, "tfrowburyprofile": 1, "tfrussellprofile": 4,
+            "tfscottbauhsprofile": 3, "tfsuzypoweelroosprofile": 4, "tfupshawprofile": 10,
+            "rrlsomersprofile08": 5, "rrmaglewyboulet": 4,
+        }
+        for name, count in counts.items():
+            page = (folder / f"{name}.html").read_text(encoding="utf-8")
+            self.assertEqual(page.count("<h1>"), 1, name)
+            self.assertNotRegex(page, r"(?i)<(?:table|spacer)\b")
+            providers = [] if name == "rrlsomersprofile08" else ["quantcast", "google"]
+            self.assertCountEqual(re.findall(r'data-provider="([^"]+)"', page), providers, name)
+            images = re.findall(r'<img [^>]*src="/data/2008/[^"]+"[^>]*>', page)
+            self.assertEqual(len(images), count, name)
+            for image in images:
+                self.assertRegex(image, r'alt="[^"]+"')
+                photo = folder / unquote(image.split('src="/data/2008/')[1].split('"')[0])
+                self.assertTrue(photo.read_bytes().startswith(b"\xff\xd8"), photo)
+                photos.add(photo)
+        self.assertEqual(len(photos), sum(counts.values()))
 
     def test_shoreline_search_and_results_share_accessible_finishes(self):
         folder = self.site / "data/2000"
