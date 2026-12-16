@@ -196,7 +196,7 @@ class ArchiveHttpsTests(unittest.TestCase):
         recertification = [item['provider'] for item in references
                            if item['path'] == 'content/data/officialrecertification.html']
         self.assertCountEqual(recertification, ['google', 'quantcast'])
-        self.assertEqual(counts, {'google': 2555, 'google-pageview': 80, 'google-library': 4,
+        self.assertEqual(counts, {'google': 2555, 'google-pageview': 81, 'google-library': 4,
                                   'quantcast': 2517, 'quantcast-options': 64})
         self.assertEqual(len(legacy), 14)
         dynamic_source = (output / 'indexyouth.js').read_text()

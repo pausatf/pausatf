@@ -442,3 +442,48 @@ a.youth-media:focus-visible {
 .rw-international {
   color: #784220;
 }
+
+.youth-track {
+  color: #182946;
+  overflow-wrap: anywhere;
+}
+
+.youth-track header {
+  padding-block: 1rem;
+  text-align: center;
+}
+
+.youth-track main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem 2rem;
+}
+
+.youth-track h2 {
+  border-bottom: 2px solid #163859;
+  font-size: 1.25rem;
+}
+
+.youth-track main ul {
+  padding-inline-start: 1.25rem;
+}
+
+.youth-track main li {
+  margin-block: .75rem;
+}
+
+.youth-track :is(header, main) a {
+  color: #00558a;
+  text-underline-offset: .15em;
+  scroll-margin: .75rem;
+}
+
+.youth-track :is(header, main) a:focus-visible {
+  outline: 3px solid #8a0808;
+  outline-offset: 2px;
+}
+
+.youth-track footer {
+  padding-block: 1rem;
+  border-top: 1px solid #163859;
+}
