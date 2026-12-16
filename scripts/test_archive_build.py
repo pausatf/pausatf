@@ -1243,19 +1243,39 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertTrue(all(row.count("<td ") == len(labels) for row in results))
 
     def test_walk_results_separate_team_points_from_individual_times(self):
-        page = (self.site / "data/2005/RWteamresults2005b.html").read_text(encoding="utf-8")
-        tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
-        self.assertEqual([label for label, _ in tables], ["aptos", "sacramento", "reno"])
-        for (_, table), count in zip(tables, [2, 3, 3]):
-            headers = re.findall(r'<th scope="col">([^<]+)</th>', table)
-            self.assertEqual(headers, ["Place", "Team / Athlete", "Time", "Score", "Points"])
-            rows = re.findall(r'<tr><td>(.*?)</td><th scope="row">.*?</th>(.*?)</tr>', table)
-            self.assertEqual(len(rows), count * 4)
-            for place, cells in rows:
-                time, score, points = re.findall(r"<td>(.*?)</td>", cells)
-                self.assertRegex(score, r"^\d+\.\d+$")
-                self.assertEqual(bool(time), not place)
-                self.assertEqual(points.endswith(" Points"), bool(place))
+        first_three = {"aptos": "12", "sacramento": "123", "reno": "123"}
+        full = {**first_three, "fair-oaks": "12", "oakland": "1", "seaside": "12345"}
+        # Davis and Seaside repeat a place in the original 2006 report.
+        next_year = {"aptos": "123", "sacramento": "12", "davis": "122",
+                     "reno": "123", "oakland": "12", "seaside": "1233"}
+        for path, events in (
+            ("2005/RWteamresults2005.html", full),
+            ("2005/RWteamresults2005b.html", first_three),
+            ("2006/RWteamresults2006.html", next_year),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                if path.startswith("2005/"):
+                    self.assertEqual((self.site / "data/2004" / path).read_text(encoding="utf-8"), page)
+                tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+                self.assertEqual([key for key, _ in tables], list(events))
+                for key, table in tables:
+                    self.assertIn(f'<h2 id="{key}">', page)
+                    self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                    self.check_walk_scores(table, events[key])
+
+    def check_walk_scores(self, table, places):
+        headers = re.findall(r'<th scope="col">([^<]+)</th>', table)
+        self.assertEqual(headers, ["Place", "Team / Athlete", "Time", "Score", "Points"])
+        rows = re.findall(r'<tr><td>(.*?)</td><th scope="row">([^<]+)</th>(.*?)</tr>', table)
+        self.assertEqual(len(rows), len(places) * 4)
+        for index, (place, name, cells) in enumerate(rows):
+            self.assertEqual(place, places[index // 4] if index % 4 == 0 else "")
+            self.assertTrue(name.strip())
+            time, score, points = re.findall(r"<td>(.*?)</td>", cells)
+            self.assertRegex(score, r"^\d+\.\d+$")
+            self.assertEqual(bool(time), not place)
+            self.assertEqual(points.endswith(" Points"), bool(place))
 
     def test_coach_directories_label_every_region(self):
         for name in ("coachlist", "coachlist2006", "coachlistB6", "coachlistB7"):
@@ -1596,7 +1616,6 @@ class ArchiveBuildTests(unittest.TestCase):
             ("data/2006/XCTAM2006.html", '<th scope="col" data-archive-cell', 27),
             ("data/2008/RR8KS2008.html", '<th scope="col" data-archive-cell', 56),
             ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
-            ("data/2005/RWteamresults2005.html", '<th data-archive-cell scope="row"', 64),
         ]
         for filename, header, count in cases:
             with self.subTest(filename=filename):
