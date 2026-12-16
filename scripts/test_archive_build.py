@@ -503,7 +503,7 @@ class ArchiveBuildTests(unittest.TestCase):
             expected = [key.partition("-")[0] for key in layout["items"] if key in catalog["menus"]]
             for path in layout["pages"]:
                 editions[path] = expected
-        self.assertEqual(len(editions), 42)
+        self.assertEqual(len(editions), 46)
         self.assertEqual(editions["indexyouthCSS.html"], ["tf", "xc", "info", "meetings", "links"])
         self.assertEqual(editions["yfxcountry2010.html"], ["tf", "archive", "info", "links"])
         for path, expected in editions.items():
@@ -519,6 +519,48 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("initializeMenu", page)
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("accesskey=", page)
+
+    def test_spring_youth_editions_keep_news_and_resolvable_navigation(self):
+        for suffix in ("2.html", "2007.html", "4.php", "5.php", "6.php"):
+            with self.subTest(edition=suffix):
+                page = (self.site / "data" / ("youthindex" + suffix)).read_text()
+                self.assertNotRegex(page, r"(?i)<(?:table|font)\b|<!-- archive:")
+                self.assertEqual(page.count('<nav class="youth-nav"'), 1)
+                self.assertEqual(page.count("<li>"), 8)
+                self.assertIn("PA Communication Intern Opps", page)
+                self.assertIn("Cleared Background Check List", page)
+                if suffix.endswith(".php"):
+                    self.assertIn("YouthFlash2.swf", page)
+                    self.assertEqual("tori-anim.gif" in page, suffix != "5.php")
+
+    def test_youth_index_photos_and_news_survive_the_archive_build(self):
+        for suffix in (".html", "2007x.html", "2.html", "2007.html", "4.php", "5.php", "6.php"):
+            with self.subTest(edition=suffix):
+                page = (self.site / ("data/youthindex" + suffix)).read_text()
+                self.assertNotRegex(page, r"(?i)<table\b|<!-- archive:")
+                self.assertEqual(page.count("<h1>"), 1)
+                links = Links()
+                links.feed(page)
+                self.assertIn("/legacy-archive.css", links.styles)
+                for url in links.anchors | links.styles:
+                    if not url.startswith("/"):
+                        continue
+                    path, _, fragment = url.partition("#")
+                    target = self.site / (path.lstrip("/").partition("?")[0] or "index.html")
+                    self.assertTrue(target.is_file(), url)
+                    if fragment:
+                        self.assertIn(f'id="{fragment}"', target.read_text())
+                images = re.findall(r'<img [^>]*src="([^"]+)"', page)
+                self.assertTrue(images)
+                for image in images:
+                    self.assertTrue((self.site / image.lstrip("/")).is_file(), image)
+                if suffix in (".html", "2007x.html"):
+                    self.assertIn("YouthFlash3.swf", page)
+                    self.assertIn("PA JO MEET PREVIEW", page)
+                    self.assertEqual("Maurice Valentine Jr." in page, suffix == ".html")
+                    self.assertIn('href="/data/2007/ytfusatfgrants.html"', page)
+                    self.assertNotIn('href="/link.html"', page)
+                    self.assertIn('<summary>Pole vault animation</summary>', page)
 
     def test_youth_banners_and_image_titles_are_local_and_labeled(self):
         for page, count in (

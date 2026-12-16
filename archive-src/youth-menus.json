@@ -40,9 +40,49 @@
       "YOUTH BLOG",
       "http://www.pausatf.org/data/youthblog.html"
     ],
-    "youth-photos": [
-      "YOUTH PHOTOS",
-      "/data/youthphotos.html"
+    "spring-track-results": [
+      "T&F Results",
+      "/data/2007/ytfresults2007.html"
+    ],
+    "spring-track-records": [
+      "T&F Records",
+      "/data/ytfrecords.html"
+    ],
+    "spring-xc-schedule": [
+      "XC Schedule",
+      "/data/2006/yxcschedule2006.html"
+    ],
+    "spring-members": [
+      "Members/Clubs",
+      "/data/members.php?age=youth"
+    ],
+    "spring-minutes": [
+      "Meetings/Mins.",
+      "/data/ytfminutes.html"
+    ],
+    "spring-rules": [
+      "Rules",
+      "/data/yrules.html"
+    ],
+    "spring-track-schedule": [
+      "T&F Schedule",
+      "/data/2007/ytfschedule2007.html"
+    ],
+    "spring-age-groups": [
+      "Age Groups",
+      "/data/ytfagegroups.html"
+    ],
+    "spring-xc-results": [
+      "XC Results",
+      "/data/2006/yxcresults2006.html"
+    ],
+    "spring-club-manager": [
+      "Club Manager",
+      "/data/YTF4_letter_codes.html"
+    ],
+    "spring-background-checks": [
+      "Background Checks",
+      "/data/2007/ybckchks.html"
     ]
   },
   "menus": {
@@ -629,7 +669,7 @@
         ],
         [
           "Info",
-          "/link.html"
+          "/yfxcountry.html"
         ]
       ]
     },
@@ -729,10 +769,6 @@
       "links": [
         [
           "DyeStat Cal",
-          "http://www.dyestatcal.com"
-        ],
-        [
-          "",
           "http://www.dyestatcal.com"
         ],
         [
@@ -848,7 +884,7 @@
         "xc-indexyouth",
         "youth-blog",
         "info-indexyouth",
-        "youth-photos",
+        "photos",
         "links-youthindex"
       ]
     },
@@ -1131,6 +1167,44 @@
         "coach-corner",
         "gallery",
         "links-yfxcountry2011"
+      ]
+    },
+    {
+      "pages": [
+        "data/youthindex2.html",
+        "data/youthindex5.php"
+      ],
+      "items": [
+        "spring-track-schedule",
+        "spring-track-results",
+        "spring-track-records",
+        "spring-xc-schedule",
+        "spring-xc-results",
+        "spring-age-groups",
+        "spring-members",
+        "spring-club-manager",
+        "spring-minutes",
+        "spring-rules",
+        "spring-background-checks"
+      ]
+    },
+    {
+      "pages": [
+        "data/youthindex4.php",
+        "data/youthindex6.php"
+      ],
+      "items": [
+        "spring-track-results",
+        "spring-track-records",
+        "spring-xc-schedule",
+        "spring-members",
+        "spring-minutes",
+        "spring-rules",
+        "spring-track-schedule",
+        "spring-age-groups",
+        "spring-xc-results",
+        "spring-club-manager",
+        "spring-background-checks"
       ]
     }
   ]
