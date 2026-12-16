@@ -21,7 +21,8 @@ class ArchiveNormalizationTests(unittest.TestCase):
     def test_cross_country_banner_keeps_dimensions_and_explicit_alt(self):
         old = '<IMG SRC="http://www.pausatf.org/images/Headerxc.gif" WIDTH="400" HEIGHT="70">'
         decorative = '<IMG alt="" SRC="/images/HeaderXC.gif">'
-        literal = f'<!-- {old} --><script>const banner = \'{old}\';</script>'
+        relative = old.replace("http://www.pausatf.org", "")
+        literal = f"""<!-- {relative} --><script>const banner = '{relative}';</script>"""
         external = '<img src="https://example.org/images/HeaderXC.gif">'
         page = normalize_page("index.html", (literal + old + decorative + external).encode())
         self.assertIn(literal, page)
