@@ -21,7 +21,7 @@ from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, render_table_headers
 from archive_tables import (
     cal_poly_results, focus_scroll_regions, racewalk_results, render_road_points, render_standings, render_tables,
-    render_team_results, render_xc_points, shoreline_results,
+    render_team_results, render_xc_points, shoreline_results, xc_nationals_1996,
 )
 
 
@@ -159,6 +159,7 @@ def build_archive(destination):
     }
     media[b"<!-- archive:youth-media animation -->"] = ARCHIVED_ANIMATION.encode("ascii")
     shared_sections = {
+        b"<!-- archive:xc-1996-meet -->": "xc-1996-meet.html",
         b"<!-- archive:document-end -->": "document-end.html",
         # Expand January before its nested winner profiles.
         **{f"<!-- archive:youth-2010-{name} -->".encode(): f"youth-2010-{name}.html"
@@ -216,6 +217,9 @@ def build_archive(destination):
                 data = render_road_points(data.decode("utf-8"), SOURCES).encode("utf-8")
             if b"<!-- archive:xc-points-nav -->" in data:
                 data = render_xc_points(data.decode("utf-8"), SOURCES).encode("utf-8")
+            if b"<!-- archive:xc-1996-results -->" in data:
+                results = xc_nationals_1996(relative, SOURCES)
+                data = data.replace(b"<!-- archive:xc-1996-results -->", results.encode("utf-8"))
             if b"<!-- archive:shoreline-2000 -->" in data:
                 data = data.replace(b"<!-- archive:shoreline-2000 -->", shoreline_results(SOURCES).encode("utf-8"))
             if b"<!-- archive:cal-poly-2004 -->" in data:
