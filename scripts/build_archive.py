@@ -234,6 +234,10 @@ def build_archive(destination):
         b"<!-- archive:club-key -->": "club-key.html",
         b"<!-- archive:club-members -->": "club-members.html",
         b"<!-- archive:club-resources -->": "club-resources.html",
+        b"<!-- archive:home-events-2010 -->": "home-events-2010.html",
+        b"<!-- archive:home-menu -->": "home-menu.html",
+        b"<!-- archive:home-menu-2014 -->": "home-menu-2014.html",
+        b"<!-- archive:home-news-march-2012 -->": "home-news-march-2012.html",
         b"<!-- archive:home-contacts -->": "home-contacts.html",
         b"<!-- archive:document-end -->": "document-end.html",
         # Expand January before its nested winner profiles.
