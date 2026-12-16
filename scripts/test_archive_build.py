@@ -1139,9 +1139,9 @@ class ArchiveBuildTests(unittest.TestCase):
     def test_road_team_results_preserve_every_division_and_score(self):
         folder = ROOT / "archive-src/tables/road-teams"
         names = {path.stem for path in folder.glob("*.json")}
-        self.assertEqual(len(names), 68)
+        self.assertEqual(len(names), 70)
         tables = rows = 0
-        for path in (self.site / "data").rglob("RR*ag.html"):
+        for path in self.site.rglob("RR*ag.html"):
             if path.stem not in names or "2004/2005" in path.as_posix():
                 continue
             with self.subTest(page=path.name):
@@ -1163,7 +1163,25 @@ class ArchiveBuildTests(unittest.TestCase):
                             self.assertIn('scope="row"', row)
                     tables += 1
                     rows += len(actual)
-        self.assertEqual((tables, rows), (564, 14395))
+        self.assertEqual((tables, rows), (582, 14881))
+
+    def test_bay_12k_editions_keep_their_masters_scores_and_awards(self):
+        for suffix, points in [("", ["10.5 Points", "8.25 Points", "12 Points ($75)"]),
+                               (".html", ["9.75 Points", "9 Points", "12 Points"])]:
+            with self.subTest(edition=suffix):
+                page = (self.site / ("data/2005/RR12K2005ag.html" + suffix)).read_text()
+                self.assertEqual(page.count('<th scope="col">'), 8 * 4)
+                bodies = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
+                self.assertEqual(len(bodies), 8)
+                self.assertEqual(sum(body.count("</tr>") for body in bodies), 251)
+                scores = []
+                for division, club in [("Masters Men", "Tamalpa Runners"),
+                                       ("Masters Men", "West Valley Joggers &amp; Striders"),
+                                       ("Masters Women", "West Valley Track Club")]:
+                    table = page.split(f'aria-label="{division}">')[1].split("</table>")[0]
+                    row = table.split(f'<th scope="row">{club}</th>')[1].split("</tr>")[0]
+                    scores.append(re.findall(r"<td>(.*?)</td>", row)[-1])
+                self.assertEqual(scores, points)
 
     def test_team_results_keep_divisions_and_sport_specific_columns(self):
         for path, metrics in [
