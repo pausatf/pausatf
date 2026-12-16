@@ -1,3 +1,11 @@
+<?php
+/**
+ * Historical PAUSATF club directory. The PHP extension preserves legacy links.
+ *
+ * @package PAUSATF_Legacy
+ */
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
