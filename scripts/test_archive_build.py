@@ -1173,12 +1173,46 @@ class ArchiveBuildTests(unittest.TestCase):
                 for name, table in tables:
                     self.assert_standings_table(page, name, table)
 
+    def test_youth_cross_country_keeps_finishes_and_team_scores_separate(self):
+        cases = (
+            ("2003/YXCResultsNov16.htm", [32, 36, 51, 42, 36, 38, 8, 14, 3, 4], [3, 3, 3, 2, 4, 4, 1]),
+            ("2004/YXC1128Results.html", [35, 29, 37, 40, 32, 47, 16, 13, 9, 9], [3, 2, 3, 3, 3, 4, 2, 1, 1, 1]),
+            ("2006/YXCNov04Results.html", [7, 7, 20, 13, 34, 31, 17, 28, 4, 8], []),
+        )
+        for name, finishes, teams in cases:
+            with self.subTest(page=name):
+                page = (self.site / "data" / name).read_text(encoding="utf-8")
+                tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+                self.assertEqual(len(tables), len(finishes) + len(teams))
+                self.assertEqual(len({key for key, _ in tables}), len(tables))
+                results, scores = [], []
+                for key, table in tables:
+                    self.assertIn(f'<a href="#{key}">', page)
+                    self.assertIn(f'<h2 id="{key}">', page)
+                    self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                    headers = re.findall(r'<th scope="col">([^<]+)</th>', table)
+                    self.assertEqual(table.count("<thead>"), 1)
+                    count = table.count('<th scope="row">')
+                    if key.endswith("-teams"):
+                        self.assertEqual(headers, ["Place", "Team", "Score"])
+                        scores.append(count)
+                    else:
+                        expected = ["Place", "Name", "Team", "Time"]
+                        if "Record!" in table:
+                            expected.append("Notes")
+                        self.assertEqual(headers, expected)
+                        results.append(count)
+                self.assertEqual(results, finishes)
+                self.assertEqual(scores, teams)
+                if name.startswith("2006"):
+                    heat = dict(tables)["midget-girls"]
+                    self.assertEqual(heat.count("<tr><td>11</td>"), 2)
+
     def test_results_and_printed_forms_publish_scoped_headers(self):
         cases = [
             ("data/2005/YXC1120Results.html", '<th scope="col" data-archive-cell', 60),
             ("data/2006/XCTAM2006.html", '<th scope="col" data-archive-cell', 27),
             ("data/2008/RR8KS2008.html", '<th scope="col" data-archive-cell', 56),
-            ("data/2003/YXCResultsNov16.htm", '<th scope="col"', 40),
             ("data/2007/YTFApr28Entry.html", '<th data-archive-cell scope="col"', 21),
             ("data/2005/RWteamresults2005.html", '<th data-archive-cell scope="row"', 64),
             ("data/2006/YTFVolunteers2006.html", '<th data-archive-cell scope="row"', 221),
