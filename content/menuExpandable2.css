@@ -79,6 +79,15 @@ span.key {
   text-align: left;
 }
 
+.association-bar,
+.association-search {
+  background-color: #163859;
+}
+
+.association-search {
+  text-align: center;
+}
+
 .association-nav > a[href] {
   display: block;
 }

@@ -331,6 +331,8 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("accesskey=", page.lower())
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("initializeMenu", page)
+                if path.startswith("data/2007/"):
+                    self.assertNotRegex(page, r'<table\b(?! role="presentation")')
         self.assertNotIn("accesskey=", (self.site / "data/faq.html").read_text(encoding="utf-8").lower())
 
         for path in ("data/2007/index.html", "index1.10.10.html", "index1.30.12.html",
