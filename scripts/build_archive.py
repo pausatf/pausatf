@@ -17,9 +17,9 @@ from archive_newsletter import render_newsletter
 from archive_youth_typography import YouthTypography
 from archive_editions import render_edition
 from archive_normalize import normalize_page
-from archive_table_headers import HEADER_SHEETS, REPEAT_RACE_HEADER, render_table_headers, repeat_race_header
+from archive_table_headers import PRINTED_ROW_LABELS, REPEAT_RACE_HEADER, render_table_headers, repeat_race_header
 from archive_tables import (
-    cal_poly_results, focus_scroll_regions, racewalk_results, render_race_columns, render_road_points, render_standings,
+    focus_scroll_regions, meet_results, racewalk_results, render_race_columns, render_road_points, render_standings,
     render_tables, render_team_results, render_xc_points, road_performances, shoreline_results, xc_nationals_1996,
 )
 
@@ -293,7 +293,11 @@ def build_archive(destination):
             if b"<!-- archive:shoreline-2000 -->" in data:
                 data = data.replace(b"<!-- archive:shoreline-2000 -->", shoreline_results(SOURCES).encode("utf-8"))
             if b"<!-- archive:cal-poly-2004 -->" in data:
-                data = data.replace(b"<!-- archive:cal-poly-2004 -->", cal_poly_results(SOURCES).encode("utf-8"))
+                records = SOURCES / "tables/cal-poly-2004.json"
+                data = data.replace(b"<!-- archive:cal-poly-2004 -->", meet_results(records).encode("utf-8"))
+            if b"<!-- archive:youth-xc-results -->" in data:
+                records = SOURCES / "tables/youth-xc" / (relative.stem + ".json")
+                data = data.replace(b"<!-- archive:youth-xc-results -->", meet_results(records).encode("utf-8"))
             if b"<!-- archive:racewalk-2006 -->" in data:
                 results = racewalk_results(relative, SOURCES)
                 data = data.replace(b"<!-- archive:racewalk-2006 -->", results.encode("utf-8"))
@@ -307,7 +311,7 @@ def build_archive(destination):
                 data = render_race_columns(data.decode("utf-8"), SOURCES).encode("utf-8")
             if REPEAT_RACE_HEADER.encode("ascii") in data:
                 data = repeat_race_header(data.decode("utf-8")).encode("utf-8")
-            if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:
+            if relative.as_posix() in PRINTED_ROW_LABELS or b' data-archive-header-row="' in data:
                 data = render_table_headers(data.decode("utf-8"), relative.as_posix()).encode("utf-8")
             if b"<!-- archive:youth-newsletter" in data:
                 data = render_newsletter(data, SOURCES)

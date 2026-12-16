@@ -261,13 +261,16 @@ def shoreline_results(sources):
     ])
 
 
-def cal_poly_results(sources):
-    """Keep the printed event numbers as fragment targets and preserve meet order."""
-    events = json.loads((sources / "tables/cal-poly-2004.json").read_bytes())
+def meet_results(records):
+    """Preserve printed places and event order, including ties and team scores."""
+    events = json.loads(records.read_bytes())
     columns = {
         "field": ("Place", "Athlete", "Affiliation", "Mark (m)", "Feet and inches"),
         "track": ("Place", "Athlete", "Affiliation", "Time"),
         "relay": ("Place", "Relay team", "Affiliation", "Time"),
+        "xc": ("Place", "Name", "Team", "Time"),
+        "xc-notes": ("Place", "Name", "Team", "Time", "Notes"),
+        "xc-teams": ("Place", "Team", "Score"),
     }
     links = []
     tables = []
