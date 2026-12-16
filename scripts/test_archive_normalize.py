@@ -18,6 +18,17 @@ class ArchiveNormalizationTests(unittest.TestCase):
         self.assertIn(literal, page)
         self.assertIn(external, page)
 
+    def test_cross_country_banner_keeps_dimensions_and_explicit_alt(self):
+        old = '<IMG SRC="http://www.pausatf.org/images/Headerxc.gif" WIDTH="400" HEIGHT="70">'
+        decorative = '<IMG alt="" SRC="/images/HeaderXC.gif">'
+        literal = f'<!-- {old} --><script>const banner = \'{old}\';</script>'
+        external = '<img src="https://example.org/images/HeaderXC.gif">'
+        page = normalize_page("index.html", (literal + old + decorative + external).encode())
+        self.assertIn(literal, page)
+        self.assertIn(external, page)
+        self.assertIn('<img alt="PAUSATF Cross Country" src="/data/2003/HeaderXC.gif" WIDTH="400" HEIGHT="70">', page)
+        self.assertIn('<img alt="" src="/data/2003/HeaderXC.gif">', page)
+
     def test_result_dividers_and_appeals_leave_literal_sections_intact(self):
         base = "http://home.earthlink.net/~thomtrimble"
         image = f'<IMG WIDTH=400 HEIGHT=5 SRC="{base}/greenline.gif">'

@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/XC.html', 0],
+    ['/data/2001/XCResults.html', 0],
+    ['/data/2003/XCYear-endMoney2003.html', 2],
     ['/data/1996/MarMen.html', 1],
     ['/data/1997/10KA97.html', 1],
     ['/data/1997/13M97.html', 1],
@@ -18,11 +21,15 @@ const reports = new Map([
 ]);
 
 async function serveArchive(page) {
-    // Fulfill only the selected reports and stylesheet, without a live web server.
+    const assets = new Map([
+        ['/legacy-archive.css', 'text/css'],
+        ['/data/2003/HeaderXC.gif', 'image/gif'],
+        ['/data/2003/teamusa.jpg', 'image/jpeg'],
+    ]);
     const files = new Map();
-    for (const path of [...reports.keys(), '/legacy-archive.css']) {
+    for (const path of [...reports.keys(), ...assets.keys()]) {
         files.set('https://archive.test' + path, {
-            contentType: path.endsWith('.css') ? 'text/css' : 'text/html',
+            contentType: assets.get(path) ?? 'text/html',
             body: await readFile('/site' + path),
         });
     }
@@ -69,6 +76,8 @@ try {
         await page.setViewport({ width, height: 800 });
         for (const [path, count] of reports) {
             await page.goto('https://archive.test' + path);
+            assert.ok(await page.$$eval('img', images => images.every(image => image.naturalWidth > 0)),
+                path + ' has an unavailable image');
             const regions = await page.$$('.race-scroll');
             assert.equal(regions.length, count, path);
             const overflow = await page.evaluate(() =>

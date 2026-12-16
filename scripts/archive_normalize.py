@@ -200,7 +200,22 @@ def repair_results_markup(text):
     return RESULT_DIVIDER.sub(divider, text)
 
 
+XC_BANNER = re.compile(
+    r'<img(?P<size> width="400" height="70")?(?P<alt> alt="")?'
+    r' src="(?:https?://www\.pausatf\.org)?/images/HeaderXC\.gif"',
+    re.IGNORECASE,
+)
+
+
+def local_xc_banner(match):
+    size = match["size"] or ""
+    alt = match["alt"] or ' alt="PAUSATF Cross Country"'
+    return f'<img{size}{alt} src="/data/2003/HeaderXC.gif"'
+
+
 def clean_markup(text, office_export):
+    if "/images/headerxc.gif" in text.lower():
+        text = XC_BANNER.sub(local_xc_banner, text)
     if "home.earthlink.net/" in text or "www.bdt.com/" in text:
         text = repair_results_markup(text)
     # Old menu exports use a lowercase filename that fails on the case-sensitive archive.
