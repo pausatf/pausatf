@@ -217,6 +217,8 @@ def build_archive(destination):
         for name, item in json.loads((SOURCES / "youth-stories.json").read_bytes()).items()
     }
     shared_sections = {
+        b"<!-- archive:walk-team -->": "walk-team.html",
+        b"<!-- archive:walk-individual -->": "walk-individual.html",
         **{f"<!-- archive:payout-{name} -->".encode(): f"payout-{name}.html"
            for name in ("road", "xc", "individual", "club")},
         b"<!-- archive:road-appeals-1996 -->": "road-appeals-1996.html",
@@ -330,9 +332,11 @@ def build_archive(destination):
                 data = data.replace(b"<!-- archive:xc-1996-results -->", results.encode("utf-8"))
             if b"<!-- archive:shoreline-2000 -->" in data:
                 data = data.replace(b"<!-- archive:shoreline-2000 -->", shoreline_results(SOURCES).encode("utf-8"))
-            if b"<!-- archive:cal-poly-2004 -->" in data:
-                records = SOURCES / "tables/cal-poly-2004.json"
-                data = data.replace(b"<!-- archive:cal-poly-2004 -->", meet_results(records).encode("utf-8"))
+            for meet in ("cal-poly-2004", "walk-2004"):
+                marker = f"<!-- archive:{meet} -->".encode("ascii")
+                if marker in data:
+                    records = SOURCES / "tables" / f"{meet}.json"
+                    data = data.replace(marker, meet_results(records).encode("utf-8"))
             for series in ("youth-xc", "fleet-mile"):
                 marker = f"<!-- archive:{series}-results -->".encode("ascii")
                 if marker in data:
