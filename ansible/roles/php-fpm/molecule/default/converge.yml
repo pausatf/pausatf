@@ -5,18 +5,8 @@
   gather_facts: true
 
   pre_tasks:
-    # The Noble CI image received stale HTTP responses for current package files.
-    - name: Use HTTPS for Ubuntu package downloads in the test container
-      ansible.builtin.replace:
-        path: /etc/apt/sources.list.d/ubuntu.sources
-        regexp: '^(URIs:[ \t]+)http(://(?:archive|security)\.ubuntu\.com/ubuntu/?[ \t]*)$'
-        replace: '\1https\2'
-      when: ansible_distribution == "Ubuntu" and ansible_distribution_release == "noble"
-
-    - name: Refresh the test container package index
-      ansible.builtin.apt:
-        update_cache: true
-      when: ansible_os_family == "Debian"
+    - name: Prepare package sources for Molecule
+      ansible.builtin.import_tasks: ../../../common/molecule/prepare-apt.yml
 
     - name: Install software-properties-common for add-apt-repository
       ansible.builtin.apt:

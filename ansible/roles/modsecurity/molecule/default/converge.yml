@@ -3,10 +3,12 @@
   hosts: all
   become: true
   pre_tasks:
+    - name: Prepare package sources for Molecule
+      ansible.builtin.import_tasks: ../../../common/molecule/prepare-apt.yml
+
     - name: Install Apache (dependency)
       apt:
         name: apache2
         state: present
-        update_cache: true
   roles:
     - role: modsecurity

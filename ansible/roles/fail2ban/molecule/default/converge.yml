@@ -6,5 +6,9 @@
     fail2ban_manage_service: false
     fail2ban_abuseipdb_enabled: false
     fail2ban_firehol_enabled: false
+  pre_tasks:
+    - name: Prepare package sources for Molecule
+      ansible.builtin.import_tasks: ../../../common/molecule/prepare-apt.yml
+
   roles:
     - role: fail2ban
