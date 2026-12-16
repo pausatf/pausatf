@@ -37,6 +37,7 @@
     owner: root
     group: root
     mode: "0700"
+    validate: /bin/bash -n %s
 
 - name: Ensure .well-known directory exists
   ansible.builtin.file:

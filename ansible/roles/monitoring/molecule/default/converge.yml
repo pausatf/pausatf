@@ -5,7 +5,8 @@
   vars:
     backup_enabled: true
     backup_schedule: "0 2 * * *"
-    backup_destination: /var/backups/wordpress
+    backup_destination: "/var/backups/molecule wordpress"
+    backup_keep_count: 2
     backup_retention_days: 30
     healthcheck_enabled: true
     healthcheck_token: "test-token-molecule"
@@ -15,21 +16,26 @@
     wordpress_installs:
       - name: pausatf-main
         path: /var/www/html
-        db_name: wordpress
-        db_user: wordpress
-        db_password: "molecule-test-password" # pragma: allowlist secret
+        db_name: molecule_source
+        db_user: root
+        db_password: ""  # Local socket authentication inside the test container.
         db_host: localhost
     backup_items:
-      - path: /var/www/html
-        name: wordpress-files
+      - path: /var/www/molecule-legacy
+        name: legacy-data
   pre_tasks:
-    - name: Install Apache and cron (dependencies)
+    - name: Install monitoring fixtures
       ansible.builtin.apt:
         name:
           - apache2
           - cron
+          - mariadb-server
         state: present
         update_cache: true
+    - name: Start disposable database
+      ansible.builtin.service:
+        name: mariadb
+        state: started
     - name: Create WordPress directory
       ansible.builtin.file:
         path: /var/www/html/.well-known

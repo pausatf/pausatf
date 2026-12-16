@@ -3,37 +3,69 @@
 # Managed by Ansible
 
 set -euo pipefail
+umask 077
 
-BACKUP_DIR="{{ backup_destination }}"
+BACKUP_DIR={{ backup_destination | quote }}
 RETENTION_DAYS="{{ backup_retention_days }}"
-DATE=$(date +%Y%m%d-%H%M%S)
+KEEP_COUNT="{{ backup_keep_count | default(3) }}"
 LOG_FILE="/var/log/wordpress-backup.log"
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
 }
 
-cleanup() {
-    rm -f /root/.my-backup-*.cnf
+fail() {
+    log "$1"
+    exit 1
 }
 
-log "Starting WordPress backup..."
-
-# Create backup directory
+# The lock covers both publication and rotation. Keep staging on the same
+# filesystem so each verified archive can be linked without overwriting a file.
 mkdir -p "$BACKUP_DIR"
-
-# Clean up all temp credential files on exit
+exec 9< "$BACKUP_DIR"
+flock -n 9 || fail "Another backup is in progress"
+[[ "$KEEP_COUNT" =~ ^[1-9][0-9]*$ && "$RETENTION_DAYS" =~ ^[0-9]+$ ]] || fail "Invalid backup retention"
+DATE=$(date +%Y%m%d-%H%M%S)
+stage=$(mktemp -d "$BACKUP_DIR/.wordpress-XXXXXXXX")
+_MYCNF=""
+published=()
+cleanup() {
+    if [[ -n "${published[0]:-}" ]]; then
+        rm -f -- "${published[@]}"
+    fi
+    if [[ -n "${_MYCNF:-}" ]]; then
+        rm -f -- "$_MYCNF"
+    fi
+    rm -f -- "$stage"/*.gz
+    rmdir "$stage"
+}
 trap cleanup EXIT
 trap 'log "Backup failed at line ${LINENO}"' ERR
 
+archive_files() {
+    local name=$1 source=$2
+    shift 2
+    local archive="$stage/$name-files-$DATE.tar.gz"
+    [[ ! -e "$archive" ]] || fail "Duplicate backup name: $name"
+    tar -czf "$archive" "$@" -C "$(dirname "$source")" -- "$(basename "$source")"
+    tar -tzf "$archive" > /dev/null
+}
+
+{% set file_only_items = (backup_items | default([])) | rejectattr('db_name', 'defined') | list %}
+{% for item in wordpress_installs + file_only_items %}
+backup_name={{ item.name | quote }}
+[[ "$backup_name" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]] || fail "Invalid backup name"
+{% endfor %}
+
+log "Starting WordPress backup..."
 {% for wp in wordpress_installs %}
 # Backup {{ wp.name }}
 log "Backing up {{ wp.name }}..."
 
-DB_HOST_RAW='{{ wp.db_host | default("localhost") }}'
+DB_HOST_RAW={{ wp.db_host | default("localhost") | quote }}
 DB_HOST="$DB_HOST_RAW"
-DB_PORT='{{ wp.db_port | default("") }}'
-DB_SSL_MODE='{{ wp.db_ssl_mode | default("") }}'
+DB_PORT={{ wp.db_port | default("") | quote }}
+DB_SSL_MODE={{ wp.db_ssl_mode | default("") | quote }}
 
 if [[ -z "$DB_PORT" && "$DB_HOST_RAW" == *:* ]]; then
     CANDIDATE_PORT="${DB_HOST_RAW##*:}"
@@ -51,9 +83,8 @@ fi
 log "Database backup connection for {{ wp.name }}: host=${DB_HOST} port=${DB_PORT:-default} ssl_mode=${DB_SSL_MODE:-default}"
 
 # Database backup — credentials via temp file to avoid MYSQL_PWD env exposure
-_MYCNF=$(mktemp /root/.my-backup-XXXXXX.cnf)
-chmod 600 "$_MYCNF"
-printf '[client]\nuser=%s\npassword=%s\n' '{{ wp.db_user }}' '{{ wp.db_password }}' > "$_MYCNF"
+_MYCNF=$(mktemp /root/.my-backup-XXXXXXXX.cnf)
+printf '[client]\nuser=%s\npassword=%s\n' {{ wp.db_user | quote }} {{ wp.db_password | quote }} > "$_MYCNF"
 MYSQLDUMP_ARGS=(--defaults-extra-file="$_MYCNF" --host="$DB_HOST")
 if [[ -n "$DB_PORT" ]]; then
     MYSQLDUMP_ARGS+=(--port="$DB_PORT")
@@ -61,42 +92,51 @@ fi
 if [[ -n "$DB_SSL_MODE" ]]; then
     MYSQLDUMP_ARGS+=(--ssl-mode="$DB_SSL_MODE")
 fi
-mysqldump "${MYSQLDUMP_ARGS[@]}" '{{ wp.db_name }}' | gzip > "$BACKUP_DIR/{{ wp.name }}-db-$DATE.sql.gz"
-rm -f "$_MYCNF"
+dump="$stage/{{ wp.name }}-db-$DATE.sql.gz"
+mysqldump "${MYSQLDUMP_ARGS[@]}" {{ wp.db_name | quote }} | gzip > "$dump"
+rm -f -- "$_MYCNF"
+_MYCNF=""
+# Consume the whole stream so gzip checks its trailer, even after a match.
+gzip -cd -- "$dump" | grep -E '^CREATE TABLE ' > /dev/null || fail "Invalid or empty database dump"
 
-# Files backup
-tar -czf "$BACKUP_DIR/{{ wp.name }}-files-$DATE.tar.gz" -C "$(dirname '{{ wp.path }}')" "$(basename '{{ wp.path }}')" --exclude="wp-content/cache" --exclude="wp-content/uploads/cache"
-
-log "{{ wp.name }} backup complete"
+archive_files {{ wp.name | quote }} {{ wp.path | quote }} \
+    --exclude=wp-content/cache --exclude=wp-content/uploads/cache
 
 {% endfor %}
-
-{% set file_only_items = (backup_items | default([])) | rejectattr('db_name', 'defined') | list %}
-{% if file_only_items %}
-# Backup non-WordPress file paths (no database)
 {% for item in file_only_items %}
-log "Backing up {{ item.name }} (files only)..."
-tar -czf "$BACKUP_DIR/{{ item.name }}-files-$DATE.tar.gz" \
-    -C "$(dirname '{{ item.path }}')" "$(basename '{{ item.path }}')"
-log "{{ item.name }} backup complete"
-
+archive_files {{ item.name | quote }} {{ item.path | quote }}
 {% endfor %}
-{% endif %}
-# Cleanup old backups
-log "Cleaning up backups older than $RETENTION_DAYS days..."
-find "$BACKUP_DIR" -name "*.gz" -mtime +"$RETENTION_DAYS" -delete
 
-# Safety net: keep only the {{ backup_keep_count | default(3) }} most recent of each type
+shopt -s nullglob
+archives=("$stage"/*.gz)
+[[ -n "${archives[0]:-}" ]] || fail "No backups configured"
+for archive in "${archives[@]}"; do
+    target="$BACKUP_DIR/${archive##*/}"
+    ln -T -- "$archive" "$target"
+    published+=("$target")
+done
+# A later retention failure must never roll back the new set.
+completed=("${published[@]}")
+published=()
+
+prune() {
+    local prefix=$1 suffix=$2
+    local pattern="$prefix-${DATE//[0-9]/[0-9]}.$suffix"
+    # Reserve a slot for this run, even if older backups have future mtimes.
+    find "$BACKUP_DIR" -maxdepth 1 -type f -name "$pattern" ! -name "$prefix-$DATE.$suffix" \
+        -mtime "+$RETENTION_DAYS" -delete
+    find "$BACKUP_DIR" -maxdepth 1 -type f -name "$pattern" ! -name "$prefix-$DATE.$suffix" \
+        -printf '%T@ %p\0' | sort -zrn | tail -z -n "+$KEEP_COUNT" | cut -z -d ' ' -f 2- | xargs -0r rm -f --
+}
+
 {% for wp in wordpress_installs %}
-ls -t "$BACKUP_DIR"/{{ wp.name }}-files-*.tar.gz 2>/dev/null | tail -n +{{ (backup_keep_count | default(3)) + 1 }} | xargs -r rm -f
-ls -t "$BACKUP_DIR"/{{ wp.name }}-db-*.sql.gz 2>/dev/null | tail -n +{{ (backup_keep_count | default(3)) + 1 }} | xargs -r rm -f
+prune {{ wp.name | quote }}-db sql.gz
+prune {{ wp.name | quote }}-files tar.gz
 {% endfor %}
-{% for item in (backup_items | default([])) | rejectattr('db_name', 'defined') | list %}
-ls -t "$BACKUP_DIR"/{{ item.name }}-files-*.tar.gz 2>/dev/null | tail -n +{{ (backup_keep_count | default(3)) + 1 }} | xargs -r rm -f
+{% for item in file_only_items %}
+prune {{ item.name | quote }}-files tar.gz
 {% endfor %}
 
-# Show backup sizes
 log "Backup sizes:"
-ls -lh "$BACKUP_DIR"/*-$DATE* 2>/dev/null | tee -a "$LOG_FILE" || true
-
+du -h -- "${completed[@]}" | tee -a "$LOG_FILE"
 log "Backup complete!"

@@ -41,6 +41,12 @@
       command: grep -q "Backup failed at line" /usr/local/sbin/backup-wordpress.sh
       changed_when: false
 
+    - name: Restore a backup and check failure handling and retention
+      ansible.builtin.script:
+        cmd: verify_backup.py
+        executable: /usr/bin/python3
+      changed_when: false
+
     - name: Check health check endpoint deployed
       stat:
         path: /var/www/html/.well-known/health-check.php

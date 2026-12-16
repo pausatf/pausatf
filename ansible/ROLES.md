@@ -366,6 +366,13 @@ script run every 30 minutes, and a WordPress backup script scheduled from
 - Variables: `monitoring_enabled` (`true`), `healthcheck_token` (vault),
   `backup_schedule` (cron string, `0 2 * * *` in `all.yml`),
   `backup_destination`, `backup_retention_days`, `backup_keep_count`.
+- The destination must support directory locks with `flock` and hard links.
+  Each run stages all files there, reads each tar archive and checks that
+  each compressed SQL dump contains a table definition. It then publishes
+  each archive without overwriting an existing file. Rotation applies only
+  to timestamped archives for configured jobs and counts the current run.
+- The monitoring Molecule scenario restores sample posts into a separate
+  MariaDB database and extracts both WordPress and legacy files in Docker.
 - The role ships `monitrc.j2` and service templates, and `all.yml` sets
   `monit_*` variables, but no task deploys monit configuration.
 - Used by: the last play of `site.yml` (all hosts), `playbooks/monitoring.yml`,
