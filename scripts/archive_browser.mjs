@@ -45,9 +45,48 @@ const banners = new Map([
     ['/data/2005/RRMile2005b.html', '/data/2007/HeaderRR.gif'],
 ]);
 
+const homepages = [
+    '/index.html', '/index-11-20-14.html', '/index-11-6-14.html',
+    '/index033009.html', '/index1.10.10.html', '/index1.30.12.html', '/index1.30b.html',
+    '/index8-20.html', '/index8-23-09.html', '/indexb.html',
+    '/indexpa11.16.10.html', '/indexpa11.24.10a.html',
+];
+
+async function checkHomepage(page, path, width) {
+    await page.goto('https://archive.test' + path);
+    const links = await page.$$('nav#topbar[aria-label="Association"] > a');
+    const expected = ['membership', 'faq', 'aboutpausatf', 'news', 'pacontacts'];
+    if (path === '/index.html' || path.startsWith('/index-11-')) expected.push('indexpafoundation');
+    assert.equal(links.length, expected.length, path);
+    for (const [index, link] of links.entries()) {
+        await page.keyboard.press('Tab');
+        assert.equal(await link.evaluate(anchor => new URL(anchor.href).pathname),
+            '/data/' + expected[index] + '.html', path);
+        assert.ok(await link.evaluate(anchor =>
+            anchor === document.activeElement && anchor.matches(':focus-visible') &&
+            getComputedStyle(anchor).outlineStyle !== 'none' && anchor.textContent.trim().length > 0
+        ), path + ' keyboard access to ' + expected[index]);
+    }
+    const layout = await page.evaluate(() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect();
+        const sidebar = box('#sidebar');
+        const content = box('#content');
+        const first = box('.home-columns > div:first-child');
+        const second = box('.home-columns > div:nth-child(2)');
+        return {
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            stacked: sidebar.top >= content.bottom && second.top >= first.bottom,
+            adjacent: sidebar.left >= content.right && second.left >= first.right,
+        };
+    });
+    assert.equal(layout.overflow, 0, path + ' overflow at ' + width);
+    assert.ok(width === 320 ? layout.stacked : layout.adjacent, path + ' columns at ' + width);
+}
+
 async function serveArchive(page) {
     const assets = new Map([
         ['/legacy-archive.css', 'text/css'],
+        ['/index2009b.css', 'text/css'],
         ['/data/2003/HeaderXC.gif', 'image/gif'],
         ['/data/2003/teamusa.jpg', 'image/jpeg'],
         ['/data/2008/USATFvert.gif', 'image/gif'],
@@ -59,7 +98,7 @@ async function serveArchive(page) {
     ]) assets.set('/data/youth/' + photo + '.jpg', 'image/jpeg');
     for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
-    for (const path of [...reports.keys(), ...banners.keys(), ...assets.keys()]) {
+    for (const path of [...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
         files.set('https://archive.test' + path, {
             contentType: assets.get(path) ?? 'text/html',
             body: await readFile('/site' + path),
@@ -106,6 +145,8 @@ try {
     await serveArchive(page);
     for (const width of [320, 1200]) {
         await page.setViewport({ width, height: 800 });
+        for (const path of homepages) await checkHomepage(page, path, width);
+        console.log(width, homepages.length, 'association homepages passed');
         for (const [path, asset] of banners) {
             await page.goto('https://archive.test' + path);
             assert.ok(await page.$eval(`img[src="${asset}"]`, image =>
