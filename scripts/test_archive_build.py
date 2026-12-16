@@ -1670,6 +1670,36 @@ class ArchiveBuildTests(unittest.TestCase):
                     heat = dict(tables)["midget-girls"]
                     self.assertEqual(heat.count("<tr><td>11</td>"), 2)
 
+    def test_announcement_headers_belong_to_their_dated_entries(self):
+        for path, years, layouts in (
+            ("indexofficials.html", {"2014": 10, "2013": 14}, 3),
+            ("indexofficialsa.html", {"2013": 4}, 1),
+            ("data/indexpafoundation.html", {"2013-2014": 5}, 2),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertEqual(page.count("<table"), layouts + len(years))
+                self.assertEqual(page.count('<table role="presentation"'), layouts)
+                for year, entries in years.items():
+                    label = f"announcements-{year}"
+                    self.assertEqual(page.count(f'id="{label}"'), 1)
+                    table = page.split(f'<table aria-labelledby="{label}"')[1].split("</table>")[0]
+                    header, *rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)
+                    self.assertEqual(header.count('<th scope="col"'), 2)
+                    self.assertIn("date", header.lower())
+                    self.assertEqual(len(rows), entries)
+                    for row in rows:
+                        self.assertEqual(row.count("<td>"), 2)
+                        self.assertRegex(row.split("</td>")[0], r"[0-9]")
+
+    def test_official_guides_use_layout_tables_for_photos(self):
+        for path in ("data/officialbecome.html", "data/2005/officialbecome.html"):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertIn("How to Become an Official | PA/USATF", page)
+                self.assertEqual(page.count('<table role="presentation"'), 2)
+                self.assertEqual(page.count("TFCliPicture"), 3)
+
     def test_tom_moore_notices_keep_their_schedule_and_navigation(self):
         for path, date, deadline, rows, first_year in (
             ("2006/TomMoore/tom_moore_home.html", "May 20, 2006", "extended to May 15", 26, 1998),
