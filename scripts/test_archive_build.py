@@ -469,6 +469,13 @@ class ArchiveBuildTests(unittest.TestCase):
                 row = (sections / family / "sections" / f"{name}.html").read_bytes()
                 self.assertEqual((self.site / "data" / page).read_bytes().count(row), count)
 
+    def test_standings_and_livescan_column_headers(self):
+        for name in ("2008/tfgppoints5.20.08.html", "2008/tfgppoints6.28.08.html",
+                     "ytflivescan5.20.08.html", "2008/ytflivescan5.20.08.html"):
+            with self.subTest(page=name):
+                page = (self.site / "data" / name).read_text(encoding="utf-8")
+                self.assertEqual(page.count('<th scope="col">'), 5)
+
     def test_relay_results_have_no_layout_column(self):
         page = (self.site / "data/2001/Relay2001.html").read_text(encoding="utf-8")
         rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, re.S)
@@ -482,7 +489,7 @@ class ArchiveBuildTests(unittest.TestCase):
             ("2002/YTFResults042702.html", 1081),
             ("2003/YTF042603R.html", 1032),
             ("2006/YTFVolunteers2006.html", 222),
-            ("2008/tfgppoints6.28.08.html", 247),  # Only the standings table remains.
+            ("2008/tfgppoints6.28.08.html", 248),  # 247 original rows plus the new header.
         ):
             with self.subTest(page=page):
                 markup = (self.site / "data" / page).read_text(encoding="utf-8")
