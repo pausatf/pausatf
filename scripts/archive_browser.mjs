@@ -174,7 +174,7 @@ async function serveArchive(page) {
     ]) assets.set('/data/youth/' + photo + '.jpg', 'image/jpeg');
     for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
-    for (const path of [youthBulletin, '/data/umrules.html', ...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
+    for (const path of [youthBulletin, '/data/umrules.html', '/data/coachlist06.html', ...homepages, ...reports.keys(), ...banners.keys(), ...assets.keys()]) {
         files.set('https://archive.test' + path, {
             contentType: assets.get(path) ?? 'text/html',
             body: await readFile('/site' + path),
@@ -306,6 +306,16 @@ try {
         const teamDivisions = await page.$$eval('#team-divisions > li', items => items.map(item => item.textContent.trim()));
         assert.deepEqual(teamDivisions, ['MEN', 'WOMEN', 'MIXED']);
         assert.ok(await page.$eval('#team-divisions', list => list.getBoundingClientRect().right <= window.innerWidth));
+        await page.goto('https://archive.test/data/coachlist06.html');
+        const coachTables = await page.$$eval('table[role="presentation"]', tables => tables.length);
+        assert.equal(coachTables, 2);
+        const coachHeaders = await page.$$eval('th[scope="col"]', headers => headers.map(header => header.textContent.trim()));
+        assert.deepEqual(coachHeaders, [
+            'name', 'school or club', 'e-mail address',
+            'name', 'school or club', 'e-mail address',
+            'name', 'school or club', 'e-mail address',
+            'name', 'school or club', 'e-mail address',
+        ]);
         console.log(width, 'ultra rules table headers passed');
     }
 } finally {
