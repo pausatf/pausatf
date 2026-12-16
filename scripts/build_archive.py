@@ -163,6 +163,7 @@ def build_archive(destination):
         # Expand January before its nested winner profiles.
         **{f"<!-- archive:youth-2010-{name} -->".encode(): f"youth-2010-{name}.html"
            for name in ("january", "profiles", "february", "march", "results", "footer")},
+        b"<!-- archive:youth-livescan-2008 -->": "youth-livescan-2008.html",
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
         b"<!-- archive:youth-track-social -->": "youth-track-social.html",
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
