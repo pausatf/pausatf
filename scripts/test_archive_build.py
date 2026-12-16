@@ -213,6 +213,33 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn(b"\x00", cross_country)
         self.assertIn(b"December 7 1997", cross_country)
 
+    def test_fixed_width_results_are_readable_and_keyboard_scrollable(self):
+        for path, lines, appeals in (
+            ("1996/MarMen.html", 1663, True),
+            ("1997/10KA97.html", 857, True),
+            ("1997/13M97.html", 1040, True),
+            ("1997/26M97.html", 1617, False),
+            ("1997/XCNat97.html", 802, False),
+            ("1998/12K98ag.html", 349, True),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / "data" / path).read_text(encoding="utf-8")
+                self.assertNotRegex(page, r"[\x00-\x08\x0b-\x1f\x7f-\x9f\ufffd]")
+                self.assertEqual(page.count('<h1 id="race">'), 1)
+                regions = re.findall(
+                    r'<div class="race-scroll" role="region" aria-labelledby="(\w+)" tabindex="0">\s*'
+                    r'<pre class="race-text">(.*?)</pre>\s*</div>', page, re.S,
+                )
+                labels = ["men", "women"] if path.startswith("1998/") else ["race"]
+                self.assertEqual([label for label, _ in regions], labels)
+                for label in labels:
+                    self.assertIn(f'id="{label}"', page)
+                self.assertEqual(sum(bool(line.strip()) for _, text in regions for line in text.splitlines()), lines)
+                self.assertEqual('<aside id="appeals">' in page, appeals)
+                self.assertNotIn("<!-- archive:", page)
+                if path in ("1996/MarMen.html", "1998/12K98ag.html"):
+                    self.assertIn('href="#appeals"', page)
+
     def test_archive_has_no_blank_or_break_only_headings(self):
         empty = re.compile(rb"<h([1-6])\b[^>]*>(?:\s|&nbsp;|<br\s*/?>)*</h\1>", re.I)
         blank = [

@@ -196,6 +196,11 @@ table {
   overflow-x: auto;
 }
 
+/* Keep the named region as the only scroll container for fixed-width results. */
+.race-scroll > .race-text {
+  overflow: visible;
+}
+
 :is(.xc-scroll, .road-scroll):focus-visible,
 .race-scroll:focus-visible {
   outline: 3px solid #005a9c;
