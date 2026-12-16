@@ -300,6 +300,10 @@ table {
   height: 5px;
 }
 
+.walk-points {
+  color: #006400;
+}
+
 .archive-document {
   overflow-wrap: anywhere;
 }

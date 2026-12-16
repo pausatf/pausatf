@@ -1,0 +1,41 @@
+{
+  "women": [
+    ["1", "Kelly Wong, 30", "GGRW", "27:42", "10"],
+    ["2", "Leslie Sokol, 48", "SCTC", "28:59", "9"],
+    ["3", "Nicolle Goldman, 47", "SRW", "29:55", "8"],
+    ["4", "M. J. Baglin, 59", "PRO", "32:02", "7"],
+    ["5", "Vicky Cady, 47", "MPWWWC", "32:50", "6"],
+    ["6", "Louise Walters, 66", "SRW", "32:56", "5"],
+    ["7", "Andree Enos, 36", "PRO", "33:42", "4"],
+    ["8", "Marge Garnero, 65", "MPWWWC", "34:08", "3"],
+    ["9", "Marilyn McLoughlin, 60", "SCTC", "40:09", "2"],
+    ["10", "Rosewitha Albrecht, 67", "GGRW", "40:18", "1"]
+  ],
+  "men": [
+    ["1", "Joe Berendt, 50", "SRW", "27:58", "10"],
+    ["2", "Daniel Coupal, 40", "Unattached", "28:46", "9"],
+    ["3", "Ted Moore, 67", "PRO", "29:19", "8"],
+    ["4", "Dick Petruzzi, 73", "PRO", "33:28", "7"],
+    ["5", "Jon Price, 56", "PRO", "33:36", "6"],
+    ["6", "Joe Anderson, 66", "SCTC", "36:58", "5"],
+    ["7", "Rich Hansen, 79", "GGRW", "40:19", "0"]
+  ],
+  "graded": [
+    ["1", "Louise Walters, 66", "83.40%", "10"],
+    ["2", "Ted Moore, 67", "83.34%", "9"],
+    ["3", "M. J. Baglin, 59", "79.55%", "8"],
+    ["4", "Marge Garnero, 65", "79.54%", "7"],
+    ["5", "Leslie Sokol, 48", "79.47%", "6"],
+    ["6", "Dick Petruzzi, 73", "78.14%", "5"],
+    ["7", "Nicolle Goldman, 47", "76.38%", "4"],
+    ["8", "Joe Berendt, 50", "74.67%", "3"],
+    ["9", "Kelly Wong, 30", "73.23%", "2"],
+    ["10", "Vickie Cady, 47", "69.59%", "1"],
+    ["11", "Rosewitha Albrecht, 67", "68.94%", "1"],
+    ["12", "Daniel Coupal, 40", "67.44%", "1"],
+    ["13", "Joe Anderson, 66", "65.42%", "1"],
+    ["14", "Jon Price, 56", "65.38%", "1"],
+    ["15", "Marilyn McLoughlin, 60", "64.09%", "1"],
+    ["16", "Andree Enos, 36", "62.36%", "1"]
+  ]
+}

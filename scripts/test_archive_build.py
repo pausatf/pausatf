@@ -471,6 +471,29 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertTrue(all(row.count("<td>") == columns - 1 for _, row in rows))
         return headings, rows
 
+    def test_2006_walk_results_keep_finishers_and_age_grades(self):
+        for date, counts in [
+            ("0507", (10, 7, 16)), ("0528", (7, 5, 12)), ("0709", (10, 10, 19)),
+            ("0715", (11, 11, 22)), ("0910", (7, 7, 11)), ("1115", (11, 10, 18)),
+        ]:
+            with self.subTest(race=date):
+                path = self.site / f"data/2006/RW{date}06results.html"
+                page = path.read_text(encoding="utf-8")
+                tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+                keys = [key for key, _ in tables]
+                self.assertEqual(keys, ["women", "men", "graded"])
+                self.assertEqual(re.findall(r'href="#([^"]+)"', page), keys)
+                for (key, table), count in zip(tables, counts):
+                    self.assertIn(f'<h2 id="{key}">', page)
+                    self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                    metrics = ["Age %"] if key == "graded" else ["Team", "Time"]
+                    columns = re.findall(r'<th scope="col">(.*?)</th>', table)
+                    self.assertEqual(columns, ["Place", "Name/Age", *metrics, "Points"])
+                    self.assertEqual(table.count('<th scope="row">'), count)
+                if date == "1115":
+                    self.assertEqual(page.count("<tr><td></td>"), 3)
+                    self.assertIn("Not a PA Member", page)
+
     def test_modesto_events_and_team_scores(self):
         page = (self.site / "data/2002/TrkMeetMay10.html").read_text(encoding="utf-8")
         first, second = page.split('<h2 id="day2">')
