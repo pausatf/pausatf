@@ -871,3 +871,42 @@ a.youth-media:focus-visible {
   aspect-ratio: 800 / 219;
   margin-inline: auto;
 }
+
+.youth-news {
+  max-width: 48rem;
+  font: 1rem/1.6 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.youth-news :is(h1, h2) {
+  color: #831637;
+  line-height: 1.25;
+}
+
+.youth-news figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.youth-news figcaption {
+  flex: 1 1 16rem;
+}
+
+.youth-news .youth-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.youth-news summary {
+  cursor: pointer;
+  padding-block: .625rem;
+}
+
+.youth-news li {
+  margin-block: .5rem;
+}

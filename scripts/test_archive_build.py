@@ -821,6 +821,37 @@ class ArchiveBuildTests(unittest.TestCase):
                 for obsolete in ("yahooapis.com", "document.write", "<font", "<!-- archive:"):
                     self.assertNotIn(obsolete, page)
 
+    def test_youth_news_2007_editions_and_photos(self):
+        folder = self.site / "data"
+        for name, dates, count in (("2007/indexyouth.html", "July 24–31", 5),
+                                   ("2007indexyouth.html", "July 24–29", 9)):
+            with self.subTest(name=name):
+                page = (folder / name).read_text(encoding="utf-8")
+                self.assertIn(dates, page)
+                self.assertNotRegex(page, r"(?i)<table\b|<!-- archive:|FoundUnload")
+                self.assertEqual(page.count("<h1>"), 1)
+                self.assertEqual(page.count("DUID=USATF_2007_07_"), 7)
+                links = Links()
+                links.feed(page)
+                for story in ("ytfworlds07.html", "tfusatfjroutdoors07.html", "ytfsorensen07.pdf"):
+                    self.assertIn("/data/2007/" + story, links.anchors)
+                for url in links.anchors:
+                    if url.startswith(("http://", "https://")):
+                        continue
+                    self.assertTrue(url.startswith("/"), url)
+                    self.assertTrue((self.site / (url.lstrip("/") or "index.html")).is_file(), url)
+                images = re.findall(r'<img src="(/data/youth/[^"]+)"[^>]+alt="[^"]+"', page)
+                self.assertEqual(len(set(images)), count)
+                for url in images:
+                    self.assertTrue((self.site / url.lstrip("/")).is_file(), url)
+        july = (folder / "2007/indexyouth.html").read_text(encoding="utf-8")
+        self.assertIn("YouthFlash3.swf", july)
+        self.assertIn("Greg Ashman", july)
+        annual = (folder / "2007indexyouth.html").read_text(encoding="utf-8")
+        self.assertIn("Don Gosney", annual)
+        self.assertIn("Doug Speck", annual)
+        self.assertIn("BillyMills2007.html", annual)
+
     def test_youth_menu_destinations_stay_local(self):
         for path, destination in [
             ("indexyouth.4.6.2012.html", "indexyouth033009.html"),
