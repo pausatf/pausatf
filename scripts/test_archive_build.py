@@ -105,6 +105,27 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn("Susan B. Anthony", earlier.split('id="road-2005"')[0])
         self.assertEqual(current.split('id="road-2005"')[1], earlier.split('id="road-2005"')[1])
 
+    def test_ultra_rules_tables_have_confirmed_column_headers(self):
+        page = (self.site / "data/umrules.html").read_text(encoding="utf-8")
+        tables = re.findall(r"<table\b.*?</table>", page, re.S)
+        expected = {
+            "Division": (["Division", "Age range"], 6),
+            "Minimum distance": (["Duration", "Minimum distance"], 4),
+        }
+        for label, (headers, data_rows) in expected.items():
+            with self.subTest(table=label):
+                matching = [table for table in tables if f">{label}</th>" in table]
+                if label == "Minimum distance":
+                    self.assertEqual(len(matching), 2)
+                else:
+                    self.assertEqual(len(matching), 1)
+                for table in matching:
+                    self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', table), headers)
+                    rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", table, re.S)
+                    self.assertEqual(len(rows), data_rows + 1)
+                    for row in rows[1:]:
+                        self.assertEqual(row.count("<td>"), len(headers))
+
     def test_modesto_schedule_keeps_field_locations_and_running_information(self):
         page = (self.site / "data/2007/tf07modestorelays.html").read_text()
         for key, last_column, count in [("field", "Location", 13), ("running", "Information", 24)]:
