@@ -308,6 +308,41 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertEqual(calendar.count('role="region"'), 5)
         self.assertIn("11/11/2008", calendar)
 
+    def test_association_menu_keyboard_controls_and_search_labels(self):
+        archive_paths = {}
+        for file in (self.site / "data").rglob("*.html"):
+            url = "/" + file.relative_to(self.site).as_posix()
+            archive_paths.setdefault(url.casefold(), set()).add(url)
+        for path, groups, links in (
+            ("data/1999/index2005c4.html", 7, 63),
+            ("data/1999/index2005f2.html", 7, 63),
+            ("data/2007/index.html", 12, 87),
+            ("data/2007/jeffT-save/index.html", 12, 87),
+        ):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                menu = page.split('class="association-nav"')[1].split("</nav>")[0]
+                self.assertEqual(menu.count("<details"), groups)
+                self.assertEqual(menu.count("<summary "), groups)
+                self.assertEqual(menu.count("<a href="), links)
+                for destination in re.findall(r'href="(/data/[^"?]+\.html)"', menu):
+                    if destination.casefold() in archive_paths:
+                        self.assertIn(destination, archive_paths[destination.casefold()])
+                self.assertNotIn("accesskey=", page.lower())
+                self.assertNotIn("menuExpandable2.js", page)
+                self.assertNotIn("initializeMenu", page)
+                if path.startswith("data/2007/"):
+                    self.assertNotRegex(page, r'<table\b(?! role="presentation")')
+        self.assertNotIn("accesskey=", (self.site / "data/faq.html").read_text(encoding="utf-8").lower())
+
+        for path in ("data/2007/index.html", "index1.10.10.html", "index1.30.12.html",
+                     "index1.30b.html", "index8-23-09.html", "indexpa11.16.10.html", "indexpa11.24.10a.html"):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertEqual(page.count('id="archive-search"'), 1)
+                self.assertRegex(page, r'<label[^>]* for="archive-search">[^<]*PAUSATF Site</label>')
+                self.assertRegex(page, r'<input id="archive-search"[^>]*name="query"')
+
     def test_youth_menus_use_native_controls_and_unique_fragments(self):
         menu = re.compile(
             r'<details class="youth-menu">\s*<summary id="([a-z]+)Actuator">[^<>]+</summary>'
