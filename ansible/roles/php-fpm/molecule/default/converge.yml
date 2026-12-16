@@ -5,14 +5,21 @@
   gather_facts: true
 
   pre_tasks:
-    - name: Update apt cache
-      apt:
+    # The Noble CI image received stale HTTP responses for current package files.
+    - name: Use HTTPS for Ubuntu package downloads in the test container
+      ansible.builtin.replace:
+        path: /etc/apt/sources.list.d/ubuntu.sources
+        regexp: '^(URIs:\s+)http://((?:archive|security)\.ubuntu\.com/ubuntu/?)$'
+        replace: '\1https://\2'
+      when: ansible_distribution == "Ubuntu" and ansible_distribution_release == "noble"
+
+    - name: Refresh the test container package index
+      ansible.builtin.apt:
         update_cache: true
-        cache_valid_time: 3600
       when: ansible_os_family == "Debian"
 
     - name: Install software-properties-common for add-apt-repository
-      apt:
+      ansible.builtin.apt:
         name: software-properties-common
         state: present
       when: ansible_os_family == "Debian"
