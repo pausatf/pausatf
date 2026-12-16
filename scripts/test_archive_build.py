@@ -502,6 +502,27 @@ class ArchiveBuildTests(unittest.TestCase):
             incoming += data.count(b'/data/LDRGuide.html"')
         self.assertGreaterEqual(incoming, 30)
 
+    def test_shoreline_search_and_results_share_accessible_finishes(self):
+        folder = self.site / "data/2000"
+        self.assertTrue((folder / "shoreline-search.js").is_file())
+        self.assertTrue((folder / "XCSHORE00ag.html").is_file())
+        source = json.loads((ROOT / "archive-src/tables/shoreline-2000.json").read_bytes())
+        # The two original exports both skip place 41 in the women's race.
+        self.assertEqual([int(row[0]) for row in source["women"]], [n for n in range(1, 83) if n != 41])
+        self.assertEqual([int(row[0]) for row in source["men"]], list(range(1, 129)))
+        for filename in ("SearchShore.html", "XCSHORE00.html"):
+            page = (folder / filename).read_text(encoding="utf-8")
+            self.assertIn('src="/data/2000/shoreline-search.js" defer', page)
+            self.assertIn('<label for="athlete">', page)
+            self.assertNotIn("document.write", page)
+            for key, rows in source.items():
+                self.assertIn(f'role="region" aria-labelledby="{key}" tabindex="0"', page)
+                table = page.split(f'<table aria-labelledby="{key}">')[1].split("</table>")[0]
+                self.assertEqual(table.count('<th scope="col">'), 7)
+                self.assertEqual(table.count('<th scope="row">'), len(rows))
+                cells = re.findall(r'<t[dh][^>]*>([^<]*)</t[dh]>', table.split("<tbody>")[1])
+                self.assertEqual(list(map(unescape, cells)), [value for row in rows for value in row])
+
     def test_cal_poly_event_links_and_results(self):
         page = (self.site / "data/2004/TrkMeetMar20.html").read_text(encoding="utf-8")
         events = re.findall(r'<li><a href="#([0-9]+)">(.*?)</a></li>', page)

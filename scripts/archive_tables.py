@@ -207,6 +207,17 @@ def result_table(key, label, columns, rows, *, walk_points=False):
     return "\n".join(output)
 
 
+def shoreline_results(sources):
+    """Publish the same printed finishes at both historical Shoreline URLs."""
+    rows = json.loads((sources / "tables/shoreline-2000.json").read_bytes())
+    columns = ("Place", "Athlete", "Time", "Age group", "Group place", "Race number", "Pace")
+    return "\n".join([
+        (sources / "shoreline-2000.html").read_text(encoding="utf-8"),
+        result_table("women", "Women", columns, rows["women"]),
+        result_table("men", "Men", columns, rows["men"]),
+    ])
+
+
 def cal_poly_results(sources):
     """Keep the printed event numbers as fragment targets and preserve meet order."""
     events = json.loads((sources / "tables/cal-poly-2004.json").read_bytes())
