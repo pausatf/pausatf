@@ -160,6 +160,8 @@ def build_archive(destination):
     media[b"<!-- archive:youth-media animation -->"] = ARCHIVED_ANIMATION.encode("ascii")
     shared_sections = {
         b"<!-- archive:xc-1996-meet -->": "xc-1996-meet.html",
+        # Expand the combined results pages before their navigation and closing tags.
+        b"<!-- archive:youth-results-2007 -->": "youth-results-2007.html",
         b"<!-- archive:home-contacts -->": "home-contacts.html",
         b"<!-- archive:document-end -->": "document-end.html",
         # Expand January before its nested winner profiles.
