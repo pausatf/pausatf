@@ -14,7 +14,6 @@ import sys
 import tempfile
 
 from archive_newsletter import render_newsletter
-from archive_youth_animation import ARCHIVED_ANIMATION
 from archive_youth_typography import YouthTypography
 from archive_editions import render_edition
 from archive_normalize import normalize_page
@@ -101,10 +100,65 @@ def label_results(stage):
         shutil.copystat(CONTENT / relative, page)
 
 
-def youth_link(label, url):
+def youth_media():
+    """Share edition-specific images and accessible alternatives in the youth archive."""
+    media = {path.stem: path.read_text(encoding="utf-8").rstrip("\n")
+             for path in (SOURCES / "youth-media").glob("*.html")}
+    for name, number, label in (
+        ("stories", "01", "Stories &amp; Profiles"),
+        ("quick-links", "02", "Quick Links"),
+        ("news", "03", "Latest News"),
+        ("schedule", "04", "Schedule at a Glance"),
+        ("updates", "06", "Latest Updates"),
+    ):
+        media[name] = f'<img src="/data/youth/patitle{number}.jpg" width="240" height="43" alt="{label}">'
+
+    for number in ("", "2", "3", "8", "11", "15", "17"):
+        media[f"still-{number or 'original'}"] = (
+            f'<img src="/data/youth/youthbannerC{number}.jpg" width="800" height="219" '
+            'alt="Pacific Association youth athletics">'
+        )
+
+    home = 'href="/indexyouth.html" target="_top"'
+    for name, image in (("cross-country", "xcbannerC1"), ("coaches", "coachesbannerC2")):
+        media[name] = (
+            f'<a class="youth-banner" {home}><img src="/data/youth/{image}.jpg" '
+            'width="800" height="219" alt="PAUSATF Youth Site"></a>'
+        )
+    for count in (14, 17, 23):
+        media[f"banner-{count}"] = (
+            f'<a class="youth-banner" {home} data-banner-count="{count}">PAUSATF Youth Site</a>'
+            '<script type="module" src="/data/youth/banner.js"></script>'
+        )
+    return {f"<!-- archive:youth-media {key} -->".encode(): value.encode("utf-8") for key, value in media.items()}
+
+
+def youth_link(label, url, *, bulletin=False):
     if not re.match(r"^(?:https?://|/(?!/))", url):
         raise ValueError(f"Invalid youth menu destination {url}")
-    return f'<a href="{html.escape(url)}">{html.escape(label)}</a>'
+    style = ' style="color:#8A0808;"' if bulletin else ''
+    return f'<a href="{html.escape(url)}"{style}>{html.escape(label)}</a>'
+
+
+def youth_story(item):
+    """Render an archived quick link or illustrated headline in its original column."""
+    link = youth_link(item["label"], item["url"], bulletin=True)
+    if "headline" not in item:
+        indent = item["indent"]
+        if indent not in (0, 20):
+            raise ValueError("Unexpected youth link indentation")
+        end = "<br>" if item.get("break") else ""
+        return f'<div style="padding-left:{indent}px; padding-top:7px">{link}{end}</div>'
+
+    icons = []
+    for src in item["icons"]:
+        if src not in ("pointer.gif", "lilpointer.png", "/pointer.gif", "/lilpointer.png", "/images/new2ani.gif"):
+            raise ValueError("Unexpected youth bulletin icon")
+        icons.append(f'<img src="{src}" alt="">')
+    return (
+        '<div style="padding-right:10px; padding-top:1px"><p class="archive-font-small">'
+        f'{"".join(icons)}{html.escape(item["headline"])} {link}</p></div>'
+    )
 
 
 def youth_navigation(catalog):
@@ -153,11 +207,11 @@ def build_archive(destination):
         for path in (SOURCES / "heads").glob("*.html")
     }
     navigation = youth_navigation(json.loads((SOURCES / "youth-menus.json").read_bytes()))
-    media = {
-        f"<!-- archive:youth-media {path.stem} -->".encode(): path.read_bytes().rstrip(b"\n")
-        for path in (SOURCES / "youth-media").glob("*.html")
+    media = youth_media()
+    stories = {
+        name.encode("ascii"): youth_story(item).encode("ascii", "xmlcharrefreplace")
+        for name, item in json.loads((SOURCES / "youth-stories.json").read_bytes()).items()
     }
-    media[b"<!-- archive:youth-media animation -->"] = ARCHIVED_ANIMATION.encode("ascii")
     shared_sections = {
         b"<!-- archive:xc-1996-meet -->": "xc-1996-meet.html",
         # Expand the combined results pages before their navigation and closing tags.
@@ -168,6 +222,14 @@ def build_archive(destination):
         **{f"<!-- archive:youth-2010-{name} -->".encode(): f"youth-2010-{name}.html"
            for name in ("january", "profiles", "february", "march", "results", "footer")},
         b"<!-- archive:youth-livescan-2008 -->": "youth-livescan-2008.html",
+        **{f"<!-- archive:youth-{name} -->".encode(): f"youth-{name}.html"
+           for name in (
+               "bulletin", "page-styles", "page-opening", "masthead-end", "jo-2011", "march-meets",
+               "article-header", "article-links", "article-panel", "xc-opening", "xc-2011", "xc-schedule",
+               "sacramento-intro", "program-intro", "spring-intro", "sacramento-logo", "sacramento-link",
+               "simplot-profile", "coach-thanks", "summer-social", "track-july", "cross-fall",
+               "spring-links", "updates-heading", "july-heading", "news-2012", "news-2013", "signings",
+           )},
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
         b"<!-- archive:youth-track-social -->": "youth-track-social.html",
         b"<!-- archive:junior-olympics-2008 -->": "junior-olympics-2008.html",
@@ -190,11 +252,14 @@ def build_archive(destination):
                 if relative.parent.as_posix() in {"data/2004/2005", "data/2004/2005/standings"}:
                     original = archive_path(CONTENT, Path("data/2005") / relative.name)
                 data = render_edition(data, (CONTENT / relative).parent, results_source=original)
-            if relative.as_posix() in navigation:
-                data = insert_youth_navigation(data, navigation[relative.as_posix()], relative)
             for marker, filename in shared_sections.items():
                 if marker in data:
                     data = data.replace(marker, (SOURCES / filename).read_bytes())
+            if b"<!-- archive:youth-story " in data:
+                data = re.sub(rb"<!-- archive:youth-story ([a-z0-9-]+) -->", lambda m: stories[m[1]], data)
+            # The shared masthead contains the body anchor for the navigation.
+            if relative.as_posix() in navigation:
+                data = insert_youth_navigation(data, navigation[relative.as_posix()], relative)
             if b"<!-- archive:youth-media" in data:
                 for marker, link in media.items():
                     data = data.replace(marker, link)

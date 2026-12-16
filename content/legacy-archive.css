@@ -648,3 +648,13 @@ a.youth-media:focus-visible {
 .youth-results .previous-years {
   font-size: large;
 }
+
+/* Reserve the banner space while the selected photo loads. */
+.youth-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 800px);
+  aspect-ratio: 800 / 219;
+  margin-inline: auto;
+}

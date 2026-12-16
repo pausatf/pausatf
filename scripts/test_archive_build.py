@@ -337,6 +337,126 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertNotIn("menuExpandable2.js", page)
                 self.assertNotIn("accesskey=", page)
 
+    def test_youth_banners_and_image_titles_are_local_and_labeled(self):
+        for page, count in (
+            ("indexyouth.04.12.2010.html", 14),
+            ("indexyouth.4.28.2010.html", 17),
+            ("indexyouth.html", 23),
+            ("yfxcountry2012.html", 23),
+        ):
+            with self.subTest(page=page):
+                markup = (self.site / page).read_text(encoding="utf-8")
+                self.assertIn(f'data-banner-count="{count}">PAUSATF Youth Site</a>', markup)
+                self.assertEqual(markup.count('src="/data/youth/banner.js"'), 1)
+                self.assertIn("Original youth animation (archived Flash file)", markup)
+                self.assertNotIn("replayFlash()", markup)
+                self.assertNotIn("adBanner1", markup)
+                self.assertNotIn("yahooapis.com", markup)
+                self.assertNotIn("YAHOO.widget.Layout", markup)
+                self.assertEqual(markup.count("<title>PA Youth Cross Country &amp; Track and Field</title>"), 1)
+
+        script = (self.site / "data/youth/banner.js").read_text(encoding="utf-8")
+        self.assertNotIn("document.write", script)
+        for suffix in ("", 12, 2, 3, 4, 6, 7, 8, 9, 11, 14, 15, 13, *range(16, 26)):
+            self.assertTrue((self.site / f"data/youth/youthbannerC{suffix}.jpg").is_file())
+        for page, image in (("yca.html", "coachesbannerC2"), ("yfxcountry.html", "xcbannerC1"),
+                            ("indexyouth.03.10.10.html", "youthbannerC2")):
+            with self.subTest(page=page):
+                markup = (self.site / page).read_text(encoding="utf-8")
+                self.assertIn(f'src="/data/youth/{image}.jpg"', markup)
+                self.assertNotIn("banner.js", markup)
+                self.assertTrue((self.site / f"data/youth/{image}.jpg").is_file())
+
+        article = (self.site / "indexyouth.03.10.10.html").read_text(encoding="utf-8")
+        headings = re.findall(r'<img src="(/data/youth/patitle\d+.jpg)"[^>]*alt="([^"]+)"', article)
+        self.assertEqual([unescape(label) for _, label in headings], [
+            "Stories & Profiles", "Schedule at a Glance", "Quick Links", "Latest News", "Latest Updates",
+        ])
+        for filename, _ in headings:
+            self.assertTrue((self.site / filename.lstrip("/")).is_file())
+
+    def test_all_editions_use_the_shared_form_without_spacer_images(self):
+        expected = {
+            'indexyouth.01.04.2013.html',
+            'indexyouth.03.29.2010.html',
+            'indexyouth.04.12.2010.html',
+            'indexyouth.07.18.2010.html',
+            'indexyouth.10.18.2012.html',
+            'indexyouth.10.25.2010.html',
+            'indexyouth.2.28.2014.html',
+            'indexyouth.4.21.2014.html',
+            'indexyouth.4.28.2010.html',
+            'indexyouth.4.6.2012.html',
+            'indexyouth.5.18.2011.html',
+            'indexyouth.cynci.html',
+            'indexyouth.html',
+            'indexyouth111.html',
+            'indexyouth4.7.14.html',
+            'indexyouth_2011.html',
+            'indexyouth_7.28.2010.html',
+            'indexyouth_DestroyEverything.html',
+            'indexyouth_old.html',
+            'indexyouth_twitter.html',
+            'yftrackandfield.html',
+            'yftrackandfield2011.html',
+            'yfxcountry2012.html',
+            'youthtrackandfield2012.html',
+        }
+        pages = set()
+        for path in self.site.glob("*.html"):
+            page = path.read_bytes()
+            if b"youth-newsletter-badge" not in page:
+                continue
+            pages.add(path.name)
+            with self.subTest(path=path.name):
+                self.assertEqual(page.count(b'<form name="ccoptin"'), 1)
+                self.assertNotIn(b"img.constantcontact.com/ui/images/visitor/", page)
+                self.assertNotIn(b"img.constantcontact.com/ui/images/spacer.gif", page)
+                self.assertIn(b'aria-labelledby="newsletter-title"', page)
+                self.assertEqual(page.count(b'id="newsletter-title"'), 1)
+                if path.name in {"indexyouth.03.29.2010.html", "indexyouth_old.html"}:
+                    self.assertIn(b">Join Our PA/USATF Youth Email List</strong>", page)
+                else:
+                    self.assertIn(b">Join our PA/USATF Youth Newsletter</strong>", page)
+                self.assertIn(b'alt="Constant Contact SafeSubscribe"', page)
+                self.assertIn(b'name="ea"', page)
+                self.assertIn(b'name="go" value="Join"', page)
+                self.assertIn(b'name="m" value="1102742452830"', page)
+                self.assertIn(b'name="p" value="oi"', page)
+        self.assertEqual(pages, expected)
+
+    def test_youth_updates_do_not_nest_each_article_inside_the_previous_one(self):
+        for name in ("indexyouth", "indexyouth.2.28.2014", "indexyouth4.7.14", "indexyouth.4.21.2014"):
+            with self.subTest(name=name):
+                page = (self.site / (name + ".html")).read_text(encoding="utf-8")
+                updates = page.split('alt="Latest Updates">', 1)[1].split('alt="Latest News">', 1)[0]
+                self.assertNotIn("<divpadding", updates)
+                depth = 0
+                for tag in re.findall(r"</?div\b[^>]*>", updates):
+                    depth += -1 if tag == "</div>" else 1
+                    self.assertIn(depth, (-1, 0))
+                self.assertEqual(depth, 0)
+                self.assertEqual(page.count("How Wind Assistance Works"), 1)
+
+    def test_youth_refund_link_ends_before_the_next_meet(self):
+        page = (self.site / "indexyouth.html").read_text(encoding="utf-8")
+        self.assertNotIn("<font ", page)
+        self.assertIn('>Refunds and more info</a></p>', page)
+        self.assertIn('PA Youth Track & Field Championships <a href="/data/2014/youth/ytfPAChampsResults.htm"', page)
+
+    def test_youth_bulletins_keep_their_own_stories_and_links(self):
+        for name in ("indexyouth.03.10.10", "indexyouth.video", "indexyouth.04.12.2010"):
+            with self.subTest(name=name):
+                page = (self.site / (name + ".html")).read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:", page)
+                self.assertIn("Youth 2009 Cross Country Standings", page)
+                self.assertIn("Coaches, Officials &amp; Volunteers Cleared", page)
+                self.assertEqual(page.count('href="/data/2010/youth/ytflisakinimaka.html"'),
+                                 0 if name.endswith("04.12.2010") else 1)
+        coaches = (self.site / "yca.html").read_bytes()
+        self.assertNotIn(b"MM_reloadPage", coaches)
+        self.assertNotIn(b"initializeMenu(", coaches)
+
     def test_youth_highlights_retain_media_without_flash_players(self):
         for page in self.site.glob("indexyouth*.html"):
             with self.subTest(page=page.name):
