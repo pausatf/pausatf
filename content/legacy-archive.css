@@ -640,3 +640,11 @@ a.youth-media:focus-visible {
   outline: 3px solid #003b80;
   outline-offset: 2px;
 }
+
+.youth-results :is(h2, h3, p:last-child) {
+  text-align: center;
+}
+
+.youth-results .previous-years {
+  font-size: large;
+}
