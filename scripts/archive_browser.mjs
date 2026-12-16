@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
 const reports = new Map([
+    ['/data/2007/indexyouth.html', 0],
+    ['/data/2007indexyouth.html', 0],
     ['/data/XC.html', 0],
     ['/data/2001/XCResults.html', 0],
     ['/data/2003/XCYear-endMoney2003.html', 2],
@@ -46,6 +48,11 @@ async function serveArchive(page) {
         ['/data/2003/HeaderXC.gif', 'image/gif'],
         ['/data/2003/teamusa.jpg', 'image/jpeg'],
     ]);
+    for (const photo of [
+        'Kosinski', 'Richardson', 'tn_billyMills', 'tn_diazConnell', 'youngbloodgwi',
+        'ytfbrianastewart', 'ytfntljos07racewalk', 'ytfsorensen07th', 'ytfyoungbloodsm',
+        'youthbannerC', 'valentine7actionb',
+    ]) assets.set('/data/youth/' + photo + '.jpg', 'image/jpeg');
     for (const asset of banners.values()) assets.set(asset, 'image/gif');
     const files = new Map();
     for (const path of [...reports.keys(), ...banners.keys(), ...assets.keys()]) {
@@ -104,8 +111,17 @@ try {
         console.log(width, banners.size, 'sport banners passed');
         for (const [path, count] of reports) {
             await page.goto('https://archive.test' + path);
-            assert.ok(await page.$$eval('img', images => images.every(image => image.naturalWidth > 0)),
-                path + ' has an unavailable image');
+            await page.$$eval('img', images => Promise.all(images.map(image => {
+                image.loading = 'eager';
+                return image.decode();
+            })));
+            if (path === '/data/2007/indexyouth.html') {
+                await page.focus('#tfActuator');
+                await page.keyboard.press('Enter');
+                await page.keyboard.press('Tab');
+                assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')),
+                    '/data/2007/ytfschedule2007.html', 'Track and field menu keyboard access');
+            }
             const regions = await page.$$('.race-scroll');
             assert.equal(regions.length, count, path);
             const overflow = await page.evaluate(() =>
