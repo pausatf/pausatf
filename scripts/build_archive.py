@@ -321,9 +321,11 @@ def build_archive(destination):
             if b"<!-- archive:cal-poly-2004 -->" in data:
                 records = SOURCES / "tables/cal-poly-2004.json"
                 data = data.replace(b"<!-- archive:cal-poly-2004 -->", meet_results(records).encode("utf-8"))
-            if b"<!-- archive:youth-xc-results -->" in data:
-                records = SOURCES / "tables/youth-xc" / (relative.stem + ".json")
-                data = data.replace(b"<!-- archive:youth-xc-results -->", meet_results(records).encode("utf-8"))
+            for series in ("youth-xc", "fleet-mile"):
+                marker = f"<!-- archive:{series}-results -->".encode("ascii")
+                if marker in data:
+                    records = SOURCES / "tables" / series / (relative.stem + ".json")
+                    data = data.replace(marker, meet_results(records).encode("utf-8"))
             if b"<!-- archive:racewalk-2006 -->" in data:
                 results = racewalk_results(relative, SOURCES)
                 data = data.replace(b"<!-- archive:racewalk-2006 -->", results.encode("utf-8"))
