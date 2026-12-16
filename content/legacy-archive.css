@@ -322,3 +322,29 @@ table {
   padding-top: 5px;
   text-align: left;
 }
+
+a.youth-media {
+  display: inline-block;
+  max-width: 100%;
+  padding: .625rem .75rem;
+  border: 1px solid #005a9c;
+  border-radius: .25rem;
+  color: #003c76;
+  background: white;
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  scroll-margin: .5rem;
+}
+
+a.youth-media img {
+  display: block;
+  margin-bottom: .5rem;
+}
+
+a.youth-media:focus-visible {
+  outline: 3px solid #005a9c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px white;
+}
