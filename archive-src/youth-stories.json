@@ -589,6 +589,118 @@
     "label": "Watch LIVE! \u00bb",
     "url": "http://tv.usatf.org/"
   },
+  "xc-2011-2010-cross-country-pictures": {
+    "headline": "2010 Cross Country Pictures",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Enjoy \u00bb",
+    "url": "http://www.slaney.org/kent/Heat/"
+  },
+  "xc-2011-annual-youth-meeting-save-the-date": {
+    "headline": "Annual Youth Meeting Save the Date",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/std.html"
+  },
+  "xc-2011-castro-valley-xc-results": {
+    "headline": "Castro Valley XC Results",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/CastroValleyTrackClubResults_102311Invitational.pdf"
+  },
+  "xc-2011-in-the-spotlight-clare-carroll": {
+    "headline": "In the Spotlight: Clare Carroll",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read more \u00bb",
+    "url": "http://pausatf.org/data/2009/yxcprofileclarecarroll.html"
+  },
+  "xc-2011-latest-pa-jo-xc-championships": {
+    "headline": "Latest PA JO XC Championships",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Meet Info \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/yxcpajomeetinfo11.15.11.pdf"
+  },
+  "xc-2011-oak-hill-racing-xc-results": {
+    "headline": "Oak Hill Racing XC Results",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/OHR_XC_Meet_Results_092511.pdf"
+  },
+  "xc-2011-palo-alto-xc-results": {
+    "headline": "Palo Alto XC Results",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/Palo_Alto_Lightning_Cross_Country_Results_110611.pdf"
+  },
+  "xc-2011-santa-cruz-xc-results": {
+    "headline": "Santa Cruz XC Results",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/SCTC 10 30 11 Soquel Meet Results.pdf"
+  },
+  "xc-2011-stockton-saints-xc-results": {
+    "headline": "Stockton Saints XC Results",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/Stockton_Saints_Meet_Results_100911.pdf"
+  },
+  "xc-2011-team-onalysis-xc-results": {
+    "headline": "Team_Onalysis XC Results",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.pausatf.org/data/2011/youth/Team_Onalysis_Meet_Results_100211.pdf"
+  },
+  "xc-2011-xc-boys-11-12-rankings": {
+    "headline": "XC Boys 11-12 Rankings",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://youth1.com/x-country/boys-11-12-cross-country-rankings-october.html"
+  },
+  "xc-2011-xc-youth-boys-division-rankings": {
+    "headline": "XC Youth Boys Division Rankings",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://youth1.com/other-sports-latest-features/boys-cross-country-rankings-september-10-6.html"
+  },
+  "xc-2011-xc-youth-girls-division-rankings": {
+    "headline": "XC Youth Girls Division Rankings",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://www.youth1.com/other-sports-latest-features/girls-cross-country-rankings-september.html"
+  },
+  "xc-2011-youth-soccer-is-an-incubator-for-runners": {
+    "headline": "Youth Soccer is an Incubator for Runners",
+    "icons": [
+      "/pointer.gif"
+    ],
+    "label": "Read More \u00bb",
+    "url": "http://youth1.com/other-sports-headlines/youth-soccer-is-an-incubator-for-runners.html"
+  },
   "xc-sched-updates-results-rock-peak-info": {
     "headline": "XC Sched. Updates: Results, Rock Peak Info",
     "icons": [

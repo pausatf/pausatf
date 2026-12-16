@@ -805,6 +805,11 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertEqual(links.count("<strong>New</strong>"), 4)
             self.assertEqual(page.count("<strong>New</strong>"), badges)
             self.assertNotIn("paxc_quicklinks.jpg", page)
+            self.assertNotIn("<font ", page)
+            self.assertIn("<h2>Latest News</h2>", page)
+            self.assertIn("<h2>Athlete Highlights</h2>", page)
+            self.assertIn("Read More » — Palo Alto XC Results", unescape(page))
+            self.assertEqual("Region 14 XC Championship Recap" in page, edition == "12.14.2011")
 
     def test_simplot_captions_survive_missing_photos(self):
         page = (self.site / "indexyouth.alex.html").read_text(encoding="utf-8")
