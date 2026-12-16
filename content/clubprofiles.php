@@ -79,17 +79,16 @@ if (isset($_POST['submit'])) { // This begins an IF that processes the form if e
 <head>
 <meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
 <title>Club Profile Club Number Entry Form</title>
-<link href="/PAstylesheetpg2.css" type="text/css" rel="stylesheet"></head>
+<link href="/PAstylesheetpg2.css" type="text/css" rel="stylesheet">
 </head>
 <body>
 <div align="left">
-<table border="0" cellspacing="0" cellpadding="0">
+<table role="presentation" border="0" cellspacing="0" cellpadding="0">
 <tr>
-<td valign="top" width="60"><font size="2"><a href="/"><b>Home</b></a><br>
-<a href="http://www.pausatf.org/data/pacontacts.html"><b>Contacts</b></a></font></td>
+<td valign="top" width="60" style="font-size: small"><a href="/"><b>Home</b></a><br>
+<a href="http://www.pausatf.org/data/pacontacts.html"><b>Contacts</b></a></td>
 <td valign="top">
-<h1><font color="blue">PA/USATF Club Profile Entry</font></h1>
-</center> 
+<h1 style="color: blue">PA/USATF Club Profile Entry</h1>
 <!-- nm_Form -->
 <form method="post">
 <fieldset><legend>Club Profile Entry</legend>

@@ -293,6 +293,25 @@ class ArchiveBuildTests(unittest.TestCase):
                 if path in ("1996/MarMen.html", "1998/12K98ag.html"):
                     self.assertIn('href="#appeals"', page)
 
+    def test_static_archive_uses_current_presentation_markup(self):
+        obsolete = re.compile(rb"<(?:font|center|big)(?=[\s>])", re.I)
+        failures = []
+        for page in self.site.rglob("*"):
+            if page.suffix.lower() not in {".html", ".htm"} or not page.is_file():
+                continue
+            if obsolete.search(page.read_bytes()):
+                failures.append(str(page.relative_to(self.site)))
+        self.assertEqual(failures, [])
+
+    def test_normalized_documents_declare_html_before_the_root(self):
+        paths = json.loads((ROOT / "archive-src/normalize-paths.json").read_bytes())
+        for path in paths:
+            source = (ROOT / "content" / path).read_bytes().lstrip()
+            if source.lower().startswith(b"<html"):
+                self.fail(f"Missing source doctype in {path}")
+            published = (self.site / path).read_bytes()
+            self.assertTrue(published.startswith(b"<!DOCTYPE html>"), path)
+
     def test_archive_has_no_blank_or_break_only_headings(self):
         empty = re.compile(rb"<h([1-6])\b[^>]*>(?:\s|&nbsp;|<br\s*/?>)*</h\1>", re.I)
         blank = [
