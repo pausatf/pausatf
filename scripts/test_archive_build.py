@@ -60,6 +60,30 @@ class ArchiveBuildTests(unittest.TestCase):
         cls.site = cls.work / "published"
         subprocess.run([sys.executable, BUILD, cls.site], cwd=cls.work, check=True)
 
+    def test_home_and_contacts_navigation_preserves_article_tables(self):
+        for path in ("youthmin1.24.09.html", "data/coachlinks.html", "data/2005/coachlinks.html",
+                     "data/2004/2005/coachlinks.html"):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                nav = re.findall(r'<nav class="archive-links" aria-label="Pacific Association">(.*?)</nav>',
+                                 page, re.S)
+                self.assertEqual(len(nav), 1)
+                self.assertEqual(re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav[0]),
+                                 [("/", "Home"), ("/data/pacontacts.html", "Contacts")])
+                self.assertNotIn("<table", page.partition(nav[0])[0].lower())
+                self.assertIn("/legacy-archive.css", page)
+                if path == "data/coachlinks.html":
+                    self.assertIn("<table", page.partition(nav[0])[2].lower())
+                    self.assertIn("PAUSATF Contacts", page)
+        self.assertTrue((self.site / "index.html").is_file())
+
+    def test_contact_redirect_and_fallback_use_the_same_https_destination(self):
+        page = (self.site / "data/pacontacts.html").read_text(encoding="utf-8")
+        destination = "https://www.pausatf.org/pausatf-contacts/"
+        self.assertIn(f'content="0;url={destination}"', page)
+        self.assertIn(f'href="{destination}"', page)
+        self.assertNotIn("<script", page)
+
     def test_news_notices_are_readable_without_filtering(self):
         page = (self.site / "data/news.html").read_text(encoding="utf-8")
         links = Links()
