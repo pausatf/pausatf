@@ -20,8 +20,8 @@ from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import HEADER_SHEETS, REPEAT_RACE_HEADER, render_table_headers, repeat_race_header
 from archive_tables import (
-    cal_poly_results, focus_scroll_regions, racewalk_results, render_road_points, render_standings, render_tables,
-    render_team_results, render_xc_points, road_performances, shoreline_results, xc_nationals_1996,
+    cal_poly_results, focus_scroll_regions, racewalk_results, render_race_columns, render_road_points, render_standings,
+    render_tables, render_team_results, render_xc_points, road_performances, shoreline_results, xc_nationals_1996,
 )
 
 
@@ -238,6 +238,8 @@ def build_archive(destination):
             for series in ("xc", "road"):
                 if f"<!-- archive-{series}-columns".encode() in data or (series == "xc" and b"<!-- archive-xc-team" in data):
                     data = render_standings(data.decode("utf-8"), SOURCES, series).encode("utf-8")
+            if b"<!-- archive:race-columns" in data:
+                data = render_race_columns(data.decode("utf-8"), SOURCES).encode("utf-8")
             if REPEAT_RACE_HEADER.encode("ascii") in data:
                 data = repeat_race_header(data.decode("utf-8")).encode("utf-8")
             if relative.as_posix() in HEADER_SHEETS or b' data-archive-header-row="' in data:

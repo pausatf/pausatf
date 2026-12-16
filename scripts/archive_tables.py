@@ -77,6 +77,31 @@ def _render_record(row, templates):
     return FIELD.sub(value, templates[row["layout"]])
 
 
+RACE_COLUMNS = re.compile(r"<!-- archive:race-columns ([a-z0-9-]+) ([a-z0-9-]+) -->")
+
+
+def render_race_columns(text, sources):
+    """Share printed column names across meets while retaining each form's styling."""
+    records, templates = _load_family(sources / "tables/race-headers")
+
+    def cells(match):
+        labels = records["columns"][match[1]]
+        styles = records["styles"].get(match[2], [match[2]] * len(labels))
+        if len(labels) != len(styles):
+            raise ValueError("Expected one style per race column")
+        output = []
+        for label, style in zip(labels, styles):
+            if bool(label) != ("{{label}}" in templates[style]):
+                raise ValueError("Race labels and spacer cells must match")
+            output.append(_render_record({"label": label, "layout": style}, templates))
+        return "".join(output)
+
+    text = RACE_COLUMNS.sub(cells, text)
+    if "<!-- archive:race-columns" in text:
+        raise ValueError("Invalid race columns marker")
+    return text
+
+
 def _mile_table_opening(table):
     width, points = int(table["width"]), int(table["points"])
     if table["layout"] == "document":
