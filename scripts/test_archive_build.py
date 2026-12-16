@@ -285,6 +285,9 @@ class ArchiveBuildTests(unittest.TestCase):
             with self.subTest(article=article):
                 page = (self.site / "data/2008" / (article + ".html")).read_text(encoding="utf-8")
                 self.assertNotIn("<!-- archive:youth-story-navigation", page)
+                if article.startswith("ytfbsharp"):
+                    self.assertEqual(page.count("Things Sharpen-up at the B-Sharp Relays</b>"), 1)
+                    self.assertIn("/images/2008/kyliepalacio.jpg", page)
                 links = Links()
                 links.feed(page)
                 self.assertTrue({"/", "/data/pacontacts.html"} <= links.anchors)
