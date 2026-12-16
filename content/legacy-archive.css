@@ -831,6 +831,17 @@ a.youth-media:focus-visible {
   color: #173a58;
 }
 
+.archive-preview {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+.archive-links a[href][aria-selected="true"] {
+  background: #153959;
+  color: white;
+}
+
 .archive-links {
   display: flex;
   flex-wrap: wrap;

@@ -1,97 +1,35 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
- "http://www.w3.org/TR/html4/strict.dtd">
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <title>YUI Grid Builder and ImageLoader with TabView Example</title>
-<link rel="stylesheet" href="http://yui.yahooapis.com/2.5.1/build/reset-fonts-grids/reset-fonts-grids.css" type="text/css">
-<style type="text/css">
-#custom-doc {
-	width:69.23em;
-*width:67.56em;
-	min-width:900px;
-	margin:auto;
-	text-align:left;
-}
-</style>
-<style type="text/css">
-/*margin and padding on body element
-  can introduce errors in determining
-  element position and are not recommended;
-  we turn them off as a foundation for YUI
-  CSS treatments. */
-body {
-	margin:0;
-	padding:0;
-}
-</style>
-<link rel="stylesheet" type="text/css" href="http://yui.yahooapis.com/2.5.2/build/fonts/fonts-min.css" />
-<link rel="stylesheet" type="text/css" href="http://yui.yahooapis.com/2.5.2/build/tabview/assets/skins/sam/tabview.css" />
-<script type="text/javascript" src="http://yui.yahooapis.com/2.5.2/build/yahoo-dom-event/yahoo-dom-event.js"></script>
-<script type="text/javascript" src="http://yui.yahooapis.com/2.5.2/build/imageloader/imageloader-min.js"></script>
-<script type="text/javascript" src="http://yui.yahooapis.com/2.5.2/build/element/element-beta-min.js"></script>
-<script type="text/javascript" src="http://yui.yahooapis.com/2.5.2/build/tabview/tabview-min.js"></script>
-<!--there is no custom header content for this example-->
-<!-- optional skin for border tabs -->
-<link rel='stylesheet' type='text/css' href='http://yui.yahooapis.com/2.2.2/build/tabview/assets/border_tabs.css'>
-<style type='text/css'>
-#demo { width:350px; }
-#demo .yui-content { padding:20px; } /* pad content container */
-#demo img { margin-right:20px; }
-#tabone, #tabtwo, #tabthree { height:80px; }
-</style>
+<script src="/data/archive-tabs.js" defer></script>
 </head>
-<body class=" yui-skin-sam">
-<div id="custom-doc" class="yui-t1">
-<div id="hd">
-  <h1>YUI: CSS Grid Builder</h1>
+<body class="archive-document">
+<main id="custom-doc">
+<h1>YUI: CSS Grid Builder</h1>
+<h2>ImageLoader with TabView</h2>
+<p>This archived example paired the <a href="https://developer.yahoo.com/yui/imageloader/">ImageLoader Utility</a> with the <a href="https://developer.yahoo.com/yui/tabview/">TabView Control</a>. Each tab triggered its own image group on mouseover or focus.</p>
+<p>The original Yahoo images are unavailable. This version uses PAUSATF archive photos. Use the arrow keys to switch tabs.</p>
+<div id="demo">
+<div class="archive-links" aria-label="Photo groups">
+<a id="tabOneLabel" href="#tabone">Tab One</a>
+<a id="tabTwoLabel" href="#tabtwo">Tab Two</a>
+<a id="tabThreeLabel" href="#tabthree">Tab Three</a>
 </div>
-<div id="bd">
-<div id="yui-main">
-<div class="yui-b">
-<div class="yui-g">
-<h1>ImageLoader with TabView</h1>
-<div class="exampleIntro">
-  <p>Here we demonstrate integrating the <a href="http://developer.yahoo.com/yui/imageloader/">ImageLoader Utility</a> with the <a href="http://developer.yahoo.com/yui/tabview/">TabView Control</a>.</p>
-  <p>Also illustrated are the considerations for the ImageLoader group triggers, as they involve some reasoning on the developer's part.</p>
-  <p>Here, each tab contains images and a corresponding ImageLoader group. Triggers are set as <code>mouseover</code> events of each tab.</p>
+<div id="tabone">
+<img id="imgOne" src="/data/youth/tn_billyMills.jpg" alt="Billy Mills">
 </div>
-<!--BEGIN SOURCE CODE FOR EXAMPLE =============================== -->
-<div id='demo' class='yui-navset'>
-  <ul class='yui-nav'>
-    <li class='selected' id='tabOneLabel'><a href='#tabone'><em>Tab One</em></a></li>
-    <li id='tabTwoLabel'><a href='#tabtwo'><em>Tab Two</em></a></li>
-    <li id='tabThreeLabel'><a href='#tabthree'><em>Tab Three</em></a></li>
-  </ul>
-  <div class='yui-content'>
-    <div id='tabone'> <img id='imgOne' src='http://developer.yahoo.com/yui/docs/assets/examples/exampleimages/small/museum.jpg' /> </div>
-    <div id='tabtwo'> <img id='imgTwo' title='"imgTwo"' /> <img id='imgThree' title='"imgThree"' /> </div>
-    <div id='tabthree'> <img id='imgFour' title='"imgFour"' /> <img id='imgFive' title='"imgFive"' /> </div>
-  </div>
+<div id="tabtwo">
+<img id="imgTwo" src="/data/youth/tn_diazConnell.jpg" loading="lazy" alt="Diaz and Connell holding their certificates">
+<img id="imgThree" src="/data/youth/Richardson.jpg" loading="lazy" alt="Ke’Nyia Richardson jumping">
 </div>
-<script>
-var tabView = new YAHOO.widget.TabView('demo');
-
-var tabTwoImageGroup = new YAHOO.util.ImageLoader.group('tabTwoLabel', 'mouseover');
-tabTwoImageGroup.registerSrcImage('imgTwo', 'http://developer.yahoo.com/yui/docs/assets/examples/exampleimages/small/uluru.jpg');
-tabTwoImageGroup.registerSrcImage('imgThree', 'http://developer.yahoo.com/yui/docs/assets/examples/exampleimages/small/katatjuta.jpg');
-tabTwoImageGroup.addTrigger('tabTwoLabel', 'focus');
-tabTwoImageGroup.name = 'tab_two_group';
-
-var tabThreeImageGroup = new YAHOO.util.ImageLoader.group('tabThreeLabel', 'mouseover');
-tabThreeImageGroup.registerSrcImage('imgFour', 'http://developer.yahoo.com/yui/docs/assets/examples/exampleimages/small/morraine.jpg');
-tabThreeImageGroup.registerSrcImage('imgFive', 'http://developer.yahoo.com/yui/docs/assets/examples/exampleimages/small/japan.jpg');
-tabThreeImageGroup.addTrigger('tabThreeLabel', 'focus');
-tabThreeImageGroup.name = 'tab_three_group';
-
-
-</script>
+<div id="tabthree">
+<img id="imgFour" src="/data/youth/Kosinski.jpg" loading="lazy" alt="Alex Kosinski">
+<img id="imgFive" src="/data/youth/simplot_purvis.jpg" loading="lazy" alt="A sprinter nearing the finish on the indoor track">
 </div>
 </div>
-</div>
-<div class="yui-b">Home<br />
-  Contact</div>
-</div>
-<div id="ft">Footer is here.</div>
-</div>
+</main>
+<!-- archive:home-contacts -->
+<footer id="ft">Footer is here.</footer>
 </body>
 </html>

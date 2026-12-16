@@ -325,6 +325,25 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertEqual(prix.lower().count(b"<h2"), 1)
         self.assertIn(b'alt="2007 Track and Field Grand Prix standings as of May 23"', prix)
 
+    def test_yui_examples_and_articles_use_local_assets(self):
+        for path in (
+            "data/2007/TFpaIAAFWorlds.html", "data/2007/YXCPAChamps07.html",
+            "data/2007/nikecharity.html", "data/test-pausatf.html", "data/test5.html", "test.html",
+        ):
+            with self.subTest(path=path):
+                page = (self.site / path).read_text()
+                self.assertNotIn("yui.yahooapis.com", page)
+                self.assertIn('href="/legacy-archive.css"', page)
+                for asset in re.findall(r'<(?:link|script|img)\b[^>]* (?:src|href)="([^"]+)"', page):
+                    self.assertTrue(asset.startswith("/"), asset)
+                    self.assertTrue((self.site / asset.lstrip("/")).is_file(), asset)
+        demo = (self.site / "data/test5.html").read_text()
+        self.assertEqual(demo.count("<img "), 5)
+        for panel in ("tabone", "tabtwo", "tabthree"):
+            self.assertIn(f'href="#{panel}"', demo)
+            self.assertIn(f'id="{panel}"', demo)
+        self.assertIn("By Mark Winitz", (self.site / "test.html").read_text())
+
     def test_repaired_document_heads_supply_one_title_and_match_index(self):
         index = (self.site / INDEX).read_text(encoding="utf-8")
         for path, title in (
