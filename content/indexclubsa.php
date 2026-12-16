@@ -1274,10 +1274,7 @@ have club #).</font></LI>
 
 </div>
 
-<script src="/data/pausatf-legacy-analytics.js" data-provider="quantcast" defer></script>
-<noscript><img src="https://pixel.quantserve.com/pixel/p-72cL-7RSrrmhE.gif" alt="" hidden></noscript>
 
-<script src="/data/pausatf-legacy-analytics.js" data-provider="google" defer></script>
 
 </body>
 

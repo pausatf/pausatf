@@ -182,7 +182,7 @@ repository root (these are the CI commands; see [README.md](README.md#tests)).
 | `test_snapshot_retention.py` | `candidates()` in `snapshot-retention.py`. |
 | `test_phpcs_legacy_encoding.py` | Diff parsing and baseline scan in `check_phpcs_changed_lines.py`. |
 | `test_widget_visibility.py` | `ansible/roles/wordpress/files/mu-plugins/pausatf-widget-visibility.php`, executed with `php`. |
-| `test_archive_https.py` | Analytics loader `content/data/pausatf-legacy-analytics.js` and the tracked legacy pages, executed with `node`. |
+| `test_archive_https.py` | Checks the built archive for third-party analytics scripts, tracking pixels and campaign redirects. |
 | `backup/tests/test_manifest.py` | Recovery manifest generation (run by a separate `discover -s scripts/backup/tests` step in CI). |
 
 ## Credentials

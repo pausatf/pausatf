@@ -67,16 +67,3 @@ function MM_reloadPage(init) {  //reloads the window if Nav4 resized
 
 
 }MM_reloadPage(true);//-->
-
-
-
-
-
-
-Spry.Utils.addLoadListener(function() {
-const legacyAnalytics = document.createElement("script");
-legacyAnalytics.src = "/data/pausatf-legacy-analytics.js";
-legacyAnalytics.setAttribute("data-provider", "google");
-document.head.appendChild(legacyAnalytics);
-
-});

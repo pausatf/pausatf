@@ -2694,9 +2694,6 @@ Marc Lund 650-966-1511
 <p>Copyright PA/USATF &copy;2008 All Rights Reserved. - Design by Trimble Websites&Acirc; .</p>
 </div>
 </div>
-<script src="/data/pausatf-legacy-analytics.js" data-provider="quantcast" defer></script>
-<noscript><img src="https://pixel.quantserve.com/pixel/p-72cL-7RSrrmhE.gif" alt="" hidden></noscript>
-<script src="/data/pausatf-legacy-analytics.js" data-provider="google" defer></script>
 </body>
 
 </html>

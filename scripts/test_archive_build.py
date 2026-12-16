@@ -113,7 +113,7 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertEqual(targets, ["Young Men", "Intermediate Boys", "Young Women", "Intermediate Girls"])
                 self.assertEqual(re.findall(r'href="#([^"]+)"', page), targets)
                 self.assertEqual("Jump to:" in page, path.startswith("data/"))
-                self.assertEqual("pausatf-legacy-analytics.js" in page, path == "ytfperflista.html")
+                self.assertNotIn("pausatf-legacy-analytics.js", page)
                 results.append(page.split("</nav>")[-1].split("</main>")[0])
         self.assertEqual(len(set(results)), 1)
 
@@ -536,8 +536,6 @@ class ArchiveBuildTests(unittest.TestCase):
             page = (folder / f"{name}.html").read_text(encoding="utf-8")
             self.assertEqual(page.count("<h1>"), 1, name)
             self.assertNotRegex(page, r"(?i)<(?:table|spacer)\b")
-            providers = [] if name == "rrlsomersprofile08" else ["quantcast", "google"]
-            self.assertCountEqual(re.findall(r'data-provider="([^"]+)"', page), providers, name)
             images = re.findall(r'<img [^>]*src="/data/2008/[^"]+"[^>]*>', page)
             self.assertEqual(len(images), count, name)
             for image in images:
