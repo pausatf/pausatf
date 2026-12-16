@@ -174,9 +174,16 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: '22'
+      - name: Install Markdown tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/markdown-tools"
+          cp .github/markdown-tools/package*.json "$RUNNER_TEMP/markdown-tools/"
+          npm ci --prefix "$RUNNER_TEMP/markdown-tools" --ignore-scripts --no-audit --no-fund
+          echo "MARKDOWN_TOOLS=$RUNNER_TEMP/markdown-tools" >> "$GITHUB_ENV"
 
       - name: Run markdownlint
-        run: npx --yes markdownlint-cli@0.45.0 . --config .markdownlint.json --ignore node_modules/
+        run: |
+          "$MARKDOWN_TOOLS/node_modules/.bin/markdownlint" . --config .markdownlint.json --ignore node_modules/
 
   link-check:
     name: Markdown Link Check
@@ -188,11 +195,18 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: '22'
+      - name: Install Markdown tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/markdown-tools"
+          cp .github/markdown-tools/package*.json "$RUNNER_TEMP/markdown-tools/"
+          npm ci --prefix "$RUNNER_TEMP/markdown-tools" --ignore-scripts --no-audit --no-fund
+          echo "MARKDOWN_TOOLS=$RUNNER_TEMP/markdown-tools" >> "$GITHUB_ENV"
 
       - name: Check links
         run: |
-          find . -type f -name '*.md' -not -path './.git/*' -not -path './node_modules/*' -print0 \
-            | xargs -0 npx --yes markdown-link-check@3.12.2 --quiet --config .markdown-link-check.json
+          find . -type f -name '*.md' -not -path './.git/*' -not -path './node_modules/*' \
+            -print0 \
+            | xargs -0 "$MARKDOWN_TOOLS/node_modules/.bin/markdown-link-check" --quiet --config .markdown-link-check.json
 
   # --- Terraform ---
 
