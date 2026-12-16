@@ -275,6 +275,17 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn("/" + movie.replace(" ", "%20"), links.anchors)
                 self.assertGreater((self.site / movie).stat().st_size, 0)
 
+    def test_july_youth_archive_keeps_updates_and_news_links(self):
+        page = (self.site / "indexyouth_7.28.2010.html").read_text(encoding="utf-8")
+        self.assertIn("<h2>Athlete Highlights</h2>", page)
+        for heading, count in [("Quick Links", 3), ("Latest Updates", 6), ("Latest News", 10)]:
+            section = page.split(f"<h2>{heading}</h2>", 1)[1].split("</ul>", 1)[0]
+            self.assertEqual(section.count("<li>"), count, heading)
+        links = Links()
+        links.feed(page)
+        self.assertIn("/data/2010/youth/youthkatienelms.html", links.anchors)
+        self.assertIn("http://www.usatffoundation.org/news/2010-2-9.asp", links.anchors)
+
     def test_march_youth_archive_keeps_stories_and_meet_updates(self):
         page = (self.site / "indexyouth033009.html").read_text(encoding="utf-8")
         self.assertNotIn("<table", page)

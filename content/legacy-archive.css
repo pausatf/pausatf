@@ -348,3 +348,22 @@ a.youth-media:focus-visible {
   outline-offset: 2px;
   box-shadow: 0 0 0 6px white;
 }
+
+.youth-race {
+  text-align: center;
+}
+
+.youth-bulletin {
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.youth-bulletin ul {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+}
+
+.youth-bulletin li {
+  margin-block: .75rem;
+}
