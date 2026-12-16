@@ -19,7 +19,7 @@ from archive_editions import render_edition
 from archive_normalize import normalize_page
 from archive_table_headers import PRINTED_ROW_LABELS, REPEAT_RACE_HEADER, render_table_headers, repeat_race_header
 from archive_tables import (
-    focus_scroll_regions, meet_results, racewalk_results, render_race_columns, render_road_points, render_standings,
+    focus_scroll_regions, meet_results, payout_table, racewalk_results, render_race_columns, render_road_points, render_standings,
     render_tables, render_team_results, render_xc_points, road_8k_results, road_performances,
     shoreline_results, xc_nationals_1996,
 )
@@ -217,6 +217,8 @@ def build_archive(destination):
         for name, item in json.loads((SOURCES / "youth-stories.json").read_bytes()).items()
     }
     shared_sections = {
+        **{f"<!-- archive:payout-{name} -->".encode(): f"payout-{name}.html"
+           for name in ("road", "xc", "individual", "club")},
         b"<!-- archive:road-appeals-1996 -->": "road-appeals-1996.html",
         b"<!-- archive:biography-banner -->": "biography-banner.html",
         b"<!-- archive:xc-news-2014-opening -->": "xc-news-2014-opening.html",
@@ -342,6 +344,9 @@ def build_archive(destination):
             if b"<!-- archive:racewalk-2006 -->" in data:
                 results = racewalk_results(relative, SOURCES)
                 data = data.replace(b"<!-- archive:racewalk-2006 -->", results.encode("utf-8"))
+            if b"<!-- archive:payout-table -->" in data:
+                table = payout_table(relative, SOURCES)
+                data = data.replace(b"<!-- archive:payout-table -->", table.encode("utf-8"))
             if b'class="race-scroll"' in data:
                 text = data.decode("utf-8")
                 results = text.count('<table aria-labelledby=') + text.count('<pre class="race-text">')

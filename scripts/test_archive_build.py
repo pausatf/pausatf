@@ -1798,6 +1798,48 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertIn('id="Women">Female Finishers', split)
         self.assertIn('id="Men">Male Finishers', split)
 
+    def test_payout_tables_preserve_every_published_cell(self):
+        source = ROOT / "archive-src/tables/payouts"
+        reports = sorted(source.rglob("*.csv"))
+        self.assertEqual(len(reports), 22)
+        entries = 0
+        for report in reports:
+            path = report.relative_to(source).with_suffix(".html")
+            with self.subTest(path=path):
+                with report.open(encoding="utf-8", newline="") as stream:
+                    columns, *rows = csv.reader(stream)
+                page = (self.site / path).read_text(encoding="utf-8")
+                self.assertNotIn("<!-- archive:payout-", page)
+                self.assertIn('role="region" aria-labelledby="payouts" tabindex="0"', page)
+                self.assertIn('<table aria-labelledby="payouts">', page)
+                labels = re.findall(r'<th scope="col">([^<]*)</th>', page)
+                self.assertEqual(list(map(unescape, labels)), columns)
+                self.assertEqual(columns[:2], ["RUNNER" if "Individual" in path.name else "CLUB", "DIVISION"])
+                self.assertEqual(columns[-1], "TOTAL")
+                self.assertEqual(rows[-1][0], "TOTAL")
+                body = page.split("<tbody>")[1].split("</tbody>")[0]
+                rendered = re.findall(r'<tr><th scope="row">([^<]*)</th>(.*?)</tr>', body)
+                self.assertEqual(len(rendered), len(rows))
+                for (label, amounts), row in zip(rendered, rows):
+                    cells = [label, *re.findall(r"<td>([^<]*)</td>", amounts)]
+                    self.assertEqual(list(map(unescape, cells)), row)
+                entries += len(rows) - 1
+        self.assertEqual(entries, 1156)
+
+    def test_payout_editions_keep_separate_totals_and_empty_notices(self):
+        for path, date, total in (
+            ("2004/2005/XCTeamPayouts2005.html", "01/13/2006", "$5595"),
+            ("2005/XCTeamPayouts2005.html", "10/28/2005", "$4005"),
+            ("2007/RRIndividualPayouts2007.html", "01/11/2008", "$19280"),
+            ("2008/RRIndividualPayouts2007.html", "03/08/2008", "$0"),
+        ):
+            page = (self.site / "data" / path).read_text(encoding="utf-8")
+            self.assertIn("AS OF " + date, page)
+            self.assertIn(f"<td>{total}</td></tr>\n</tbody>", page)
+        empty = (self.site / "data/2008/RRTeamPayouts2007.html").read_text(encoding="utf-8")
+        self.assertIn("No Money Yet", empty)
+        self.assertNotIn("<table", empty)
+
     def test_road_8k_scoring_and_payout_links(self):
         folder = self.site / "data"
         self.assertEqual((folder / "2006/RR8Kps2006.html").read_bytes(),

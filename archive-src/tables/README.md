@@ -34,6 +34,13 @@ selects events in print order with markers such as `<!-- archive:team-walk aptos
 Both 2005 editions use the same first three events. Put team scores and athlete
 scores in the fourth column. Keep repeated places and the original timing notation.
 
+Grand Prix payout pages use `<!-- archive:payout-table -->`. The CSV path
+under `payouts/` matches the full path under `content/`, with the extension
+changed to `.csv`. Keep the edition directories because report dates and totals
+can differ even when filenames match. Preserve the first row of race labels,
+the final TOTAL row and the printed currency strings. Empty fields and explicit
+zeroes have distinct meanings. The March 2008 team notice has no table.
+
 Other results can identify a row of column labels with
 `data-archive-header-row="native"` on the row. The publisher marks named
 cells with their corresponding header scope and leaves blank cells empty.

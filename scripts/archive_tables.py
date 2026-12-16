@@ -1,5 +1,6 @@
 """Render the PAUSATF archive’s shared results, eligibility lists and coach directories."""
 
+import csv
 import html
 import json
 import re
@@ -221,8 +222,8 @@ def render_team_results(text, relative, sources):
     return text
 
 
-def result_table(key, label, columns, rows, *, walk_points=False):
-    """Label each finish by athlete or relay team, even when the place is blank."""
+def result_table(key, label, columns, rows, *, walk_points=False, row_header=1):
+    """Use the athlete or club as the row header, with or without a place column."""
     headers = "".join(f'<th scope="col">{name}</th>' for name in columns)
     output = [
         f'<h2 id="{key}">{html.escape(label, quote=False)}</h2>',
@@ -234,13 +235,24 @@ def result_table(key, label, columns, rows, *, walk_points=False):
     for row in rows:
         if len(row) != len(columns):
             raise ValueError(f"Unexpected result width for {label}")
-        place, athlete, *values = map(html.escape, row)
+        values = list(map(html.escape, row))
         if walk_points and values[-1].isdigit():
             values[-1] = f'<span class="walk-points">{values[-1]}</span>'
-        scores = "".join(f"<td>{value}</td>" for value in values)
-        output.append(f'<tr><td>{place}</td><th scope="row">{athlete}</th>{scores}</tr>')
+        cells = [f"<td>{value}</td>" for value in values]
+        cells[row_header] = f'<th scope="row">{values[row_header]}</th>'
+        output.append("<tr>" + "".join(cells) + "</tr>")
     output.append("</tbody></table></div>")
     return "\n".join(output)
+
+
+def payout_table(relative, sources):
+    """Different reports share a filename, so retain the full publication path."""
+    records = sources / "tables/payouts" / relative.with_suffix(".csv")
+    with records.open(encoding="utf-8", newline="") as stream:
+        columns, *rows = csv.reader(stream)
+    if not rows or rows[-1][:1] != ["TOTAL"] or columns[-1:] != ["TOTAL"]:
+        raise ValueError(f"Missing payout totals in {relative}")
+    return result_table("payouts", "Payouts by division", [html.escape(c) for c in columns], rows, row_header=0)
 
 
 def xc_nationals_1996(relative, sources):
