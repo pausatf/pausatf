@@ -303,6 +303,7 @@ def meet_results(records, *, edition=None):
         "santa-cruz": ("Place*", "Name", "City", "Bib No", "Age", "Age Group", "Time", "Pace"),
         "tamalpa-2008": ("Place", "Last Name", "First Name", "Sex", "Age", "Division", "Club Name", "Time", "Bib #"),
         "ggp": ("Place", "Name", "Team", "Time", "Division", "Division place"),
+        "xc-roster": ("Team", "Athlete", "Individual place", "Team score"),
         "xc-places": ("Team", "Scoring places", "Total", "Additional places"),
         "xc-age": ("Name", "Team", "Age or division", "Time"),
         "xc-open": ("Name", "Team", "Time"),
