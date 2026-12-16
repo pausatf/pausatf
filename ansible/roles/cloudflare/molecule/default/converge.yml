@@ -13,6 +13,9 @@
     cloudflare_verify_zone: false
     legacy_content_path: /var/www/legacy
   pre_tasks:
+    - name: Prepare package sources for Molecule
+      ansible.builtin.import_tasks: ../../../common/molecule/prepare-apt.yml
+
     - name: Install Apache and dependencies
       apt:
         name:
@@ -20,7 +23,6 @@
           - python3-pip
           - cron
         state: present
-        update_cache: true
     - name: Enable remoteip module
       command: a2enmod remoteip
       args:

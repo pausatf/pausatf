@@ -1,0 +1,15 @@
+---
+# Keep all suites on one mirror. The security endpoint returned 404s for indexed packages.
+- name: Use the Ubuntu Azure mirror in Ubuntu Noble test containers
+  ansible.builtin.replace:
+    path: /etc/apt/sources.list.d/ubuntu.sources
+    regexp: '^(URIs:[ \t]+)https?://(?:archive|security)\.ubuntu\.com(/ubuntu/?[ \t]*)$'
+    replace: '\1https://azure.archive.ubuntu.com\2'
+  register: molecule_ubuntu_sources
+  when: ansible_distribution == "Ubuntu" and ansible_distribution_release == "noble"
+
+- name: Refresh the test container package index
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ 0 if molecule_ubuntu_sources is changed else 3600 }}"
+  when: ansible_os_family == "Debian"

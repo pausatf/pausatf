@@ -24,6 +24,9 @@
       - path: /var/www/molecule-legacy
         name: legacy-data
   pre_tasks:
+    - name: Prepare package sources for Molecule
+      ansible.builtin.import_tasks: ../../../common/molecule/prepare-apt.yml
+
     - name: Install monitoring fixtures
       ansible.builtin.apt:
         name:
@@ -31,7 +34,6 @@
           - cron
           - mariadb-server
         state: present
-        update_cache: true
     - name: Start disposable database
       ansible.builtin.service:
         name: mariadb
