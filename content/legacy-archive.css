@@ -30,6 +30,59 @@ table {
   max-width: 100%;
 }
 
+.moore-classic {
+  overflow-wrap: anywhere;
+}
+
+.moore-classic :is(header, h2) {
+  text-align: center;
+  color: navy;
+  font-family: Arial, sans-serif;
+}
+
+.moore-classic :is(aside, table) {
+  background: lightblue;
+  border: 2px solid navy;
+}
+
+.moore-classic aside {
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.moore-classic table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.moore-classic :is(th, td) {
+  padding: 0.5rem;
+  text-align: left;
+  border: 1px solid navy;
+}
+
+.moore-classic th[scope="rowgroup"] {
+  background: navy;
+  color: white;
+}
+
+@media (min-width: 50rem) {
+  .moore-classic {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .moore-classic aside {
+    grid-area: 1 / 1;
+  }
+
+  .moore-classic main {
+    grid-area: 1 / 2;
+  }
+}
+
 .biography-division {
   text-align: center;
   font-size: larger;
