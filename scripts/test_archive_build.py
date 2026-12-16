@@ -226,8 +226,10 @@ class ArchiveBuildTests(unittest.TestCase):
                 page = (self.site / "data" / path).read_text(encoding="utf-8")
                 self.assertNotRegex(page, r"[\x00-\x08\x0b-\x1f\x7f-\x9f\ufffd]")
                 self.assertEqual(page.count('<h1 id="race">'), 1)
-                regions = re.findall(r'<pre role="region" aria-labelledby="(\w+)" tabindex="0">(.*?)</pre>',
-                                     page, re.S)
+                regions = re.findall(
+                    r'<div class="race-scroll" role="region" aria-labelledby="(\w+)" tabindex="0">\s*'
+                    r'<pre class="race-text">(.*?)</pre>\s*</div>', page, re.S,
+                )
                 labels = ["men", "women"] if path.startswith("1998/") else ["race"]
                 self.assertEqual([label for label, _ in regions], labels)
                 for label in labels:

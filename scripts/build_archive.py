@@ -329,7 +329,8 @@ def build_archive(destination):
                 data = data.replace(b"<!-- archive:racewalk-2006 -->", results.encode("utf-8"))
             if b'class="race-scroll"' in data:
                 text = data.decode("utf-8")
-                data = focus_scroll_regions(text, "race-scroll", text.count('<table aria-labelledby=')).encode("utf-8")
+                results = text.count('<table aria-labelledby=') + text.count('<pre class="race-text">')
+                data = focus_scroll_regions(text, "race-scroll", results).encode("utf-8")
             for series in ("xc", "road"):
                 if f"<!-- archive-{series}-columns".encode() in data or (series == "xc" and b"<!-- archive-xc-team" in data):
                     data = render_standings(data.decode("utf-8"), SOURCES, series).encode("utf-8")
