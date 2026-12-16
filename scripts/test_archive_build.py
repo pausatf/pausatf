@@ -147,6 +147,23 @@ class ArchiveBuildTests(unittest.TestCase):
                 page = (self.site / "data" / path).read_text(encoding="utf-8")
                 self.assertEqual(page.count(expected_header), count)
 
+    def test_coaching_pages_publish_schedule_column_headers(self):
+        pages = (
+            ("yca.html", ["Presentation", "Presenter", "Format"]),
+            ("ytf2014sched.results1.html", [
+                "DATE", "DAY(S)", "EVENT/MEET", "LOCATION", "CONTACT", "CONTACT INFO", "MEET INFO", "RESULTS",
+            ]),
+        )
+        for path, expected in pages:
+            with self.subTest(path=path):
+                page = (self.site / path).read_text(encoding="utf-8")
+                headers = [
+                    re.sub(r"<[^>]+>", "", header).strip()
+                    for header in re.findall(r'<th[^>]*scope="col"[^>]*>(.*?)</th>', page, re.S)
+                ]
+                for label in expected:
+                    self.assertIn(label, headers)
+
     def test_coach_directory_has_presentation_layout_and_column_headers(self):
         page = (self.site / "data/coachlist06.html").read_text(encoding="utf-8")
         source = (ROOT / "content/data/coachlist06.html").read_text(encoding="utf-8")
