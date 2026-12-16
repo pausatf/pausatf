@@ -852,6 +852,48 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertIn("Doug Speck", annual)
         self.assertIn("BillyMills2007.html", annual)
 
+    def test_youth_procedures_keep_edition_specific_rules_and_shared_schedules(self):
+        schedules = []
+        for name, count in (("yrules09", 18), ("youthop4.1.09", 19)):
+            page = (self.site / f"data/{name}.html").read_text(encoding="utf-8")
+            self.assertIn(f"2009 Youth Committee Operating Procedures ({count} items)", page)
+            self.assertEqual(page.count("<h1>"), 1)
+            items = re.findall(r'<h2 id="item-(\d+)">Item (\d+)', page)
+            self.assertEqual(items, [(str(i), str(i)) for i in range(1, count + 1)])
+            self.assertEqual("Item 8. Club Insurance" in page, count == 19)
+            self.assertIn(f"Item {count}. Parliamentary Authority", page)
+            for key in ("one-day", "multi-day", "sub-bantam"):
+                self.assertIn(f'href="#{key}"', page)
+                self.assertIn(f'<h3 id="{key}">', page)
+            schedule = page.split('class="archive-seasons youth-schedules">')[1].split("</div>")[0]
+            schedules.append(schedule)
+            tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', schedule, re.S)
+            self.assertEqual([table.count('<th scope="row">') for _, table in tables], [18, 8, 12, 6, 11, 5])
+            for key, table in tables:
+                self.assertIn(f'<h4 id="{key}">', schedule)
+                self.assertEqual(table.count('<th scope="col">'), 2)
+            self.assertIn("3000 meter run finals</th><td>MG, MB, YG, YB, IG, YW</td>", schedule)
+            self.assertIn("200 meter dash – 4-8 year old only – 20 minute break", schedule)
+            self.assertIn("4 lb. shot put will be used", schedule)
+        self.assertEqual(*schedules)
+
+    def test_2008_pac_meet_keeps_its_own_schedule_and_field_order(self):
+        page = (self.site / "data/2008/ytfPAC2008info.html").read_text(encoding="utf-8")
+        tables = re.findall(r'<table aria-labelledby="([^"]+)">(.*?)</table>', page, re.S)
+        self.assertEqual([key for key, _ in tables],
+                         ["saturday-track", "saturday-field", "sunday-track", "sunday-field"])
+        for (key, table), width in zip(tables, (2, 6, 2, 7)):
+            self.assertIn(f'href="#{key}"', page)
+            start = "9:00 am" if width == 2 else "8:30 am"
+            self.assertRegex(page, f'<h4 id="{key}">[^<]+{start}</h4>')
+            self.assertEqual(table.count('<th scope="col">'), width)
+            self.assertEqual(table.count('<th scope="row">'), 11 if width == 2 else 0)
+            self.assertEqual(table.count("<td>"), 11 if width == 2 else 6 * width)
+        self.assertIn("3000 meter run finals</th><td>MG, MB, YG, YB, IG, IB, YW</td>", tables[0][1])
+        self.assertIn("<tr><td>YB</td><td></td><td></td><td>YM</td><td></td><td></td></tr>", tables[1][1])
+        self.assertIn("Mini Jav**", tables[3][1])
+        self.assertIn("Triple jump to start after completion of the long jump", page)
+
     def test_youth_menu_destinations_stay_local(self):
         for path, destination in [
             ("indexyouth.4.6.2012.html", "indexyouth033009.html"),
