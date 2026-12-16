@@ -158,6 +158,37 @@ class ArchiveBuildTests(unittest.TestCase):
             self.assertIn(f'"/data/{asset}"', page)
             self.assertTrue((self.site / "data" / asset).is_file())
 
+    def test_homepage_news_destinations_survive_publication(self):
+        def page_links(path):
+            links = Links()
+            source = (self.site / path).read_text(encoding="utf-8")
+            links.feed(source)
+            self.assertNotRegex(source, r'<a\b[^>]*href="[^"]+"[^>]*>\s*</a>')
+            for href in links.anchors:
+                self.assertNotRegex(href, r"(?i)^(?:\.\./Users/|/www\.|/usatf\.org/|file:)")
+            return links
+
+        profiles = page_links("index1.10.10.html")
+        youth = Links()
+        youth.feed((self.site / "indexyouth2009Archive.html").read_text(encoding="utf-8"))
+        for section in ("joxc-profiles", "joxc-media"):
+            self.assertIn("/indexyouth2009Archive.html#" + section, profiles.anchors)
+            self.assertEqual(youth.ids.count(section), 1)
+        self.assertIn("/data/2009/yxcjochampsarticle2.html", profiles.anchors)
+        self.assertIn("/data/2012/youth/ytjperfalldays.pdf", page_links("indexb.html").anchors)
+
+        news = (self.site / "data/news.html").read_text(encoding="utf-8")
+        for path in ("index1.30.12.html", "index1.30b.html"):
+            links = page_links(path)
+            self.assertIn("https://goldenwestinvitational.org/", links.anchors)
+            self.assertIn("https://www.facebook.com/pausatf", links.anchors)
+            for number, host in ((557, "www.usatf.org"), (567, "marathonguide.com"),
+                                 (579, "www.runblogrun.com"), (580, "www.rrca.org")):
+                entry = news.split(f'id="news-{number}"')[1].split("</li>")[0]
+                destination = entry.split('href="')[1].split('"')[0]
+                self.assertTrue(destination.startswith("https://" + host + "/"))
+                self.assertIn(destination, links.anchors)
+
     def test_racewalk_schedule_keeps_dates_and_links_to_reno_results(self):
         schedule = self.site / "data/2004/RWSchedule2004.html"
         page = schedule.read_text(encoding="utf-8")
