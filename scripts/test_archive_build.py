@@ -1204,12 +1204,28 @@ class ArchiveBuildTests(unittest.TestCase):
             path = "data/2003/" + image
             self.assertIn(f'src="/{path}"', menu)
             self.assertEqual((self.site / path).read_bytes(), (ROOT / "content" / path).read_bytes())
-        banners = 0
-        for path in folder.rglob("*.html"):
+
+    def test_sport_banners_are_local_and_labeled(self):
+        counts = {"2003/HeaderXC": 191, "2007/HeaderRR": 324, "banners/HeaderLDR": 14,
+                  "banners/HeaderLDRTravel": 1, "banners/HeaderMTF": 6, "banners/HeaderRW": 19,
+                  "banners/HeaderTF": 16, "banners/HeaderTrack": 2, "banners/HeaderUM": 24,
+                  "banners/HeaderY": 7}
+        seen = {}
+        for path in self.site.rglob("*.htm*"):
             data = path.read_bytes()
-            self.assertNotIn(b"/images/headerxc.gif", data.lower(), str(path))
-            banners += data.count(b'src="/data/2003/HeaderXC.gif"')
-        self.assertGreaterEqual(banners, 191)
+            if b"/header" not in data.lower():
+                continue
+            for tag in re.findall(rb"<img\b[^<>]*>", data, re.I):
+                self.assertNotIn(b"/images/header", tag.lower(), str(path))
+                source = re.search(rb'\ssrc="/data/([^"]+/Header[A-Za-z]+)\.gif"', tag, re.I)
+                if source:
+                    self.assertRegex(tag, rb'(?i)\salt="[^"]*"', str(path))
+                    name = source[1].decode("ascii")
+                    seen[name] = seen.get(name, 0) + 1
+        for name, minimum in counts.items():
+            self.assertGreaterEqual(seen.get(name, 0), minimum, name)
+            asset = self.site / "data" / (name + ".gif")
+            self.assertTrue(asset.read_bytes().startswith(b"GIF8"), name)
 
     def test_cross_country_awards_preserve_both_payouts(self):
         page = (self.site / "data/2003/XCYear-endMoney2003.html").read_text(encoding="utf-8")

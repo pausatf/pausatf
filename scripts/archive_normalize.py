@@ -200,22 +200,37 @@ def repair_results_markup(text):
     return RESULT_DIVIDER.sub(divider, text)
 
 
-XC_BANNER = re.compile(
-    r'<img(?P<size> width="400" height="70")?(?P<alt> alt="")?'
-    r' src="(?:https?://www\.pausatf\.org)?/images/HeaderXC\.gif"',
-    re.IGNORECASE,
+BANNERS = {
+    "xc": ("2003/HeaderXC.gif", "PAUSATF Cross Country"),
+    "rr": ("2007/HeaderRR.gif", "Road Racing"),
+    "ldr": ("banners/HeaderLDR.gif", "Long Distance Running"),
+    "ldrtravel": ("banners/HeaderLDRTravel.gif", "Travel Funds"),
+    "mtf": ("banners/HeaderMTF.gif", "Masters Track"),
+    "rw": ("banners/HeaderRW.gif", "Race Walking"),
+    "tf": ("banners/HeaderTF.gif", "Track &amp; Field"),
+    "track": ("banners/HeaderTrack.gif", "Track &amp; Field"),
+    "um": ("banners/HeaderUM.gif", "Ultra Running"),
+    "y": ("banners/HeaderY.gif", "Youth"),
+}
+IMAGE_TAG = re.compile(r"<img\b[^<>]*>", re.IGNORECASE)
+BANNER_SOURCE = re.compile(
+    r'\ssrc=" ?(?:https?://www\.pausatf\.org)?/images/Header([a-z]+)\.gif"', re.IGNORECASE
 )
 
 
-def local_xc_banner(match):
-    size = match["size"] or ""
-    alt = match["alt"] or ' alt="PAUSATF Cross Country"'
-    return f'<img{size}{alt} src="/data/2003/HeaderXC.gif"'
+def local_banner(match):
+    tag = match[0]
+    source = BANNER_SOURCE.search(tag)
+    if not source or source[1].lower() not in BANNERS:
+        return tag
+    path, label = BANNERS[source[1].lower()]
+    alt = "" if re.search(r"\salt\s*=", tag, re.IGNORECASE) else f' alt="{label}"'
+    return f'<img{tag[4:source.start()]}{alt} src="/data/{path}"{tag[source.end():]}'
 
 
 def clean_markup(text, office_export):
-    if "/images/headerxc.gif" in text.lower():
-        text = XC_BANNER.sub(local_xc_banner, text)
+    if "/images/header" in text.lower():
+        text = IMAGE_TAG.sub(local_banner, text)
     if "home.earthlink.net/" in text or "www.bdt.com/" in text:
         text = repair_results_markup(text)
     # Old menu exports use a lowercase filename that fails on the case-sensitive archive.

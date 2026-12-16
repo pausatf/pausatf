@@ -30,6 +30,18 @@ class ArchiveNormalizationTests(unittest.TestCase):
         self.assertIn('<img alt="PAUSATF Cross Country" src="/data/2003/HeaderXC.gif" WIDTH="400" HEIGHT="70">', page)
         self.assertIn('<img alt="" src="/data/2003/HeaderXC.gif">', page)
 
+    def test_sport_banners_keep_existing_labels_and_other_images(self):
+        youth = '<IMG SRC=" http://www.pausatf.org/images/HeaderY.gif">'
+        road = '<img src="/images/HeaderRR.gif" width="400" height="70" alt="">'
+        track = '<IMG ALIGN="Middle"  SRC="http://www.pausatf.org/images/HeaderTF.gif">'
+        other = ('<img src="/images/HeaderOther.gif"><img src="https://example.org/images/HeaderY.gif">'
+                 '<img data-src="/images/HeaderRR.gif"><a href="/images/HeaderTF.gif">Link</a>')
+        page = normalize_page("index.html", (youth + road + track + other).encode())
+        self.assertIn('<img alt="Youth" src="/data/banners/HeaderY.gif">', page)
+        self.assertIn('<img src="/data/2007/HeaderRR.gif" width="400" height="70" alt="">', page)
+        self.assertIn('alt="Track &amp; Field" src="/data/banners/HeaderTF.gif"', page)
+        self.assertIn(other, page)
+
     def test_result_dividers_and_appeals_leave_literal_sections_intact(self):
         base = "http://home.earthlink.net/~thomtrimble"
         image = f'<IMG WIDTH=400 HEIGHT=5 SRC="{base}/greenline.gif">'
