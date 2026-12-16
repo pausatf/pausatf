@@ -241,7 +241,7 @@ def build_archive(destination):
                "article-header", "article-links", "article-panel", "xc-opening", "xc-2011", "xc-schedule",
                "sacramento-intro", "program-intro", "spring-intro", "sacramento-logo", "sacramento-link",
                "simplot-profile", "coach-thanks", "summer-social", "track-july", "cross-fall",
-               "june-opening", "june-end", "june-preview", "spring-vault",
+               "june-opening", "june-end", "spring-vault",
                "spring-opening", "spring-news", "spring-links", "updates-heading", "july-heading", "news-2012", "news-2013", "signings",
            )},
         b"<!-- archive:youth-track-intro -->": "youth-track-intro.html",
