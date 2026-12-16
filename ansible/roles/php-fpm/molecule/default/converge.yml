@@ -5,12 +5,12 @@
   gather_facts: true
 
   pre_tasks:
-    # The Noble CI image received stale HTTP responses for current package files.
-    - name: Use HTTPS for Ubuntu package downloads in the test container
+    # Keep all suites on one mirror. The security endpoint returned 404s for indexed packages.
+    - name: Use the Ubuntu Azure mirror in the PHP-FPM test container
       ansible.builtin.replace:
         path: /etc/apt/sources.list.d/ubuntu.sources
-        regexp: '^(URIs:[ \t]+)http(://(?:archive|security)\.ubuntu\.com/ubuntu/?[ \t]*)$'
-        replace: '\1https\2'
+        regexp: '^(URIs:[ \t]+)https?://(?:archive|security)\.ubuntu\.com(/ubuntu/?[ \t]*)$'
+        replace: '\1https://azure.archive.ubuntu.com\2'
       when: ansible_distribution == "Ubuntu" and ansible_distribution_release == "noble"
 
     - name: Refresh the test container package index
