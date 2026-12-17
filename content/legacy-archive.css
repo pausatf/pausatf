@@ -1009,3 +1009,47 @@ a.youth-media:focus-visible {
   padding-inline-start: 1rem;
   border-inline-start: .25rem solid #862138;
 }
+
+.archive-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 -1rem 1rem;
+  padding: 0.5rem 0.75rem;
+  background: #002b7f;
+  color: white;
+  font: 0.9rem/1.5 system-ui, sans-serif;
+  text-align: left;
+}
+
+.archive-bar a[href] {
+  color: white;
+  font-weight: 600;
+}
+
+.archive-bar input {
+  flex: 0 1 16rem;
+  min-width: 0;
+  margin-inline-start: auto;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: white;
+  color: black;
+  font: inherit;
+}
+
+.archive-bar :is(a, input):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+@media print {
+  .archive-bar {
+    display: none;
+  }
+}

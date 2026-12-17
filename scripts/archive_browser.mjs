@@ -161,6 +161,7 @@ async function serveArchive(page) {
         ['/legacy-archive.css', 'text/css'],
         ['/data/banners/PAbanner2007.jpg', 'image/jpeg'],
         ['/data/archive-tabs.js', 'text/javascript'],
+        ['/data/archive-bar.js', 'text/javascript'],
         ['/index2009b.css', 'text/css'],
         ['/data/2008/Logopage2.jpg', 'image/jpeg'],
         ['/data/2003/HeaderXC.gif', 'image/gif'],
@@ -204,10 +205,27 @@ async function checkPhotoTabs(page) {
     assert.equal(await page.$$eval('[role="tabpanel"]:not([hidden]) img', photos => photos.length), 2);
 }
 
+async function checkSearchBar(page, width) {
+    await page.goto('https://archive.test/data/1997/10KA97.html');
+    const search = async query => {
+        await page.$eval('.archive-bar input', (input, value) => { input.value = value; input.focus(); }, query);
+        await page.keyboard.press('Enter');
+        return page.evaluate(() => ({
+            status: document.querySelector('.archive-bar [role="status"]').textContent,
+            inResults: Boolean(getSelection().anchorNode?.parentElement.closest('.race-scroll')),
+        }));
+    };
+    assert.deepEqual(await search('Nobody With This Name'), { status: 'Not found', inResults: false });
+    assert.deepEqual(await search('Berkeley'), { status: '', inResults: true });
+    assert.equal(await page.$eval('.archive-bar a', link => link.pathname), '/data/');
+    assert.ok(await page.$eval('.archive-bar', bar => bar.getBoundingClientRect().right <= window.innerWidth));
+    console.log(width, 'search bar passed');
+}
+
 async function checkKeyboard(page, path, regions) {
     const count = regions.length;
     // Some reports have an appeals link before the first group of results.
-    const links = await page.$$eval('a[href]', anchors => anchors.length);
+    const links = await page.$$eval('a[href], input', controls => controls.length);
     let reached = 0;
     for (let tab = 0; tab < count + links && reached < count; tab++) {
         await page.keyboard.press('Tab');
@@ -293,6 +311,7 @@ try {
             if (width === 320) await checkKeyboard(page, path, regions);
             console.log(width, path, 'passed');
         }
+        await checkSearchBar(page, width);
         await page.goto('https://archive.test/data/umrules.html');
         const ruleTables = await page.$$eval('table', tables => tables.map(table => ({
             headers: [...table.querySelectorAll('th[scope="col"]')].map(header => header.textContent.trim()),
