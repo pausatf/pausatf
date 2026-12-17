@@ -42,12 +42,14 @@ jobs:
         run: |
           output=$(mktemp -d "$RUNNER_TEMP/archive.XXXXXXXX")
           echo "ARCHIVE_OUTPUT=$output" >> "$GITHUB_ENV"
+          image=public.ecr.aws/docker/library/python:3.13-bookworm@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135
+          bash scripts/ci/pull-pinned-docker-image.sh "$image"
           docker run --rm --network none --read-only \
             --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=2g,mode=1777 \
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
             --mount "type=bind,source=$output,target=/out" \
             --workdir /repo/scripts \
-            public.ecr.aws/docker/library/python:3.13-bookworm@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135 \
+            --pull=never "$image" \
             sh -ec 'python -B -m unittest test_archive_build test_archive_https
                     python -B build_archive.py /out/site'
       - name: Check mobile keyboard scrolling and page widths in Chrome
