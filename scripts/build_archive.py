@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 SOURCES = ROOT / "archive-src"
 HEAD_MARKER = b"<!-- archive:document-head -->"
-STYLESHEET_LINK = re.compile(rb'<link\b[^>]*href="/legacy-archive\.css"[^>]*>', re.I)
+STYLESHEET_LINK = b'<link rel="stylesheet" href="/legacy-archive.css">'
 ARCHIVE_BAR = b'<script src="/data/archive-bar.js" defer></script>'
 
 
@@ -205,7 +205,7 @@ def insert_youth_navigation(data, nav, path):
 
 def add_archive_bar(data):
     """Add the search bar to a page that loads the shared stylesheet."""
-    return STYLESHEET_LINK.sub(lambda link: link[0] + b"\n" + ARCHIVE_BAR, data, count=1)
+    return data.replace(STYLESHEET_LINK, STYLESHEET_LINK + b"\n" + ARCHIVE_BAR, 1)
 
 
 def build_archive(destination):

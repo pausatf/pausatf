@@ -34,7 +34,9 @@ PAGES = (".html", ".htm")
 FOLDER = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 # Scripts, server settings and databases stay out of a release, under any name such as clubs.php.org.
 PRIVATE = re.compile(
-    r"^\.|\.(?:php|pht|phar|htaccess|htpasswd)|\.(?:shtml|cgi|pl|py|sh|inc|ini|log|bak|db|mdb|sql|sqlite)$", re.I)
+    r"(?:^\.)|(?:\.(?:php|pht|phar|htaccess|htpasswd))|(?:\.(?:shtml|cgi|pl|py|sh|inc|ini|log|bak|db|mdb|sql|sqlite)$)",
+    re.I,
+)
 # The public repository hides contact addresses. The served page keeps them.
 REDACTED = b"REDACTED_EMAIL"
 # Pages that are not in this repository load the unversioned copies, so a release must not
