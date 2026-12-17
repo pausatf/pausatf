@@ -163,6 +163,15 @@ class ArchiveBuildTests(unittest.TestCase):
                 ]
                 for label in expected:
                     self.assertIn(label, headers)
+                self.assertEqual(page.count('<th data-archive-cell scope="col"'), len(expected))
+
+        coach_index = (self.site / "indexcoach.html").read_text(encoding="utf-8")
+        self.assertIn(
+            '<table width="564" border="1">\n<tr>\n<td colspan="3">\n'
+            '<table role="presentation" width="540"',
+            coach_index,
+        )
+        self.assertEqual(coach_index.count('<th scope="col" align="left">'), 12)
 
     def test_coach_directory_has_presentation_layout_and_column_headers(self):
         page = (self.site / "data/coachlist06.html").read_text(encoding="utf-8")
