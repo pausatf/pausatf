@@ -44,10 +44,55 @@ REDACTED = b"REDACTED_EMAIL"
 SHARED = {"/legacy-archive.css": "legacy-archive.css", "/data/archive-bar.js": "data/archive-bar.js"}
 # Production serves only /data from this repository. Links to these root pages go to the archive index.
 UNSERVED = ("/indexrr.html", "/indexyouth.html", "/yfxcountry.html")
+DEPLOYMENT_COMPOSES = ("docker-compose.prod.yml", "docker-compose.stage.yml")
 
 
 class PublishError(Exception):
     """A condition that stops a release before or during publication."""
+
+
+def cli_path(value, label, kind, output=False):
+    """Resolve and check an operator-supplied path before filesystem access."""
+    path = Path(value).expanduser()
+    if ".." in path.parts:
+        raise PublishError(f"{label} must not contain parent-directory traversal")
+    if path.is_symlink():
+        raise PublishError(f"{label} must not be a symbolic link")
+
+    try:
+        if output:
+            parent = path.parent.resolve(strict=True)
+            if not parent.is_dir() or not path.name:
+                raise PublishError(f"{label} must have an existing parent directory")
+            path = parent / path.name
+            if path.exists():
+                if path.is_symlink():
+                    raise PublishError(f"{label} must not be a symbolic link")
+                if kind == "directory" and not path.is_dir():
+                    raise PublishError(f"{label} must be a directory")
+                if kind == "file" and not path.is_file():
+                    raise PublishError(f"{label} must be a regular file")
+        else:
+            path = path.resolve(strict=True)
+            if kind == "directory" and not path.is_dir():
+                raise PublishError(f"{label} must be a directory")
+            if kind == "file" and not path.is_file():
+                raise PublishError(f"{label} must be a regular file")
+    except OSError as error:
+        raise PublishError(f"{label} is not accessible: {value}") from error
+
+    return path
+
+
+def cli_live_root(value):
+    """Accept only the mounted archive directory in a deployment checkout."""
+    path = cli_path(value, "served directory", "directory")
+    checkout = path.parent
+    if not any((checkout / name).is_file() for name in DEPLOYMENT_COMPOSES):
+        raise PublishError("The served directory must be in a pausatf-deployment checkout")
+    if path.name != "legacy-data":
+        raise PublishError("The served directory must be legacy-data in this checkout")
+    return path
 
 
 def digest(path):
@@ -203,6 +248,8 @@ def load_release(release):
 
 def make_plan(release, live, baselines):
     """Compare a release with the served tree. Nothing is written."""
+    if release.resolve().is_relative_to(live.resolve()):
+        raise PublishError("The release must be outside the served tree")
     if live.is_symlink() or not live.is_dir():
         raise PublishError(f"Not the served data directory: {live}")
     manifest = load_release(release)
@@ -351,7 +398,7 @@ def apply_plan(release, live, baselines, backup, confirm):
     plan = make_plan(release, live, baselines)
     if confirm != plan["digest"]:
         raise PublishError("The plan changed or was not reviewed. Run plan again")
-    if backup.exists() or backup.resolve().is_relative_to(live.resolve()):
+    if backup.is_symlink() or backup.exists() or backup.resolve().is_relative_to(live.resolve()):
         raise PublishError("The backup must be a new directory outside the served tree")
 
     files = {**plan["add"], **plan["update"]}
@@ -408,6 +455,8 @@ def apply_plan(release, live, baselines, backup, confirm):
 
 def roll_back(backup, live):
     """Restore the files that a release changed. Keep any file that changed again since."""
+    if backup.is_symlink() or backup.resolve().is_relative_to(live.resolve()):
+        raise PublishError("The backup must be outside the served tree")
     journal = read_json(backup / "journal.json")
     kept = []
     # This release is no longer what the server holds, so it cannot be the next baseline.
@@ -476,20 +525,32 @@ def main(arguments=None):
     options = parser.parse_args(arguments)
     try:
         if options.command == "release":
-            build_release(options.release)
+            build_release(cli_path(options.release, "release directory", "directory", output=True))
         elif options.command == "baseline":
-            files = {path: digest(options.tree / path) for path in regular_files(options.tree)}
+            tree = cli_path(options.tree, "served tree", "directory")
+            output = cli_path(options.output, "baseline output", "file", output=True)
+            files = {path: digest(tree / path) for path in regular_files(tree)}
             if not files:
-                raise PublishError(f"No files in {options.tree}")
-            write_json(options.output, {"files": files})
+                raise PublishError(f"No files in {tree}")
+            write_json(output, {"files": files})
         elif options.command == "plan":
-            show(make_plan(options.release, options.live, options.baseline))
+            release = cli_path(options.release, "release directory", "directory")
+            live = cli_live_root(options.live)
+            baselines = [cli_path(path, "baseline", "file") for path in options.baseline]
+            show(make_plan(release, live, baselines))
         elif options.command == "apply":
+            release = cli_path(options.release, "release directory", "directory")
+            live = cli_live_root(options.live)
+            baselines = [cli_path(path, "baseline", "file") for path in options.baseline]
+            backup = cli_path(options.backup, "backup directory", "directory", output=True)
             for name in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
                 signal.signal(name, stop_on_signal)
-            apply_plan(options.release, options.live, options.baseline, options.backup, options.confirm)
-        elif roll_back(options.backup, options.live):
-            return 1
+            apply_plan(release, live, baselines, backup, options.confirm)
+        elif options.command == "rollback":
+            backup = cli_path(options.backup, "backup directory", "directory")
+            live = cli_live_root(options.live)
+            if roll_back(backup, live):
+                return 1
     except (PublishError, OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     return 0

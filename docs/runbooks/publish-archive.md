@@ -24,6 +24,10 @@ release does not touch `/legacy-archive.css`, which the server-only pages still 
 Production does not serve `/indexrr.html`, `/indexyouth.html` or `/yfxcountry.html`. Links to them go to the archive
 index instead.
 
+The served directory passed to `plan`, `apply` and `rollback` must be the `legacy-data/` directory beside a
+`pausatf-deployment` production or staging Compose file. The publisher rejects other served paths and keeps release and
+backup directories outside the served tree.
+
 ## Build the release
 
 Work from a clean checkout of `main` after CI passes. The directory must not exist yet.

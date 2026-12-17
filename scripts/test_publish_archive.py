@@ -40,6 +40,7 @@ class PublishArchiveTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.work = Path(temporary.name)
+        (self.work / "docker-compose.prod.yml").touch()
         self.live = self.work / "legacy-data"
         write(self.live, {
             "index.html": "old index",
@@ -337,6 +338,36 @@ class PublishArchiveTests(unittest.TestCase):
         self.backup = self.live / "backup"
         with self.assertRaisesRegex(PublishError, "outside"):
             self.apply()
+
+    def test_plan_refuses_a_release_inside_the_served_tree(self):
+        with self.assertRaisesRegex(PublishError, "release must be outside"):
+            publish_archive.make_plan(self.live / "release", self.live, [self.baseline])
+
+    def test_cli_paths_resolve_relative_paths_and_reject_parent_traversal(self):
+        current = Path.cwd()
+        try:
+            os.chdir(self.work)
+            self.assertEqual(
+                publish_archive.cli_path("legacy-data", "served tree", "directory"), self.live.resolve())
+            self.assertEqual(publish_archive.cli_live_root("legacy-data"), self.live.resolve())
+            code, _ = self.run_tool("plan", "release", "legacy-data", "--baseline", "baseline.json")
+            self.assertEqual(code, 0)
+        finally:
+            os.chdir(current)
+        other = self.work / "another"
+        (other / "legacy-data").mkdir(parents=True)
+        with self.assertRaisesRegex(PublishError, "deployment checkout"):
+            publish_archive.cli_live_root(other / "legacy-data")
+        with self.assertRaisesRegex(PublishError, "parent-directory traversal"):
+            publish_archive.cli_path("legacy-data/../release", "release directory", "directory")
+
+    def test_cli_paths_reject_symbolic_link_roots_and_missing_output_parents(self):
+        alias = self.work / "live-alias"
+        alias.symlink_to(self.live, target_is_directory=True)
+        with self.assertRaisesRegex(PublishError, "symbolic link"):
+            publish_archive.cli_path(alias, "served tree", "directory")
+        with self.assertRaisesRegex(PublishError, "not accessible"):
+            publish_archive.cli_path(self.work / "missing" / "baseline.json", "baseline", "file")
 
     def test_release_runs_without_the_repository(self):
         result = subprocess.run(
