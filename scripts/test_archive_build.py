@@ -134,18 +134,61 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertEqual(re.findall(r"<li>([^<]+)</li>", team_list[0]), ["MEN", "WOMEN", "MIXED"])
 
     def test_biography_indexes_publish_column_headers(self):
-        expected_header = (
+        archive_header = (
             '<th data-archive-cell scope="col">Name</th>'
             '<th data-archive-cell scope="col">Date Bio<br>Entered</th>'
         )
-        for path, count in (
-            ("BioMW.html", 1),
-            ("BioOM.html", 1),
-            ("BioSMW.html", 2),
+        style_preserving_header = (
+            '<th data-archive-cell scope="col" '
+            'style="font-weight: normal; text-align: left">Name</th>'
+            '<th data-archive-cell scope="col" '
+            'style="font-weight: normal; text-align: left">Date Bio<br>Entered</th>'
+        )
+        for path, expected_header, count in (
+            ("BioMW.html", archive_header, 1),
+            ("BioOM.html", archive_header, 1),
+            ("BioSMW.html", style_preserving_header, 2),
         ):
             with self.subTest(path=path):
                 page = (self.site / "data" / path).read_text(encoding="utf-8")
                 self.assertEqual(page.count(expected_header), count)
+
+    def test_legacy_archive_tables_publish_accessible_headers(self):
+        money = (self.site / "data/2002/LDRMoneyBrkdwnTeam.html").read_text(encoding="utf-8")
+        column_header = '<TH scope="col" style="font-weight: normal; text-align: left">'
+        row_header = '<TH scope="row" style="font-weight: normal">'
+        self.assertEqual(money.count(column_header), 6)
+        self.assertEqual(money.count(row_header), 6)
+
+        results = (self.site / "data/2006/YXCOct29Results.html").read_text(encoding="utf-8")
+        result_header = (
+            '<TR><TH scope="col">Place</TH><TH scope="col">Athlete</TH>'
+            '<TH scope="col">Club</TH><TH scope="col">Time</TH></TR>'
+        )
+        self.assertEqual(results.count(result_header), 3)
+
+        masters = (self.site / "data/2007/MastersGames.html").read_text(encoding="utf-8")
+        masters_row_header = (
+            '<th scope="row" style="margin: 0pt 0pt 0.4em; '
+            'font-size: 12px; text-align: left">'
+        )
+        presentation_table = (
+            '<table role="presentation" border="0" cellpadding="0" '
+            'cellspacing="0" height="100%" width="219">'
+        )
+        self.assertEqual(masters.count(masters_row_header), 2)
+        self.assertEqual(masters.count(presentation_table), 2)
+
+        forms = (self.site / "data/formssanctions.html").read_text(encoding="utf-8")
+        empty_table = (
+            '<table width="64" border="1" cellspacing="2" cellpadding="0"></table>'
+        )
+        layout_table = (
+            '<table role="presentation" width="733" border="0" '
+            'cellspacing="5" cellpadding="0">'
+        )
+        self.assertNotIn(empty_table, forms)
+        self.assertIn(layout_table, forms)
 
     def test_coaching_pages_publish_schedule_column_headers(self):
         pages = (
