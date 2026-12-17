@@ -46,18 +46,17 @@ stylesheet for their original news, navigation and membership text.
 
 The eight Foundation pages share navigation and donation links in
 `archive-src/foundation-*.html`. The original logo, collage and testimonial
-poster come from `backups/legacy/public_html/images/` at `167099bc`.
-Their copies in `content/data/foundation/` work on the data-only mount.
+poster come from the former production document root. Their copies in `content/data/foundation/` work on the data-only mount.
 Keep the poster transcript alongside the original image. The 2011 Foundation
-bylaws were missing from that snapshot and the original URL returned 404.
+bylaws were missing there and the original URL returned 404.
 
-The banner for `data/test-pausatf.html` comes from
-`backups/legacy/public_html/images/PAbanner2007.jpg` at `167099bc`.
+The banner for `data/test-pausatf.html` is `images/PAbanner2007.jpg` from the
+former production document root.
 The five original Yahoo example images returned 404. The tab demo at
 `data/test5.html` uses existing youth archive photos in their place.
 
 The three 2011 articles linked from `news.html` and the Junior Olympic
-cross-country photo come from `backups/legacy/public_html/` at `167099bc`.
+cross-country photo come from the former production document root.
 The photo now lives under `data/2006/` so the archive can serve it directly.
 The articles omit the tracking scripts and pixels. The officials notice and
 the cross-country schedule give different locations for the Tamalpa race.
@@ -157,25 +156,17 @@ request both URLs for the 2005 Helen Klein results and their root stylesheet,
 check the index and sitemap, and restore a sample package with an additional
 operator file into a separate directory.
 
-### Preparing a production update
+### Search bar
 
-Prepare a copy of the current served tree from the matching recovery backup.
-Compare the release with that copy before applying any changes. For example,
-`rsync -ain "$workdir/site/data/" "$restored_data/"` previews an overlay
-against a restored copy. Inspect paths that would replace newer uploads,
-operator-maintained files, or files with different capitalization. Keep
-live-only files in the copy. Remove a path only when its prior release and
-the current change identify it as an intentional retirement.
+The build adds `/data/archive-bar.js` to each page under `data/` that loads
+the shared stylesheet. The script places a link to the archive index and a
+name search at the top of the page. Do not add the script to the sources.
 
-Invoke `scripts/generate_data_index.py "$restored_data"` after assembling an
-overlay that includes operator files. This builds the index and sitemap from
-the actual archive that will be served. In the release review, verify the
-two results URLs and their stylesheet against that assembled tree. Also
-verify any intentionally published root assets at their existing URLs.
-Synchronizing the contents of `site/data/` into the `legacy-data/` mount
-covers the `/data/` paths. Publishing the matching root stylesheet requires
-a separate mapping at `/legacy-archive.css`. Keep the portable root outside the
-WordPress document root to preserve WordPress-managed files.
+### Publishing to the website
+
+Follow the [archive publishing runbook](../docs/runbooks/publish-archive.md).
+The served directory holds thousands of files that are not in this repository,
+so never copy a build over it directly.
 
 The build places copies of `PAstylesheet.css` and `PAstylesheet_green.css`
 directly in `data/`. Two historical directory links still depend on siblings
