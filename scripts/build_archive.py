@@ -30,6 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 SOURCES = ROOT / "archive-src"
 HEAD_MARKER = b"<!-- archive:document-head -->"
+STYLESHEET_LINK = b'<link rel="stylesheet" href="/legacy-archive.css">'
+ARCHIVE_BAR = b'<script src="/data/archive-bar.js" defer></script>'
 
 
 def archive_path(root, relative):
@@ -199,6 +201,11 @@ def insert_youth_navigation(data, nav, path):
         raise ValueError(f"Expected one youth body in {path}")
     offset = anchors[0].start()
     return data[:offset] + nav + data[offset:]
+
+
+def add_archive_bar(data):
+    """Add the search bar to a page that loads the shared stylesheet."""
+    return data.replace(STYLESHEET_LINK, STYLESHEET_LINK + b"\n" + ARCHIVE_BAR, 1)
 
 
 def build_archive(destination):
@@ -389,6 +396,9 @@ def build_archive(destination):
                 data = render_newsletter(data, SOURCES)
             if relative.as_posix() in typography_pages:
                 data = YouthTypography(data.decode("utf-8")).render().encode("utf-8")
+            # Root pages keep their own site navigation.
+            if relative.parts[0] == "data" and not static_php:
+                data = add_archive_bar(data)
             page.write_bytes(data)
             shutil.copystat(CONTENT / relative, page)
         if normalized:

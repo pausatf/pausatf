@@ -27,6 +27,7 @@ STYLESHEET = "legacy-archive.css"
 INDEX = "data/index.html"
 SITEMAP = "data/sitemap-data.xml"
 IMAGE = "data/1995/CIM95f1.gif"
+ARCHIVE_BAR = '<script src="/data/archive-bar.js" defer></script>'
 
 
 class Links(HTMLParser):
@@ -104,6 +105,16 @@ class ArchiveBuildTests(unittest.TestCase):
         self.assertNotIn("Seagate Elite 5K", earlier.split('id="road-2005"')[0])
         self.assertNotIn("Susan B. Anthony", earlier.split('id="road-2005"')[0])
         self.assertEqual(current.split('id="road-2005"')[1], earlier.split('id="road-2005"')[1])
+
+    def test_search_bar_is_on_every_styled_data_page_once(self):
+        for page in self.site.rglob("*"):
+            if page.suffix.lower() not in {".html", ".htm"} or not page.is_file():
+                continue
+            path = page.relative_to(self.site)
+            data = page.read_bytes()
+            expected = path.parts[0] == "data" and b'href="/legacy-archive.css"' in data
+            self.assertEqual(data.count(ARCHIVE_BAR.encode()), int(expected), path)
+        self.assertTrue((self.site / "data/archive-bar.js").is_file())
 
     def test_ultra_rules_tables_have_confirmed_column_headers(self):
         page = (self.site / "data/umrules.html").read_text(encoding="utf-8")
@@ -257,7 +268,7 @@ class ArchiveBuildTests(unittest.TestCase):
         destination = "https://www.pausatf.org/pausatf-contacts/"
         self.assertIn(f'content="0;url={destination}"', page)
         self.assertIn(f'href="{destination}"', page)
-        self.assertNotIn("<script", page)
+        self.assertNotIn("<script", page.replace(ARCHIVE_BAR, ""))
 
     def test_news_notices_are_readable_without_filtering(self):
         page = (self.site / "data/news.html").read_text(encoding="utf-8")
@@ -986,7 +997,7 @@ class ArchiveBuildTests(unittest.TestCase):
                 self.assertIn(path, news.anchors)
                 page = (self.site / path.lstrip("/")).read_text(encoding="utf-8")
                 self.assertIn('href="/legacy-archive.css"', page)
-                self.assertNotIn("<script", page.lower())
+                self.assertNotIn("<script", page.replace(ARCHIVE_BAR, "").lower())
                 bodies = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
                 self.assertEqual([body.count('<th scope="row">') for body in bodies], counts)
                 self.assertEqual(page.count('<th scope="col">'), 3 * len(counts))

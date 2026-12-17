@@ -31,6 +31,7 @@ pausatf-core is archived, and pausatf-site replaces it. Dev plugins are installe
 | [Operator runbook](../RUNBOOK.md) | Infrastructure and application operations |
 | [Deployment](runbooks/deployment.md) | Review, validation, deployment and rollback |
 | [Production operations](runbooks/production-operations.md) | Routine operations and escalation |
+| [Archive publishing](runbooks/publish-archive.md) | Plan, publish and undo an update of the results archive |
 | [Disaster recovery](runbooks/disaster-recovery.md) | Recovery paths and validation |
 | [Database upgrades](runbooks/database-upgrades.md) | MySQL 8.4 compatibility, restore and plan gates |
 | [TLS certificates](runbooks/tls-certificates.md) | Edge/origin ownership, synchronization and renewal |
