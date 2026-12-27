@@ -23,13 +23,14 @@ HOSTS = {
     'apt_cloudflare_repository': ['pkg.cloudflare.com'],
     'cloudflare_tunnel': ['region1.v2.argotunnel.com', 'region2.v2.argotunnel.com'],
     'cloudflare_tunnel_quic': ['region1.v2.argotunnel.com', 'region2.v2.argotunnel.com'],
-    'certificate_and_agent': ['repos-droplet.digitalocean.com'],
+    # Let's Encrypt serves its API through Cloudflare.
+    'certificate_and_agent': ['repos-droplet.digitalocean.com', 'acme-v02.api.letsencrypt.org'],
     'apt_digitalocean_insights': ['repos.insights.digitalocean.com'],
     'spaces': ['sfo3.digitaloceanspaces.com'],
 }
 # Ansible list -> URL, IP version, fewest networks, shortest prefix accepted.
 RANGES = {
-    'cloudflare_ipv4_ranges': ('https://www.cloudflare.com/ips-v4', 4, 10, 10),
+    'cloudflare_ipv4_ranges': ('https://www.cloudflare.com/ips-v4', 4, 10, 12),
     'cloudflare_ipv6_ranges': ('https://www.cloudflare.com/ips-v6', 6, 4, 24),
 }
 
@@ -46,7 +47,8 @@ def parse_ranges(text, version, minimum, shortest_prefix):
     if len(networks) < minimum:
         raise ValueError(f'only {len(networks)} networks, expected at least {minimum}')
     for network in networks:
-        if network.version != version or network.prefixlen < shortest_prefix or not network.is_global:
+        if network.version != version or network.prefixlen < shortest_prefix \
+                or not network.is_global or network.is_multicast:
             raise ValueError(f'unexpected network {network}')
     return sorted(networks)
 
@@ -89,8 +91,7 @@ def update_egress(policy, cloudflare, resolver=resolve, verifier=tls_matches):
                 added.setdefault(key, []).append(cidr)
         if key in added:
             rule['addresses'] = sorted(known | set(added[key]))
-        # certificate_and_agent also holds addresses of services not listed above.
-        if known - seen and key != 'certificate_and_agent':
+        if known - seen:
             unused[key] = sorted(known - seen)
     return added, unused
 
@@ -125,7 +126,6 @@ def report(added, unused, ranges):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--report', type=Path, help='write a Markdown summary here')
     parser.add_argument('--check', action='store_true', help='report changes without writing files')
     args = parser.parse_args()
 
@@ -143,10 +143,7 @@ def main():
             EGRESS.write_text(json.dumps(policy, indent=2) + '\n')
         if any(new or old for new, old in ranges.values()):
             ANSIBLE.write_text(text)
-    summary = report(added, unused, ranges)
-    print(summary)
-    if args.report:
-        args.report.write_text(summary + '\n')
+    print(report(added, unused, ranges))
 
 
 if __name__ == '__main__':

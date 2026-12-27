@@ -70,7 +70,7 @@ Caller: `.github/workflows/php-quality.yml`. Test:
 
 ### `sync_provider_addresses.py`
 
-Adds new Cloudflare and DigitalOcean addresses to the production `firewall-egress.json` and replaces the Cloudflare lists in `ansible/group_vars/all.yml`. The daily `sync-provider-addresses` workflow runs it. It needs no credentials.
+Adds new Cloudflare, DigitalOcean and Let's Encrypt addresses to the production `firewall-egress.json` and replaces the Cloudflare lists in `ansible/group_vars/all.yml`. The daily `sync-provider-addresses` workflow runs it. It needs no credentials. `HOSTS` in the script lists what it covers. Other policy entries, such as the public site probe, still need a manual review.
 
 ```bash
 python3 scripts/sync_provider_addresses.py --check   # report only

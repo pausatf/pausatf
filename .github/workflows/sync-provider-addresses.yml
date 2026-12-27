@@ -29,8 +29,7 @@ jobs:
       - name: Fetch and verify current addresses
         run: |
           set -euo pipefail
-          python3 scripts/sync_provider_addresses.py --report "$RUNNER_TEMP/report.md"
-          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/sync_provider_addresses.py | tee "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or update the pull request
         env:
@@ -67,7 +66,7 @@ jobs:
             printf '## Intent\nKeep the reviewed addresses current, so that a provider change does not take the site down.\n\n## Scope\n'
             cat "$RUNNER_TEMP/report.md"
             printf '\n## Risk\nMerging does not change the live firewall. Add the new addresses there and install the same policy on the host, as the production operations runbook describes. The production plan job fails until both match.\n\n'
-            printf '## Verification\nThe job checked HTTPS addresses against a certificate for their hostname, and tunnel addresses against the networks that Cloudflare publishes.\n'
+            printf '## Verification\nThe job checked HTTPS addresses against a certificate for their hostname, and tunnel addresses against the networks that Cloudflare publishes. Close and reopen this pull request to start its required checks.\n\nThe job rebuilds this branch from main when it finds other changes. Do not add commits here.\n'
           } > "$body"
           if [ -z "$pr_number" ]; then
             gh pr create --head "$branch" --base main --title "$title" --body-file "$body" \

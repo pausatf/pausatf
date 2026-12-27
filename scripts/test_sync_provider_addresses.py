@@ -51,10 +51,11 @@ class ProviderAddressTest(unittest.TestCase):
 
     def test_published_list_must_look_right(self):
         good = '\n'.join(f'104.{n}.0.0/16' for n in range(16, 28))
-        self.assertEqual(len(sync.parse_ranges(good, 4, 10, 10)), 12)
-        for bad in ('', '<html>', good + '\n0.0.0.0/0', good + '\n10.0.0.0/12', good + '\n2606:4700::/32'):
+        self.assertEqual(len(sync.parse_ranges(good, 4, 10, 12)), 12)
+        for bad in ('', '<html>', good + '\n0.0.0.0/0', good + '\n10.0.0.0/12', good + '\n2606:4700::/32',
+                    good + '\n224.0.0.0/12', good + '\n8.0.0.0/11'):
             with self.subTest(bad=bad[-20:]), self.assertRaises(ValueError):
-                sync.parse_ranges(bad, 4, 10, 10)
+                sync.parse_ranges(bad, 4, 10, 12)
 
     def test_ranges_are_replaced_only_in_their_own_list(self):
         text = sync.ANSIBLE.read_text()
@@ -62,7 +63,7 @@ class ProviderAddressTest(unittest.TestCase):
         block = text.split(f'{name}:\n')[1].split('cloudflare_ipv6_ranges')[0]
         current = [ipaddress.ip_network(line.strip()[3:-1]) for line in block.splitlines()]
         self.assertEqual(sync.update_ranges(text, name, current), (text, [], []))
-        extra = ipaddress.ip_network('104.28.0.0/16')
+        extra = ipaddress.ip_network('8.8.8.0/24')
         changed, added, removed = sync.update_ranges(text, name, current[1:] + [extra])
         self.assertEqual((added, removed), ([str(extra)], [str(current[0])]))
         self.assertEqual(changed.split('cloudflare_ipv6_ranges')[1], text.split('cloudflare_ipv6_ranges')[1])
