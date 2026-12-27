@@ -68,6 +68,17 @@ anything, so a crash is not read as a pass.
 Caller: `.github/workflows/php-quality.yml`. Test:
 `test_phpcs_legacy_encoding.py`.
 
+### `sync_provider_addresses.py`
+
+Adds new Cloudflare and DigitalOcean addresses to the production `firewall-egress.json` and replaces the Cloudflare lists in `ansible/group_vars/all.yml`. The daily `sync-provider-addresses` workflow runs it. It needs no credentials.
+
+```bash
+python3 scripts/sync_provider_addresses.py --check   # report only
+python3 scripts/sync_provider_addresses.py           # edit both files
+```
+
+A new HTTPS address must present a trusted certificate for its hostname. A new tunnel address must be in Cloudflare's published networks. If any check fails, the script exits with an error and writes nothing. Addresses that DNS no longer returns stay in the policy and appear in the report.
+
 ## Shell scripts
 
 ### `terraform-wrapper.sh`
@@ -180,6 +191,7 @@ repository root (these are the CI commands; see [README.md](README.md#tests)).
 | File | Subject |
 | --- | --- |
 | `test_snapshot_retention.py` | `candidates()` in `snapshot-retention.py`. |
+| `test_sync_provider_addresses.py` | Address checks and file updates in `sync_provider_addresses.py`. |
 | `test_phpcs_legacy_encoding.py` | Diff parsing and baseline scan in `check_phpcs_changed_lines.py`. |
 | `test_widget_visibility.py` | `ansible/roles/wordpress/files/mu-plugins/pausatf-widget-visibility.php`, executed with `php`. |
 | `test_archive_https.py` | Checks the built archive for third-party analytics scripts, tracking pixels and campaign redirects. |

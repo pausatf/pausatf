@@ -1,0 +1,77 @@
+name: Sync Cloudflare and DigitalOcean addresses
+
+on:
+  schedule:
+    - cron: '20 6 * * *'  # Daily 06:20 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: pausatf-provider-address-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+
+      - name: Fetch and verify current addresses
+        run: |
+          set -euo pipefail
+          python3 scripts/sync_provider_addresses.py --report "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          branch="chore/sync-provider-addresses"
+          title="chore(firewall): add current Cloudflare and DigitalOcean addresses"
+          files=(terraform/environments/production/firewall-egress.json ansible/group_vars/all.yml)
+          if git diff --quiet -- "${files[@]}"; then
+            echo "The stored addresses are current."
+            exit 0
+          fi
+          pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          remote="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+          if [ -n "$pr_number" ] && [ -n "$remote" ]; then
+            git fetch -q --depth=1 origin "$remote"
+            if git diff --quiet "$remote" -- "${files[@]}"; then
+              echo "Pull request #$pr_number already has these addresses."
+              exit 0
+            fi
+          fi
+
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git checkout -b "$branch"
+          git add "${files[@]}"
+          git commit -m "$title"
+          # Refuse when the branch changed after it was read above.
+          git push --force-with-lease="refs/heads/$branch:$remote" origin "HEAD:refs/heads/$branch"
+
+          body="$RUNNER_TEMP/body.md"
+          {
+            printf '## Intent\nKeep the reviewed addresses current, so that a provider change does not take the site down.\n\n## Scope\n'
+            cat "$RUNNER_TEMP/report.md"
+            printf '\n## Risk\nMerging does not change the live firewall. Add the new addresses there and install the same policy on the host, as the production operations runbook describes. The production plan job fails until both match.\n\n'
+            printf '## Verification\nThe job checked HTTPS addresses against a certificate for their hostname, and tunnel addresses against the networks that Cloudflare publishes.\n'
+          } > "$body"
+          if [ -z "$pr_number" ]; then
+            gh pr create --head "$branch" --base main --title "$title" --body-file "$body" \
+              --label dependencies --label maintenance
+          else
+            gh pr edit "$pr_number" --body-file "$body"
+          fi
