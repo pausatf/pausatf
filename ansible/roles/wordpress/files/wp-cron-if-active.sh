@@ -14,4 +14,4 @@ fi
 
 # WordPress code is writable by the web server user, so it must not run as root.
 cd "$WP_PATH"
-runuser -u www-data -- /usr/local/bin/wp cron event run --due-now --path="$WP_PATH" --quiet 2>/dev/null || true
+/usr/sbin/runuser -u www-data -- /usr/local/bin/wp cron event run --due-now --path="$WP_PATH" --quiet 2>/dev/null || true
