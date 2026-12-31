@@ -513,8 +513,8 @@ sudo -u www-data wp user list --role=administrator --path=/var/www/html
 
 ### Known past incidents
 
-- **Jan 2026 breach** — Unauthorized WP admin `mark_murray` (ID 46, created
-  2026-02-14) was created. Remediated via `security-remediation.yml`. Auth
+- **Jan 2026 breach** — An unauthorized WP admin account was
+  created on 2026-02-14. Remediated via `security-remediation.yml`. Auth
   keys/salts rotated. See issue history for full timeline.
 
 ---

@@ -1,11 +1,11 @@
 ---
 # Security Remediation Playbook
 # ==============================
-# Responds to the Jan-2026 breach and the unauthorized mark_murray admin account
-# (User ID 46, created 2026-02-14, email murray@cawrecycles.org).
+# Responds to the Jan-2026 breach and an unauthorized admin account. The account
+# to remove comes from wp_users_remove.
 #
 # Required actions from issue #<issue>:
-#   1. Remove the mark_murray account immediately
+#   1. Remove the unauthorized account immediately
 #   2. Rotate all WordPress auth keys/salts
 #   3. Audit admin accounts for additional persistence mechanisms
 #   4. Enable login notifications for admin accounts

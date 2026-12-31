@@ -23,12 +23,11 @@ This line loaded a webshell (`client.php`) on every WordPress page request. The 
 
 **Remediation**: Replaced with official WordPress 6.9.1 copy (MD5: `9141d894aa67a3a812b4d01cfa0070ac`). Tampered file preserved at `/root/forensics/20260221/wp-load.php.tampered`.
 
-### 2. `mark_murray` Backdoor Admin Account (CONFIRMED)
+### 2. Backdoor Admin Account (CONFIRMED)
 
 A WordPress administrator account was created after the breach:
 
-- **Login**: `mark_murray`
-- **Email**: `murray@cawrecycles.org` (unrelated to PAUSATF)
+- **Login** and **email**: redacted (the address was unrelated to PAUSATF)
 - **Role**: Administrator
 - **Created**: 2026-02-14 00:22:17 UTC (three weeks after breach)
 - **User ID**: 46
@@ -74,7 +73,7 @@ Files such as `wp-config.php.bak`, `wp-config.php.backup` had 644 permissions in
 
 ### WordPress Admin Audit (Completed)
 
-- [x] `mark_murray` (ID 46) confirmed as attacker backdoor — removed
+- [x] Account ID 46 confirmed as attacker backdoor — removed
 - [x] Remaining admin accounts audited and confirmed legitimate
 - [x] Admin password resets recommended for all accounts (manual step)
 - [x] Jetpack login notifications enabled (if Jetpack active)
@@ -100,8 +99,7 @@ Location: `/root/forensics/20260221/` on `ftp.pausatf.org`
 |------|-------|-------|
 | File | `/var/www/html/wp-load.php` | Modified — webshell loader appended |
 | File | `/var/www/html/wp-admin/includes/client.php` | Webshell (PHP) — deleted |
-| User | `mark_murray` (ID 46) | Backdoor admin — removed |
-| Domain | `cawrecycles.org` | Attacker-controlled email domain |
+| User | ID 46 (name redacted) | Backdoor admin — removed |
 
 ---
 
@@ -125,10 +123,10 @@ The following require manual action and are tracked as GitHub issues:
 | PR #18 | fix: CF cache purge mu-plugin + SHA pins | Open |
 | PR #19 | fix: social icons header | Open |
 | PR #24 | fix: Teeters 410 Gone .htaccess | Open |
-| PR #25 | security: remove mark_murray + admin audit | Open |
+| PR #25 | security: remove backdoor admin + admin audit | Open |
 | PR #32 | fix: theme TEMPLATEPATH deprecations | Open |
 | PR #33 | feat: dev/staging/prod CI/CD workflows | Open |
-| Issue #21 | security: mark_murray admin account | Closed by PR #25 |
+| Issue #21 | security: backdoor admin account | Closed by PR #25 |
 
 ---
 
