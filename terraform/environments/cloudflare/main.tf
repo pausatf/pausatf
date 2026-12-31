@@ -33,6 +33,11 @@ resource "cloudflare_zone" "pausatf" {
   }
   name = "pausatf.org"
   type = "full"
+
+  # Destroying the zone removes every DNS record and rule in it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # =============================================================================
