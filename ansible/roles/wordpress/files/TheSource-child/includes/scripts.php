@@ -162,7 +162,4 @@ global $shortname; ?>
 			});
 		};
 
-			et_search_bar();
-			et_footer_improvements('#footer .footer-widget');
-
 	</script>

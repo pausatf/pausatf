@@ -12,15 +12,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 /**
- * Performance: Add resource hints for faster loading.
+ * Print the child stylesheet first in the document head, with a version.
+ *
+ * The header template used to print this link by hand, ahead of wp_head() and
+ * without a version, so browsers kept a stale copy for the whole cache
+ * lifetime. It stays a plain link at priority 0 on purpose: that keeps it
+ * ahead of the parent theme's color scheme and every enqueued style, which is
+ * the cascade the site was built against, and keeps it render-blocking. Sent
+ * through the style queue, Jetpack Boost defers it and the page paints unstyled.
  */
-function pausatf_resource_hints() {
-	$logo = get_option( 'thesource_logo' );
-	if ( $logo ) {
-		echo '<link rel="preload" href="' . esc_url( $logo ) . '" as="image" fetchpriority="high" />' . "\n";
-	}
+function thesource_child_print_stylesheet() {
+	$href = add_query_arg( 'ver', (string) filemtime( get_stylesheet_directory() . '/style.css' ), get_stylesheet_uri() );
+
+	// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- See the function comment.
+	echo '<link rel="stylesheet" id="thesource-child-style-css" href="' . esc_url( $href ) . '" media="screen" />' . "\n";
 }
-add_action( 'wp_head', 'pausatf_resource_hints', 1 );
+add_action( 'wp_head', 'thesource_child_print_stylesheet', 0 );
 
 /**
  * Enqueue scripts and styles for the theme
@@ -28,7 +35,7 @@ add_action( 'wp_head', 'pausatf_resource_hints', 1 );
 function thesource_child_enqueue_scripts() {
 	// Use static version for proper browser caching
 	// Increment version when making changes to CSS/JS files.
-	$version = '1.3.2';
+	$version = '1.3.3';
 
 	// Enqueue parent theme's style.css.
 	wp_enqueue_style( 'parent-style', get_template_directory_uri() . '/style.css', array(), wp_styles()->default_version );
@@ -65,23 +72,23 @@ function thesource_child_enqueue_scripts() {
 	wp_add_inline_script(
 		'superfish',
 		'jQuery(document).ready(function($) {
-            setTimeout(function() {
-                try {
-                    $("ul.superfish, ul.nav").superfish({
-                        delay: 200,
-                        animation: {opacity:"show",height:"show"},
-                        speed: "fast",
-                        autoArrows: true,
-                        dropShadows: false,
-                        disableHI: false,
-                        onBeforeShow: function() {
-                            $(this).css("display", "none").show();
-                        }
-                    });
-                } catch(e) {
-                    console.error("Error initializing superfish: " + e.message);
-                }
-            }, 500);
+            try {
+                $("ul.superfish, ul.nav").superfish({
+                    delay: 200,
+                    animation: {opacity:"show",height:"show"},
+                    speed: "fast",
+                    autoArrows: true,
+                    dropShadows: false,
+                    disableHI: false,
+                    onBeforeShow: function() {
+                        $(this).css("display", "none").show();
+                    }
+                });
+                // Menu items with a dropdown get room for the arrow.
+                $("ul.nav > li > a.sf-with-ul").parent("li").addClass("sf-ul");
+            } catch(e) {
+                console.error("Error initializing superfish: " + e.message);
+            }
         });'
 	);
 }
@@ -172,189 +179,95 @@ add_action( 'customize_register', 'pausatf_social_customize_register' );
 add_filter( 'use_widgets_block_editor', '__return_false' );
 
 /**
- * Disable Jetpack Protect math fallback to prevent login lockouts.
+ * Replace social media menu item titles with SVG icons.
  *
- * Jetpack's brute-force fallback can challenge valid users in this stack.
- * Remove those callbacks so normal login and password reset continue to work.
+ * White icons for the top navigation (red background), brand colors in the
+ * footer. Each icon carries the menu item's title as its accessible name, so
+ * the link is not announced as an unnamed link.
+ *
+ * @param string   $title Menu item title.
+ * @param WP_Post  $item  Menu item.
+ * @param stdClass $args  wp_nav_menu() arguments.
+ * @return string Title, or the icon markup for a social link.
  */
-function pausatf_disable_jetpack_math_challenge() {
-	$target_class = 'Automattic\\Jetpack\\Waf\\Brute_Force_Protection\\Brute_Force_Protection_Math_Authenticate';
-
-	if ( ! class_exists( $target_class ) ) {
-		return;
+function pausatf_social_nav_icons( $title, $item, $args ) {
+	if ( ! isset( $item->url ) ) {
+		return $title;
 	}
 
-	global $wp_filter;
+	$is_footer = isset( $args->theme_location ) && 'footer-menu' === $args->theme_location;
+	$fb_color  = $is_footer ? '#1877F2' : '#fff';
+	$yt_color  = $is_footer ? '#FF0000' : '#fff';
 
-	foreach ( array( 'login_form', 'authenticate' ) as $hook_name ) {
-		if ( empty( $wp_filter[ $hook_name ] ) || ! $wp_filter[ $hook_name ] instanceof WP_Hook ) {
+	$icons = array(
+		'facebook.com'  => '<svg width="20" height="20" viewBox="0 0 24 24" fill="' . $fb_color . '"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
+		'instagram.com' => $is_footer
+			? '<svg width="20" height="20" viewBox="0 0 24 24"><defs><radialGradient id="ig" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="5%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><path fill="url(#ig)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>'
+			: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>',
+		'youtube.com'   => '<svg width="20" height="20" viewBox="0 0 24 24" fill="' . $yt_color . '"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+	);
+
+	foreach ( $icons as $domain => $svg ) {
+		if ( str_contains( $item->url, $domain ) ) {
+			$label = trim( wp_strip_all_tags( $title ) );
+			return str_replace( '<svg ', '<svg role="img" aria-label="' . esc_attr( $label ) . '" ', $svg );
+		}
+	}
+
+	return $title;
+}
+add_filter( 'nav_menu_item_title', 'pausatf_social_nav_icons', 10, 3 );
+
+/**
+ * Stop loading the emoji detection script and its styles.
+ *
+ * The script starts a blob worker that the site's Content-Security-Policy
+ * blocks, which logged an error on every page. Browsers draw emoji natively.
+ */
+function pausatf_disable_emoji_detection() {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+}
+add_action( 'init', 'pausatf_disable_emoji_detection' );
+
+/**
+ * Give embedded frames in page content a title when the editor left it out.
+ *
+ * Screen readers announce an untitled frame as "frame" with no hint of what
+ * it holds. Only the missing attribute is added; the rest of the markup is
+ * left byte for byte as written.
+ *
+ * @param string $content Post content.
+ * @return string Post content with titled frames.
+ */
+function pausatf_title_embedded_frames( $content ) {
+	if ( ! is_string( $content ) || false === stripos( $content, '<iframe' ) ) {
+		return $content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $content );
+
+	while ( $tags->next_tag( 'IFRAME' ) ) {
+		$title = $tags->get_attribute( 'title' );
+
+		if ( is_string( $title ) && '' !== trim( $title ) ) {
 			continue;
 		}
 
-		foreach ( $wp_filter[ $hook_name ]->callbacks as $priority => $callbacks ) {
-			foreach ( $callbacks as $callback ) {
-				if ( empty( $callback['function'] ) || ! is_array( $callback['function'] ) ) {
-					continue;
-				}
+		$host = (string) wp_parse_url( (string) $tags->get_attribute( 'src' ), PHP_URL_HOST );
 
-				$callable = $callback['function'];
-				$owner    = $callable[0];
-				$method   = isset( $callable[1] ) ? (string) $callable[1] : '';
-
-				if ( ! in_array( $method, array( 'math_form', 'math_authenticate', 'process_generate_math_page' ), true ) ) {
-					continue;
-				}
-
-				$owner_class = is_object( $owner ) ? get_class( $owner ) : ( is_string( $owner ) ? $owner : '' );
-
-				if ( $owner_class === $target_class ) {
-					remove_filter( $hook_name, $callable, $priority );
-				}
-			}
+		if ( str_contains( $host, 'calendar.google.' ) ) {
+			$label = __( 'Event calendar', 'TheSource' );
+		} elseif ( str_contains( $host, 'youtube' ) || str_contains( $host, 'youtu.be' ) || str_contains( $host, 'vimeo.com' ) ) {
+			$label = __( 'Video', 'TheSource' );
+		} else {
+			$label = __( 'Embedded content', 'TheSource' );
 		}
+
+		$tags->set_attribute( 'title', $label );
 	}
+
+	return $tags->get_updated_html();
 }
-add_action( 'init', 'pausatf_disable_jetpack_math_challenge', 1000 );
-
-/**
- * Performance: Remove unused block editor and emoji assets from frontend.
- * This classic theme does not use the block editor on the frontend.
- */
-function pausatf_remove_unused_frontend_assets() {
-	// Block library CSS (not used by classic theme).
-	wp_dequeue_style( 'wp-block-library' );
-	wp_dequeue_style( 'wp-block-library-theme' );
-
-	// Global styles (block theme feature, not used).
-	wp_dequeue_style( 'global-styles' );
-
-	// Emoji.
-	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
-	remove_action( 'wp_print_styles', 'print_emoji_styles' );
-}
-add_action( 'wp_enqueue_scripts', 'pausatf_remove_unused_frontend_assets', 100 );
-
-/**
- * Performance: Remove legacy IE6/7/8 stylesheets and scripts.
- * Nobody uses these browsers in 2026. Saves 5 HTTP requests + ~50KB.
- * Added: 2026-03-18
- */
-function pausatf_remove_legacy_assets() {
-	// IE6/7/8 stylesheets.
-	wp_dequeue_style( 'ie6style' );
-	wp_dequeue_style( 'ie7style' );
-	wp_dequeue_style( 'ie8style' );
-	wp_deregister_style( 'ie6style' );
-	wp_deregister_style( 'ie7style' );
-	wp_deregister_style( 'ie8style' );
-
-	// DD_belatedPNG - IE6 PNG transparency fix from 2009.
-	wp_dequeue_script( 'dd_belatedpng' );
-	wp_dequeue_script( 'DD_belatedPNG' );
-	wp_deregister_script( 'dd_belatedpng' );
-	wp_deregister_script( 'DD_belatedPNG' );
-
-	// Keep the child theme's versioned copy of superfish.js.
-	wp_dequeue_script( 'et_superfish' );
-}
-add_action( 'wp_enqueue_scripts', 'pausatf_remove_legacy_assets', 100 );
-
-/**
- * Performance: Remove jQuery Migrate on frontend.
- * Not needed for modern jQuery 3.7+. Saves ~12KB.
- *
- * @param WP_Scripts $scripts WordPress script registry.
- */
-function pausatf_remove_jquery_migrate( $scripts ) {
-	if ( ! is_admin() && isset( $scripts->registered['jquery'] ) ) {
-		$script = $scripts->registered['jquery'];
-		if ( $script->deps ) {
-			$script->deps = array_diff( $script->deps, array( 'jquery-migrate' ) );
-		}
-	}
-}
-add_action( 'wp_default_scripts', 'pausatf_remove_jquery_migrate' );
-
-/**
- * Performance: Add lazy loading to images in post content.
- *
- * @param string $content Post content.
- * @return string Filtered post content.
- */
-function pausatf_lazy_load_images( $content ) {
-	if ( is_admin() ) {
-		return $content;
-	}
-	return preg_replace( '/<img(?![^>]*loading=)/', '<img loading="lazy"', $content );
-}
-add_filter( 'the_content', 'pausatf_lazy_load_images' );
-
-/**
- * Performance: Only load Contact Form 7 assets on pages that use it.
- */
-function pausatf_conditionally_load_cf7() {
-	if ( ! is_page( array( 'pausatf-contacts', 'contact', 'fdx-contact' ) ) ) {
-		wp_dequeue_style( 'contact-form-7' );
-		wp_dequeue_script( 'contact-form-7' );
-		wp_dequeue_script( 'wpcf7-recaptcha' );
-	}
-}
-add_action( 'wp_enqueue_scripts', 'pausatf_conditionally_load_cf7', 999 );
-
-/**
- * Performance: Remove parent theme's browser-sniffing common.js.
- * Duplicates the child theme's body_class approach and is not needed.
- */
-function pausatf_remove_common_js() {
-	wp_dequeue_script( 'et-core-common' );
-	wp_deregister_script( 'et-core-common' );
-}
-add_action( 'wp_enqueue_scripts', 'pausatf_remove_common_js', 999 );
-
-/**
- * Social media icon styles via wp_head.
- * Inline to bypass Jetpack Boost CSS concatenation.
- */
-function pausatf_social_icon_css() {
-	?>
-	<style>
-		/* Hide breadcrumb on front page */
-		body.home #breadcrumbs {
-			display: none !important;
-		}
-
-		/* Hide social icons in primary menu - only show in red bar and footer */
-		#page-menu .social-instagram,
-		#page-menu .social-facebook {
-			display: none !important;
-		}
-
-		#footer-bottom .social-instagram a,
-		#footer-bottom .social-facebook a,
-		#cat-nav-content ul.nav li.social-instagram a,
-		#cat-nav-content ul.nav li.social-facebook a {
-			display: inline-block !important;
-			width: 32px !important;
-			height: 32px !important;
-			font-size: 0 !important;
-			color: transparent !important;
-			text-indent: -9999px !important;
-			overflow: hidden !important;
-			vertical-align: middle !important;
-			background-size: 32px 32px !important;
-			background-repeat: no-repeat !important;
-			background-position: center !important;
-			padding: 0 !important;
-		}
-		#footer-bottom .social-instagram a,
-		#cat-nav-content ul.nav li.social-instagram a {
-			background-image: url("/wp-content/uploads/2026/02/InstaLogo32x32.png") !important;
-		}
-		#footer-bottom .social-facebook a,
-		#cat-nav-content ul.nav li.social-facebook a {
-			background-image: url("/wp-content/uploads/2026/02/Facebook_Logo_32x32.png") !important;
-		}
-	</style>
-	<?php
-}
-add_action( 'wp_head', 'pausatf_social_icon_css', 999 );
+add_filter( 'the_content', 'pausatf_title_embedded_frames', 20 );
