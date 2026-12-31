@@ -135,10 +135,6 @@ ansible-playbook -i inventory/hosts.yml \
 # Create production migration backup
 ansible-playbook -i inventory/hosts.yml \
   playbooks/migrate-prod.yml -l production
-
-# Restore to new droplet
-ansible-playbook -i inventory/hosts.yml \
-  playbooks/restore-prod.yml -l production
 ```
 
 ## Playbooks

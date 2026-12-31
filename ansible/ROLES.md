@@ -475,7 +475,7 @@ Run from `ansible/`. `site.yml` is the main entry point; the files in
 | `playbooks/monitoring.yml` | `all` | `monitoring` and `newrelic`. |
 | `playbooks/rebuild-ubuntu2404.yml` | `webservers` | Full rebuild on Ubuntu 24.04 or later: `common`, `fail2ban`, `tailscale`, `redis`, `certbot`, `php-fpm`, `apache`, `cloudflare`, `wordpress`, `newrelic`, `monitoring`, with a database-less design (Managed MySQL). Asserts the OS version and loads `group_vars/all.yml` and `group_vars/vault.yml`. |
 | `playbooks/migrate-prod.yml` | `production` | Backs up production for a move to a new droplet: crontabs, custom scripts, Apache config, database dump, WordPress and legacy trees, Let's Encrypt data, package lists, and a manifest, then downloads the archive to the control machine. |
-| `playbooks/restore-prod.yml` | `production` | Restores a `migrate-prod.yml` backup onto a target. Prompts for the backup directory and a `yes` confirmation. |
+| `playbooks/restore-prod.yml` | `production` | Retired: stops immediately because it expects the old `migrate-prod.yml` backup format. |
 | `playbooks/sync-content.yml` | `production_new` | rsync of uploads, legacy content, the dev WordPress copy and `.htaccess` from the old production host (`source_host`) to the new one. |
 | `playbooks/setup-cloudflared.yml` | `production_new` | Configures the `cloudflared` tunnel; requires tunnel credentials. |
 | `playbooks/verify-migration.yml` | `production_new` | Post-migration service and site checks. |
