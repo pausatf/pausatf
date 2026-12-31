@@ -2,5 +2,7 @@
 - name: Converge
   hosts: all
   become: true
+  vars:
+    vault_scorer_salt: molecule_test_salt # pragma: allowlist secret
   roles:
     - role: apache
