@@ -50,6 +50,7 @@ if ( ! function_exists( 'add_shortcode' ) ) {
 
 if ( ! function_exists( 'register_post_type' ) ) {
     function register_post_type( string $post_type, array $args = [] ): object {
+        $GLOBALS['pausatf_test_post_types'][ $post_type ] = $args;
         return new stdClass();
     }
 }

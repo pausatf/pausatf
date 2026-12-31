@@ -33,6 +33,12 @@ class MembershipPluginTest extends TestCase {
         self::assertSame( 'pausatf_member', PAUSATF_CPT_Member::POST_TYPE );
     }
 
+    #[Test]
+    public function member_records_are_not_exposed_through_rest(): void {
+        PAUSATF_CPT_Member::register();
+        self::assertFalse( $GLOBALS['pausatf_test_post_types']['pausatf_member']['show_in_rest'] );
+    }
+
     // ------------------------------------------------------------------
     // USATF_Sync::parse_csv — accessed via Reflection because it is private
     // ------------------------------------------------------------------
