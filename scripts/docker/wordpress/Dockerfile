@@ -1,4 +1,4 @@
-FROM wordpress:php8.3-fpm-alpine
+FROM wordpress:php8.5-fpm-alpine@sha256:56cc249f07e5b368343609d236eb6d186d6a9574718001be318347a3748f8307
 
 # Install additional PHP extensions
 RUN apk add --no-cache \
@@ -19,7 +19,6 @@ RUN docker-php-ext-configure gd \
     docker-php-ext-install -j$(nproc) \
     gd \
     mysqli \
-    opcache \
     zip \
     intl \
     exif \
