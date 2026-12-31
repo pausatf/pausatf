@@ -23,6 +23,15 @@ decrypted archives.
 `/root/.s3cfg` must be a regular root-owned file with mode `0600`. It is provisioned out of band. The database backup
 script passes it explicitly to `s3cmd`; the recovery wrapper runs as root and uses `s3cmd`'s default root config.
 
+## Untracked media backup
+
+The wrapper also needs `/usr/local/sbin/pausatf-media-backup`, its
+`pausatf-media-backup.service` and `.timer` units and
+`/var/lib/pausatf-ops/media-backup-success.json`. Neither the script nor the
+units are tracked here, so a rebuilt host cannot create a recovery set until
+they are restored. The wrapper names any that are missing and stops after the
+database backup.
+
 ## Tracked service files
 
 The repository contains the database backup script and systemd unit, the recovery wrapper, and the production service

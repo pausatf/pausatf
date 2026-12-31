@@ -20,7 +20,7 @@ LEGACY = "prod-legacy-20261214T235959Z.tar.gz.age"
 FIXTURE = r"""
 set -euo pipefail
 DEST=s3://pausatf/backups/recovery
-KEYSET=0123456789abcdef
+KEYSET=0123456789abcdef # gitleaks:allow
 RECIPIENTS=fixture
 stamp=20261215T000000Z
 docker() {
@@ -128,6 +128,14 @@ class PublicationTests(unittest.TestCase):
                 (remote / LEGACY).rename(remote / "legacy")
                 verifier = WRAPPER.parents[1] / "check_recovery_set.py"
                 subprocess.run([sys.executable, "-O", str(verifier), str(remote)], check=True, capture_output=True)
+
+    def test_missing_media_backup_files_are_named(self):
+        source = WRAPPER.read_text()
+        preflight = source[source.index("missing=()"):source.index("stamp=$(date")]
+        result = subprocess.run(["bash", "-c", "set -euo pipefail\n" + preflight], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("/usr/local/sbin/pausatf-media-backup", result.stderr)
+        self.assertIn("/var/lib/pausatf-ops/media-backup-success.json", result.stderr)
 
     def test_unrestorable_metadata_never_advances_freshness(self):
         for invalid in ("missing hash", "bad hash", "mixed runs", "different prefix", "bad image"):
