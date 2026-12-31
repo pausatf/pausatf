@@ -14,6 +14,8 @@
 
 declare( strict_types=1 );
 
+// phpcs:disable Generic.WhiteSpace.DisallowSpaceIndent, Squiz.Commenting.FunctionComment.Missing -- PHPUnit files are indented with spaces.
+
 // ------------------------------------------------------------------
 // Constants the plugin guards against.
 // ------------------------------------------------------------------

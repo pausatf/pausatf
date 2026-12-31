@@ -44,12 +44,16 @@ class Scorer_upload {
 		$this->report = $msg;
 	}
 
+	/**
+	 * Read the salt from the server-only file and fail closed without it.
+	 */
 	private function load_salt() {
 		$salt_file = '/etc/pausatf/scorer-salt';
-		$salt = is_file($salt_file) ? trim((string) file_get_contents($salt_file)) : '';
-		if ($salt === '') {
-			http_response_code(500);
-			die('Salt not configured');
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Standalone script; WordPress is not loaded.
+		$salt      = is_file( $salt_file ) ? trim( (string) file_get_contents( $salt_file ) ) : '';
+		if ( '' === $salt ) {
+			http_response_code( 500 );
+			die( 'Salt not configured' );
 		}
 		return $salt;
 	}
