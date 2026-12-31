@@ -28,7 +28,7 @@
   notify: Restart Apache
 
 - name: Disable mod_php (when using FPM)
-  ansible.builtin.command: "a2dismod php{{ php_version | default('7.4') }}"
+  ansible.builtin.command: "a2dismod php{{ php_version | default('8.5') }}"
   register: _dis_php
   changed_when: "'Module' in _dis_php.stdout and 'disabled' in _dis_php.stdout"
   failed_when: false

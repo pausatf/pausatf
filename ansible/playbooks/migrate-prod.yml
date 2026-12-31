@@ -286,7 +286,7 @@
           Migration Steps:
           ----------------
           1. Provision new droplet (Ubuntu 22.04 LTS recommended)
-          2. Install LAMP stack (Apache, MySQL, PHP 8.x)
+          2. Install LAMP stack (Apache, MySQL, PHP 8.5)
           3. Restore database: gunzip -c wordpress-db.sql.gz | mysql -u USER -p DATABASE
           4. Extract WordPress: tar xzf wordpress.tar.gz -C /var/www/
           5. Extract legacy: tar xzf legacy.tar.gz -C /var/www/

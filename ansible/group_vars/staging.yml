@@ -1,7 +1,7 @@
 ---
 # Staging environment overrides
 web_server: openlitespeed
-php_version: "8.4"
+php_version: "8.5"
 mysql_version: "8"
 wp_environment_type: "staging"
 is_active_web: false

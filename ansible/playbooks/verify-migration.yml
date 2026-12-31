@@ -24,14 +24,14 @@
         fail_msg: "One or more critical services are not running"
 
     - name: Verify PHP version
-      ansible.builtin.command: php -v
-      register: php_version
+      ansible.builtin.command: php -r 'echo PHP_VERSION;'
+      register: php_cli_version
       changed_when: false
 
-    - name: Assert PHP 8.4+
+    - name: Assert the PHP floor
       ansible.builtin.assert:
-        that: "'8.4' in php_version.stdout or '8.5' in php_version.stdout"
-        fail_msg: "Expected PHP 8.4+, got: {{ php_version.stdout_lines[0] }}"
+        that: php_cli_version.stdout is version(php_version, '>=')
+        fail_msg: "Expected PHP {{ php_version }} or newer, got: {{ php_cli_version.stdout }}"
 
     - name: Verify WordPress is installed
       ansible.builtin.command: wp core is-installed --path=/var/www/html --allow-root
@@ -105,7 +105,7 @@
       ansible.builtin.debug:
         msg: |
           === Migration Verification Summary ===
-          PHP: {{ php_version.stdout_lines[0] }}
+          PHP: {{ php_cli_version.stdout }}
           WordPress installed: {{ 'YES' if wp_check.rc == 0 else 'NO - needs wp-config.php' }}
           wp-config.php: {{ 'EXISTS' if wp_config.stat.exists else 'MISSING' }}
           Legacy content: {{ 'EXISTS' if legacy_content.stat.exists else 'MISSING - run sync-content.yml' }}

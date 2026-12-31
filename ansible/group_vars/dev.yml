@@ -3,7 +3,7 @@
 web_server: apache
 apache_mpm: "event"
 use_php_fpm: true
-php_version: "8.4"
+php_version: "8.5"
 mysql_version: "8"
 mysql_enabled: false # skip standalone MySQL role in site.yml
 mysql_managed: true # DO Managed MySQL; skip mysql dependency in wordpress role

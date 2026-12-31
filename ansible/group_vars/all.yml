@@ -174,7 +174,7 @@ apache_mpm_event:
 # =============================================================================
 # PHP CONFIGURATION
 # =============================================================================
-php_version: "8.3"
+php_version: "8.5"
 use_php_fpm: true
 php_fpm_socket: "/run/php/php{{ php_version }}-fpm.sock"
 
@@ -198,7 +198,6 @@ php_modules:
   - intl
   - mbstring
   - mysql
-  - opcache
   - redis
   - soap
   - xml

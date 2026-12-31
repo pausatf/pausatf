@@ -6,6 +6,8 @@
     repo: "ppa:ondrej/php"
     state: present
     update_cache: true
+  # Ubuntu 26.04 ships PHP 8.5 itself and the PPA publishes nothing for it.
+  when: ansible_facts["distribution_version"] is version("26.04", "<")
 
 - name: Install PHP {{ php_version }} packages
   ansible.builtin.apt:

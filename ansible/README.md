@@ -29,7 +29,7 @@ Comprehensive Ansible playbooks and roles for managing PAUSATF WordPress infrast
 | **Droplet ID** | (GitHub Secret) | (GitHub Secret) | N/A |
 | **Size** | 8GB / 4 vCPU | 4GB / 2 vCPU | N/A |
 | **Web Server** | Host Apache with PHP-FPM | Host OpenLiteSpeed | Host Apache with PHP-FPM |
-| **PHP** | 8.4 | 8.4 | 8.4 |
+| **PHP** | 8.5 | 8.5 | 8.5 |
 | **WordPress** | Verify role variables and current inventory | Verify role variables and current inventory | Verify role variables and current inventory |
 | **Document Root** | /var/www/html | /var/www/html | /var/www/html |
 | **Legacy Path** | /var/www/legacy | N/A | N/A |

@@ -6,9 +6,9 @@
     - name: Gather service facts
       ansible.builtin.service_facts:
 
-    - name: Assert php8.4-fpm is running
+    - name: Assert php8.5-fpm is running
       ansible.builtin.assert:
         that:
-          - "'php8.4-fpm.service' in ansible_facts.services"
-          - "ansible_facts.services['php8.4-fpm.service'].state == 'running'"
-        fail_msg: "php8.4-fpm is not running"
+          - "'php8.5-fpm.service' in ansible_facts.services"
+          - "ansible_facts.services['php8.5-fpm.service'].state == 'running'"
+        fail_msg: "php8.5-fpm is not running"

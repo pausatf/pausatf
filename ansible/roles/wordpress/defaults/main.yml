@@ -14,7 +14,7 @@ wordpress_site_url: "{{ inventory_hostname }}"
 wordpress_admin_email: "admin@{{ inventory_hostname }}"
 
 # PHP configuration
-php_version: "8.3"
+php_version: "8.5"
 php_upload_max_filesize: "64M"
 php_post_max_size: "64M"
 php_max_execution_time: "300"

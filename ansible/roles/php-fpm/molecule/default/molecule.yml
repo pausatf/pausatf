@@ -23,7 +23,7 @@ provisioner:
     host_vars:
       php-fpm-ubuntu:
         ansible_user: root
-        php_version: "8.3"
+        php_version: "8.5"
         php_modules:
           - cli
           - curl
