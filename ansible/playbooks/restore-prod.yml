@@ -1,4 +1,18 @@
 ---
+# A separate first play so the run stops before any prompt or host change.
+- name: Refuse to restore from the retired backup format
+  hosts: production
+  gather_facts: false
+
+  tasks:
+    - name: Stop before touching the target
+      ansible.builtin.fail:
+        msg: >-
+          This playbook expects the retired backup format (plain wordpress.tar.gz,
+          wordpress-db.sql.gz and legacy.tar.gz, imported into local MySQL).
+          Current backups are age-encrypted recovery sets; see
+          scripts/backup/README.md and docs/runbooks/production-operations.md.
+
 - name: Restore PAUSATF production from migration backup
   hosts: production
   gather_facts: true

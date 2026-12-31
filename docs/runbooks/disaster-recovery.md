@@ -5,6 +5,9 @@ The October 1 repository merges did not deploy or restore production.
 Use the [backup runbook](../../scripts/backup/README.md) for exact receipts and image retention: referenced
 content-addressed images have no current-version expiry and require manifest-aware cleanup.
 
+`ansible/playbooks/restore-prod.yml` is retired and stops immediately, because it expects the old backup format.
+The steps below that call it are historical.
+
 **Document Version:** 2.1
 **Last Updated:** September 27, 2026
 **Owner:** Thomas Vincent

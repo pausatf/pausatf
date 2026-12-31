@@ -157,7 +157,7 @@ ansible-playbook -i inventory/hosts.yml \
 |----------|---------|-----------|-------------|
 | **capture-wp-inventory.yml** | Capture WordPress state | ✅ Yes | Captures plugins, themes, theme_mods from production |
 | **migrate-prod.yml** | Create migration backup | ✅ Yes | Full production backup for migration |
-| **restore-prod.yml** | Restore from backup | ❌ No | Restore backup to new droplet |
+| **restore-prod.yml** | Retired | ❌ No | Stops immediately: expects the old backup format |
 
 #### capture-wp-inventory.yml
 
@@ -247,6 +247,10 @@ backups/migration-YYYYMMDD-HHMMSS/
 ```
 
 #### restore-prod.yml
+
+**Retired.** The playbook stops immediately because it expects the old backup
+format. The description below is historical. See
+[scripts/backup/README.md](../scripts/backup/README.md).
 
 **Purpose:** Restore production backup to new droplet
 

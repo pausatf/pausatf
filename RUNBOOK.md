@@ -83,7 +83,10 @@ production droplet (WordPress files, database, Apache config, cron jobs, custom
 scripts) and downloads it to `backups/migration-<timestamp>/` on the local
 machine.
 
-`ansible/playbooks/restore-prod.yml` restores that backup to a target host.
+`ansible/playbooks/restore-prod.yml` restored that backup to a target host. It
+is historical and now stops immediately: current backups use a different format.
+See the [production runbook](docs/runbooks/production-operations.md) and the
+[encrypted recovery backup](scripts/backup/README.md).
 
 ### Pre-migration checklist
 
@@ -111,27 +114,12 @@ The playbook creates `backups/migration-<timestamp>/` locally containing:
 - `crontab-*.txt` — cron jobs for root, www-data, deploy users
 - `MANIFEST.txt` — contents list and manual migration steps
 
-### Restore to a new droplet
+### Restore to a new droplet (historical)
 
-1. Provision the new droplet (Ubuntu 22.04 LTS, `s-4vcpu-8gb` to match prod).
-2. Add the new host to `ansible/inventory/hosts.yml` under `production`.
-3. Run the restore playbook:
-
-```bash
-cd ansible
-ansible-playbook -i inventory/hosts.yml playbooks/restore-prod.yml \
-  --vault-password-file ../vault.pass
-```
-
-The playbook prompts for the backup directory path and a `yes` confirmation
-before overwriting any data.
-
-4. Apply crontabs manually (the playbook prints the commands):
-
-```bash
-ssh github-deploy@<new-ip> "crontab /tmp/pausatf-restore/crontab-root.txt"
-ssh github-deploy@<new-ip> "crontab -u www-data /tmp/pausatf-restore/crontab-www-data.txt"
-```
+These steps applied to the retired host-local layout and plain archives.
+`restore-prod.yml` refuses to run. No replacement restore procedure has been
+drilled; start from the [production runbook](docs/runbooks/production-operations.md)
+and the [encrypted recovery backup](scripts/backup/README.md).
 
 ### Post-migration verification
 
