@@ -27,6 +27,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         attachToggle('#p-menu-content', 'Menu');
-        attachToggle('#cat-nav-content', 'Categories');
+        // The page menu above is hidden on phones, so this bar is the site's whole navigation.
+        attachToggle('#cat-nav-content', 'Menu');
     });
 })();
