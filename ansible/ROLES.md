@@ -295,7 +295,8 @@ WordPress application management through WP-CLI, driven by
 - deploys the TheSource parent theme and the TheSource-child theme when
   `active_theme` is `TheSource-child`, and falls back to a stock theme if needed;
 - runs `user-security.yml`, which removes users in `wp_users_remove` and fails if
-  an administrator not listed in `wp_users` exists.
+  `wp_users` is empty or an administrator not listed in it exists. `wp_users`
+  comes from the encrypted vault file.
 
 Role-wide tasks deploy the must-use plugins from `files/mu-plugins/`
 (`disable-user-enum.php`, `noindex-non-prod.php`,

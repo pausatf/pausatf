@@ -14,6 +14,15 @@
   changed_when: "'Deleted user' in wp_user_delete.stdout"
   failed_when: false
 
+# No tracked file defines wp_users (it holds personal data). It has to come from
+# the encrypted vault file; capture-wp-inventory.yml produces the list. Without it
+# every administrator would be reported as unauthorized.
+- name: Require the authorized user list
+  ansible.builtin.assert:
+    that: wp_users | default([]) | length > 0
+    fail_msg: "wp_users is empty or unset; define it in the Ansible vault file"
+    quiet: true
+
 - name: Get current WordPress administrator list
   ansible.builtin.shell: >
     php -d error_reporting=0

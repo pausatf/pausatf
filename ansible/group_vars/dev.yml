@@ -61,4 +61,4 @@ wordpress_installs:
 # WordPress authorized users for dev
 # These accounts exist on dev and are authorized.
 # Dev mirrors production admin accounts managed by Cynci.
-# wp_users: stored in GitHub Secret WP_USERS
+# wp_users: defined in the encrypted vault file, not tracked here
