@@ -50,6 +50,19 @@ upload_checked() {
 # Recovery sets and their database objects share the 45-day Spaces lifecycle.
 # Count-based pruning could delete objects still referenced by retained sets.
 BACKUP_PRUNE_REMOTE=false BACKUP_RECEIPT="$work/database-receipt.json" /usr/local/sbin/pausatf-db-backup.sh
+# The media backup is installed out of band and is not tracked in this repository.
+# Check after the database backup so that one still runs without it.
+missing=()
+for required in /usr/local/sbin/pausatf-media-backup \
+  /etc/systemd/system/pausatf-media-backup.service \
+  /etc/systemd/system/pausatf-media-backup.timer \
+  /var/lib/pausatf-ops/media-backup-success.json; do
+  [[ -f $required ]] || missing+=("$required")
+done
+if (( ${#missing[@]} )); then
+  echo "FAIL: media backup files are missing: ${missing[*]}" >&2
+  exit 1
+fi
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 install -m 600 /var/lib/pausatf-ops/media-backup-success.json "$work/media-inventory.json"
 python3 - "$work/media-inventory.json" <<'PY'

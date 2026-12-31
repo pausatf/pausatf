@@ -13,6 +13,8 @@
 
 declare( strict_types=1 );
 
+// phpcs:disable Generic.WhiteSpace.DisallowSpaceIndent, Squiz.Commenting.FunctionComment.Missing -- PHPUnit files are indented with spaces.
+
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +33,12 @@ class MembershipPluginTest extends TestCase {
     #[Test]
     public function member_post_type_slug_is_correct(): void {
         self::assertSame( 'pausatf_member', PAUSATF_CPT_Member::POST_TYPE );
+    }
+
+    #[Test]
+    public function member_records_are_not_exposed_through_rest(): void {
+        PAUSATF_CPT_Member::register();
+        self::assertFalse( $GLOBALS['pausatf_test_post_types']['pausatf_member']['show_in_rest'] );
     }
 
     // ------------------------------------------------------------------

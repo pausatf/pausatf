@@ -5,8 +5,7 @@
 The October 1, 2026 merges add recovery-set receipts/retention safeguards, the MySQL 8.4 target, TLS synchronization,
 Prometheus 3.15.0, local OpenLiteSpeed MariaDB 13.0, and updated documentation tooling.
 Repository merges do not establish live deployment or recoverability. Production deployment runs from those merges
-were cancelled before any jobs started. `deploy-prod.yml` still queues on every push to main, including docs changes;
-retain environment gates and cancel unintended runs. A staging check-mode run is not a staged production rollout.
+were cancelled before any jobs started. `deploy-prod.yml` runs only by manual dispatch; retain environment gates. A staging check-mode run is not a staged production rollout.
 
 - [Database upgrade gates](docs/runbooks/database-upgrades.md)
 - [TLS ownership and retry behavior](docs/runbooks/tls-certificates.md)
@@ -29,7 +28,7 @@ Central repository for all PAUSATF infrastructure, configuration, automation scr
 
 ### Prerequisites
 
-- [Terraform](https://www.terraform.io/downloads) ~1.6
+- [Terraform](https://www.terraform.io/downloads) 1.10 or later
 - [Ansible](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html)
 - [GitHub CLI](https://cli.github.com/)
 - DigitalOcean account with API token
@@ -56,7 +55,7 @@ Central repository for all PAUSATF infrastructure, configuration, automation scr
 
 ```bash
 # After production deployment authorization and operational gates
-gh workflow run deploy-prod.yml
+gh workflow run deploy-prod.yml -f healthcheck_host=user@host
 
 # Deploy to dev (or push to dev branch)
 gh workflow run deploy-dev.yml
@@ -83,13 +82,13 @@ For full operational procedures see [RUNBOOK.md](RUNBOOK.md).
 
 | Environment | Host | Web server | PHP | Ansible user |
 |-------------|------|------------|-----|--------------|
-| Production | `PROD_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.4 | `somethingwithproof` |
-| Staging | `STAGE_SERVER_IP` | Host OpenLiteSpeed | 8.4 | `somethingwithproof` |
-| Dev | `DEV_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.4 | `somethingwithproof` |
+| Production | `PROD_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.5 | `somethingwithproof` |
+| Staging | `STAGE_SERVER_IP` | Host OpenLiteSpeed | 8.5 | `somethingwithproof` |
+| Dev | `DEV_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.5 | `somethingwithproof` |
 
 This table describes the tracked inventory and roles, not a fresh production inventory. The tracked Ansible path now
 selects host Apache with event MPM/PHP-FPM for production and dev, and host OpenLiteSpeed for staging.
-All three inventories select PHP 8.4 and SSH user `somethingwithproof`.
+All three inventories select PHP 8.5 and SSH user `somethingwithproof`.
 
 On 2026-11-10 all three droplets (`pausatf-prod-v2`, `pausatf-stage-v2`, `pausatf-dev-v2`, Ubuntu 26.04) ran the
 Docker stack from pausatf-deployment (`pausatf/pausatf-deployment`, private repository), not the host roles above.
@@ -104,7 +103,7 @@ target before deployment.
 - **CDN/DNS**: Cloudflare (free plan, full SSL, aggressive caching)
 - **CMS**: WordPress; version/theme observations require a dated inventory capture before deployment
 - **Config management**: Ansible with ansible-vault for secrets
-- **IaC**: Terraform ~1.6–1.10, state in DO Spaces (`pausatf-terraform-state`)
+- **IaC**: Terraform 1.10 or later, state in HCP Terraform (organization `pausatf`)
 - **Monitoring**: New Relic APM + infrastructure agent, Monit, sysstat
 - **Security**: Fail2ban (SSH, Apache, WordPress jails), Cloudflare proxy
 
@@ -112,14 +111,14 @@ target before deployment.
 
 | Workflow file | Trigger | Purpose |
 |---------------|---------|---------|
-| `deploy-prod.yml` | Push to `main`, manual dispatch | Runs `site.yml` against production; healthchecks `https://www.pausatf.org` |
+| `deploy-prod.yml` | Manual dispatch with `healthcheck_host` | Runs `site.yml` against production; healthchecks the origin over SSH |
 | `deploy-staging.yml` | Push to `staging` branch | Runs `site.yml` against staging; healthchecks `https://stage.pausatf.org` |
 | `deploy-dev.yml` | Push to `dev` branch, manual dispatch | Runs `site.yml` against dev |
 | `do-nightly-snapshot.yml` | Daily 02:00 Pacific, manual dispatch | Creates timestamped DigitalOcean snapshot of prod droplet |
 | `do-weekly-stage-snapshot.yml` | Weekly Sunday 11:00 UTC, manual dispatch | Creates a completed DigitalOcean staging snapshot and retains the two newest |
 | systemd `pausatf-db-backup.timer` | 09:20 UTC daily + up to 20 minutes jitter | Tracked recovery drop-in adds encrypted deployment/configuration archives, image references and a manifest; verify installed service before relying on it |
 | `wordpress-update-check.yml` | Daily 09:17 UTC, manual dispatch | Reads installed core and plugin versions over a forced-command SSH key ([`ops/ci-readonly`](ops/ci-readonly/README.md)), compares them with wordpress.org, and opens or closes a tracking issue without applying updates |
-| `infra-staging.yml` | Manual dispatch | Terraform plan + apply for staging environment |
+| `infra-staging.yml` | Manual dispatch | Terraform plan for the staging environment; apply stays manual |
 | `terraform-plan.yml` | Push to `main` touching `terraform/`, weekly, manual dispatch | Plans the `cloudflare`, `staging` and `dev` HCP workspaces; apply stays manual |
 | `ci.yml` | PR and push to `main` | Ansible/YAML, Terraform, ShellCheck/Bash, Markdown/link and maintenance safety checks |
 | `codeql.yml` | See workflow triggers | CodeQL analysis of Actions and JavaScript |

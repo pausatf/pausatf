@@ -2,7 +2,7 @@
 """
 Integration tests for the dev server stack.
 
-Verifies Apache event MPM + PHP 8.4-FPM + HTTP/2 + Redis + security
+Verifies Apache event MPM + PHP 8.5-FPM + HTTP/2 + Redis + security
 services are correctly configured on the dev droplet.
 
 Requires SSH access to the dev server (root@DEV_DROPLET_IP).
@@ -109,23 +109,23 @@ class TestApache:
 class TestPHPFPM:
 
     def test_php_fpm_running(self, ssh):
-        out, _, _ = _run(ssh, "systemctl is-active php8.4-fpm")
+        out, _, _ = _run(ssh, "systemctl is-active php8.5-fpm")
         assert out == "active"
 
     def test_php_fpm_enabled(self, ssh):
-        out, _, _ = _run(ssh, "systemctl is-enabled php8.4-fpm")
+        out, _, _ = _run(ssh, "systemctl is-enabled php8.5-fpm")
         assert out == "enabled"
 
     def test_fpm_socket_exists(self, ssh):
-        out, _, _ = _run(ssh, "test -S /run/php/php8.4-fpm.sock && echo yes")
+        out, _, _ = _run(ssh, "test -S /run/php/php8.5-fpm.sock && echo yes")
         assert out == "yes"
 
     def test_php_version(self, ssh):
         out, _, _ = _run(ssh, "php -v | head -1")
-        assert "8.4" in out
+        assert "8.5" in out
 
     def test_fpm_pool_config_exists(self, ssh):
-        out, _, _ = _run(ssh, "test -f /etc/php/8.4/fpm/pool.d/www.conf && echo yes")
+        out, _, _ = _run(ssh, "test -f /etc/php/8.5/fpm/pool.d/www.conf && echo yes")
         assert out == "yes"
 
     def test_required_php_extensions(self, ssh):

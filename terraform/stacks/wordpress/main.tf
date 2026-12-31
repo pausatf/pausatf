@@ -80,8 +80,11 @@ resource "digitalocean_droplet" "this" {
 
   user_data = var.cloud_init_content
 
+  # Replacing the droplet loses the WordPress files on its disk. prevent_destroy
+  # only accepts a literal, so staging and dev are protected too.
   lifecycle {
     create_before_destroy = true
+    prevent_destroy       = true
     ignore_changes = [
       user_data,
       ssh_keys,

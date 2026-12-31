@@ -1,7 +1,9 @@
 ---
 # PAUSATF WordPress Server Deployment Playbook
 # ==============================================
-# Ubuntu 24.04 + Apache event MPM + PHP 8.3-FPM + Redis + Managed MySQL 8
+# Ubuntu 24.04 + Apache event MPM + PHP 8.5-FPM + Redis + Managed MySQL 8
+# The file name is historical: the play accepts Ubuntu 24.04 or later. PHP 8.5
+# comes from ppa:ondrej/php on 24.04 and from the distribution on 26.04.
 # SSH via Tailscale only. SSL via Certbot Cloudflare DNS-01.
 #
 # Usage:

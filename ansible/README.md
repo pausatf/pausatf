@@ -29,7 +29,7 @@ Comprehensive Ansible playbooks and roles for managing PAUSATF WordPress infrast
 | **Droplet ID** | (GitHub Secret) | (GitHub Secret) | N/A |
 | **Size** | 8GB / 4 vCPU | 4GB / 2 vCPU | N/A |
 | **Web Server** | Host Apache with PHP-FPM | Host OpenLiteSpeed | Host Apache with PHP-FPM |
-| **PHP** | 8.4 | 8.4 | 8.4 |
+| **PHP** | 8.5 | 8.5 | 8.5 |
 | **WordPress** | Verify role variables and current inventory | Verify role variables and current inventory | Verify role variables and current inventory |
 | **Document Root** | /var/www/html | /var/www/html | /var/www/html |
 | **Legacy Path** | /var/www/legacy | N/A | N/A |
@@ -47,7 +47,7 @@ pausatf-prod:
   wordpress_path: /var/www/html
   legacy_path: /var/www/legacy/public_html
   web_server: apache
-  php_version: "8.4"
+  php_version: "8.5"
 ```
 
 **Production Access:**
@@ -64,7 +64,7 @@ pausatf-stage:
   ansible_python_interpreter: /usr/bin/python3
   wordpress_path: /var/www/html
   web_server: openlitespeed
-  php_version: "8.4"
+  php_version: "8.5"
 ```
 
 ### Development Environment
@@ -75,7 +75,7 @@ pausatf-dev:
   ansible_python_interpreter: /usr/bin/python3
   wordpress_path: /var/www/html
   web_server: apache
-  php_version: "8.4"
+  php_version: "8.5"
 ```
 
 ## Required GitHub Secrets
@@ -135,10 +135,6 @@ ansible-playbook -i inventory/hosts.yml \
 # Create production migration backup
 ansible-playbook -i inventory/hosts.yml \
   playbooks/migrate-prod.yml -l production
-
-# Restore to new droplet
-ansible-playbook -i inventory/hosts.yml \
-  playbooks/restore-prod.yml -l production
 ```
 
 ## Playbooks
@@ -157,7 +153,7 @@ ansible-playbook -i inventory/hosts.yml \
 |----------|---------|-----------|-------------|
 | **capture-wp-inventory.yml** | Capture WordPress state | ✅ Yes | Captures plugins, themes, theme_mods from production |
 | **migrate-prod.yml** | Create migration backup | ✅ Yes | Full production backup for migration |
-| **restore-prod.yml** | Restore from backup | ❌ No | Restore backup to new droplet |
+| **restore-prod.yml** | Retired | ❌ No | Stops immediately: expects the old backup format |
 
 #### capture-wp-inventory.yml
 
@@ -247,6 +243,10 @@ backups/migration-YYYYMMDD-HHMMSS/
 ```
 
 #### restore-prod.yml
+
+**Retired.** The playbook stops immediately because it expects the old backup
+format. The description below is historical. See
+[scripts/backup/README.md](../scripts/backup/README.md).
 
 **Purpose:** Restore production backup to new droplet
 

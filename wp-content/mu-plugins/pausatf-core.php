@@ -9,7 +9,7 @@
  * Plugin Name: PAUSATF Core
  * Description: Widget visibility override for pausatf.org
  * Version: 1.2.0
- * Requires PHP: 8.1
+ * Requires PHP: 8.5
  * Author: Thomas Vincent
  * License: GPL-2.0-or-later
  */

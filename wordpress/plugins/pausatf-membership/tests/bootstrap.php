@@ -14,6 +14,8 @@
 
 declare( strict_types=1 );
 
+// phpcs:disable Generic.WhiteSpace.DisallowSpaceIndent, Squiz.Commenting.FunctionComment.Missing -- PHPUnit files are indented with spaces.
+
 // ------------------------------------------------------------------
 // Constants the plugin guards against.
 // ------------------------------------------------------------------
@@ -50,6 +52,7 @@ if ( ! function_exists( 'add_shortcode' ) ) {
 
 if ( ! function_exists( 'register_post_type' ) ) {
     function register_post_type( string $post_type, array $args = [] ): object {
+        $GLOBALS['pausatf_test_post_types'][ $post_type ] = $args;
         return new stdClass();
     }
 }

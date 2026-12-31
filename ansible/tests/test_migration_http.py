@@ -1,6 +1,7 @@
 """Run the migration probes against disposable loopback servers."""
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
@@ -37,6 +38,17 @@ class ProbeHandler(BaseHTTPRequestHandler):
         return
 
 
+def ansible_importable():
+    # The probes run "python -m ansible.cli.playbook" with this interpreter.
+    try:
+        return find_spec("ansible.cli.playbook") is not None
+    except ModuleNotFoundError:
+        return False
+
+
+# CI never skips: a missing ansible-core there is a broken job, not a local setup.
+@unittest.skipUnless(os.environ.get("CI") or ansible_importable(),
+                     f"ansible-core is not installed for {sys.executable}")
 class MigrationHTTPTests(unittest.TestCase):
     def server(self, status):
         server = HTTPServer(("127.0.0.1", 0), ProbeHandler)

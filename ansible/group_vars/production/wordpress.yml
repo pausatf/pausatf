@@ -365,6 +365,6 @@ wp_menus:
     count: 49
 
 # WordPress users and permissions
-# REMOVED: wp_users block moved to Ansible Vault (GitHub Secret: WP_USERS)
+# REMOVED: wp_users block moved to the encrypted Ansible vault file
 # User data contains PII (usernames, emails, login timestamps) unsuitable for public repos.
-# wp_users: stored in GitHub Secret WP_USERS
+# wp_users: defined in the encrypted vault file, not tracked here

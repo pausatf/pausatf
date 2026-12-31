@@ -88,8 +88,8 @@ Items marked **ACTION REQUIRED** need manual steps before or during cutover.
 
 ## Web Server
 
-17. Apache uses the `event` MPM with `proxy_fcgi` to connect to PHP 8.3-FPM
-    via the unix socket at `/run/php/php8.3-fpm.sock`. The old `mpm_prefork` +
+17. Apache uses the `event` MPM with `proxy_fcgi` to connect to PHP 8.5-FPM
+    via the unix socket at `/run/php/php8.5-fpm.sock`. The old `mpm_prefork` +
     `mod_php` path is preserved in the templates for backward compatibility but
     is not active on the new droplet.
 

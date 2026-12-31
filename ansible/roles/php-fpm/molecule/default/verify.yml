@@ -11,7 +11,7 @@
 
     - name: Check php-fpm package is installed
       package:
-        name: "php8.3-fpm"
+        name: "php8.5-fpm"
         state: present
       check_mode: true
       register: php_fpm_pkg
@@ -19,7 +19,7 @@
 
     - name: Check php-cli package is installed
       package:
-        name: "php8.3-cli"
+        name: "php8.5-cli"
         state: present
       check_mode: true
       register: php_cli_pkg
@@ -27,19 +27,19 @@
 
     - name: Verify PHP binary is present
       stat:
-        path: /usr/bin/php8.3
+        path: /usr/bin/php8.5
       register: php_bin
       failed_when: not php_bin.stat.exists
 
     - name: Verify php-fpm pool config was deployed
       stat:
-        path: /etc/php/8.3/fpm/pool.d/www.conf
+        path: /etc/php/8.5/fpm/pool.d/www.conf
       register: fpm_pool
       failed_when: not fpm_pool.stat.exists
 
     - name: Verify php.ini override was deployed
       stat:
-        path: /etc/php/8.3/fpm/conf.d/99-pausatf.ini
+        path: /etc/php/8.5/fpm/conf.d/99-pausatf.ini
       register: php_ini
       failed_when: not php_ini.stat.exists
 
@@ -50,14 +50,14 @@
       failed_when: not session_dir.stat.exists or session_dir.stat.mode != '0770'
 
     - name: Check php-fpm service is enabled
-      command: systemctl is-enabled php8.3-fpm
+      command: systemctl is-enabled php8.5-fpm
       register: fpm_enabled
       changed_when: false
       failed_when: fpm_enabled.stdout != 'enabled'
       when: not _dockerenv.stat.exists
 
     - name: Check php-fpm service is running
-      command: systemctl is-active php8.3-fpm
+      command: systemctl is-active php8.5-fpm
       register: fpm_active
       changed_when: false
       failed_when: fpm_active.stdout != 'active'

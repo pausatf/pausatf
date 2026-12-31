@@ -1,5 +1,5 @@
 ---
-php_version: "8.3"
+php_version: "8.5"
 
 # 99-security.ini defaults
 php_open_basedir: "/var/www/html:/tmp:/var/tmp:/usr/share/php"

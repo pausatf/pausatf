@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           coverage: none
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: node --test scripts/test_thesource_scripts.mjs

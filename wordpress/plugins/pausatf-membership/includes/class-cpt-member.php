@@ -40,7 +40,7 @@ class PAUSATF_CPT_Member {
                 'public'          => false,
                 'show_ui'         => true,
                 'show_in_menu'    => true,
-                'show_in_rest'    => true,
+                'show_in_rest'    => false,
                 'menu_icon'       => 'dashicons-id',
                 'supports'        => [ 'title', 'custom-fields' ],
                 'rewrite'         => false,

@@ -69,13 +69,13 @@
   register: plugin_updates
   changed_when: false
   failed_when: false
-  when: wpcli_update_plugins | default(true)
+  when: wpcli_update_plugins | default(false) | bool
 
 - name: Update all plugins except excluded
   ansible.builtin.command: "{{ wpcli_path | default('/usr/local/bin/wp') }} plugin update --all --path={{ wp_site.path }}
-    --allow-root --quiet"
+    {% if wpcli_exclude_plugins | default([]) %}--exclude={{ wpcli_exclude_plugins | join(',') }}{% endif %} --allow-root --quiet"
   when:
-    - wpcli_update_plugins | default(true)
+    - wpcli_update_plugins | default(false) | bool
     - plugin_updates.stdout | default('0') | int > 0
   register: plugin_update_result
   # wp-cli exits non-zero when no updates are available; treat that as success.
@@ -83,9 +83,9 @@
   changed_when: plugin_update_result.rc == 0 and 'updated' in (plugin_update_result.stdout | lower)
 
 - name: Update all themes except excluded
-  ansible.builtin.command: "{{ wpcli_path | default('/usr/local/bin/wp') }} theme update --all --path={{ wp_site.path }} --allow-root
-    --quiet"
-  when: wpcli_update_themes | default(true)
+  ansible.builtin.command: "{{ wpcli_path | default('/usr/local/bin/wp') }} theme update --all --path={{ wp_site.path }}
+    {% if wpcli_exclude_themes | default([]) %}--exclude={{ wpcli_exclude_themes | join(',') }}{% endif %} --allow-root --quiet"
+  when: wpcli_update_themes | default(false) | bool
   register: theme_update_result
   # wp-cli exits non-zero when no updates are available; treat that as success.
   failed_when: false

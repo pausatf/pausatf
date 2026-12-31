@@ -67,7 +67,7 @@ web_server: apache
 # Production is currently Ubuntu 20.04; keep Apache on prefork + mod_php until OS uplift.
 apache_mpm: "prefork"
 use_php_fpm: false
-php_version: "8.4"
+php_version: "8.5"
 
 # Production WordPress runs on DigitalOcean Managed MySQL, not local MySQL.
 mysql_managed: true

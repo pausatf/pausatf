@@ -1,5 +1,5 @@
 ---
-php_version: "8.3"
+php_version: "8.5"
 php_fpm_socket: "/run/php/php{{ php_version }}-fpm.sock"
 php_opcache_memory_consumption: 128
 php_opcache_interned_strings_buffer: 16

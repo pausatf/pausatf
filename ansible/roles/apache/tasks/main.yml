@@ -28,7 +28,7 @@
   notify: Restart Apache
 
 - name: Disable mod_php (when using FPM)
-  ansible.builtin.command: "a2dismod php{{ php_version | default('7.4') }}"
+  ansible.builtin.command: "a2dismod php{{ php_version | default('8.5') }}"
   register: _dis_php
   changed_when: "'Module' in _dis_php.stdout and 'disabled' in _dis_php.stdout"
   failed_when: false
@@ -344,6 +344,14 @@
     owner: root
     group: www-data
     mode: "0640"
+
+# The upload script treats an empty salt file as unusable, and writing one
+# would replace a working salt on the server.
+- name: Require a scorer salt
+  ansible.builtin.assert:
+    that: vault_scorer_salt | default('') | trim | length > 0
+    fail_msg: "vault_scorer_salt is empty or unset; define it in the Ansible vault"
+    quiet: true
 
 - name: Deploy scorer salt
   ansible.builtin.copy:

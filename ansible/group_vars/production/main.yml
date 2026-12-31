@@ -67,7 +67,7 @@ web_server: apache
 # Ubuntu 24.04: event MPM + PHP-FPM
 apache_mpm: "event"
 use_php_fpm: true
-php_version: "8.4"
+php_version: "8.5"
 
 modsecurity_rule_engine: "On"
 modsecurity_audit_engine: "On"

@@ -33,7 +33,7 @@ python3 -m unittest discover -s scripts/backup/tests -p 'test_*.py'
 
 Run them from the repository root with Git and PHP on the path.
 The widget visibility test runs the real
-mu-plugin through `php`. CI installs PHP 8.3 for this job.
+mu-plugin through `php`. CI installs PHP 8.5 for this job.
 
 `scripts/backup/tests/test_manifest.py` lives in a directory without an
 `__init__.py`, so the first command does not discover it; the second runs it.

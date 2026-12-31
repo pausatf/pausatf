@@ -34,7 +34,7 @@ applying the `common`, `wordpress`, and `monitoring` roles.
 
 | Environment | Trigger | Workflow |
 |-------------|---------|----------|
-| Production | Push to `main` or manual dispatch | `deploy-prod.yml` |
+| Production | Manual dispatch (currently disabled in repository settings) | `deploy-prod.yml` |
 | Staging | Push to `staging` branch | `deploy-staging.yml` |
 | Dev | Push to `dev` branch or manual dispatch | `deploy-dev.yml` |
 
@@ -42,7 +42,7 @@ Manual dispatch via GitHub CLI:
 
 ```bash
 # Production
-gh workflow run deploy-prod.yml
+gh workflow run deploy-prod.yml -f healthcheck_host=user@host
 
 # Dev
 gh workflow run deploy-dev.yml
@@ -69,8 +69,9 @@ gh run list --repo pausatf/pausatf --workflow deploy-prod.yml
 gh run watch --repo pausatf/pausatf
 ```
 
-The production deploy ends with a healthcheck against `https://www.pausatf.org`.
-A non-2xx response fails the workflow.
+The production deploy ends with a healthcheck that connects to `healthcheck_host`
+over SSH and requests `http://localhost/`. A response other than 200, 301 or 302
+fails the workflow.
 
 ---
 
@@ -83,7 +84,10 @@ production droplet (WordPress files, database, Apache config, cron jobs, custom
 scripts) and downloads it to `backups/migration-<timestamp>/` on the local
 machine.
 
-`ansible/playbooks/restore-prod.yml` restores that backup to a target host.
+`ansible/playbooks/restore-prod.yml` restored that backup to a target host. It
+is historical and now stops immediately: current backups use a different format.
+See the [production runbook](docs/runbooks/production-operations.md) and the
+[encrypted recovery backup](scripts/backup/README.md).
 
 ### Pre-migration checklist
 
@@ -111,27 +115,12 @@ The playbook creates `backups/migration-<timestamp>/` locally containing:
 - `crontab-*.txt` — cron jobs for root, www-data, deploy users
 - `MANIFEST.txt` — contents list and manual migration steps
 
-### Restore to a new droplet
+### Restore to a new droplet (historical)
 
-1. Provision the new droplet (Ubuntu 22.04 LTS, `s-4vcpu-8gb` to match prod).
-2. Add the new host to `ansible/inventory/hosts.yml` under `production`.
-3. Run the restore playbook:
-
-```bash
-cd ansible
-ansible-playbook -i inventory/hosts.yml playbooks/restore-prod.yml \
-  --vault-password-file ../vault.pass
-```
-
-The playbook prompts for the backup directory path and a `yes` confirmation
-before overwriting any data.
-
-4. Apply crontabs manually (the playbook prints the commands):
-
-```bash
-ssh github-deploy@<new-ip> "crontab /tmp/pausatf-restore/crontab-root.txt"
-ssh github-deploy@<new-ip> "crontab -u www-data /tmp/pausatf-restore/crontab-www-data.txt"
-```
+These steps applied to the retired host-local layout and plain archives.
+`restore-prod.yml` refuses to run. No replacement restore procedure has been
+drilled; start from the [production runbook](docs/runbooks/production-operations.md)
+and the [encrypted recovery backup](scripts/backup/README.md).
 
 ### Post-migration verification
 
@@ -142,18 +131,10 @@ ssh github-deploy@<new-ip> "crontab -u www-data /tmp/pausatf-restore/crontab-www
 - [ ] Confirm New Relic reports the new host
 - [ ] Confirm Fail2ban is active: `fail2ban-client status`
 
-### Rollback
+### Rollback (historical)
 
-If the new droplet is unhealthy, update the Cloudflare A record for `@` and
-`www` back to the original production IP:
-
-```bash
-cd terraform/environments/cloudflare
-# Edit variables.tf or terraform.tfvars to restore old IP, then:
-terraform apply
-```
-
-DNS propagation through Cloudflare proxy is near-instant.
+`@` and `www` are now CNAMEs to a Cloudflare tunnel, so restoring an old A record
+no longer applies.
 
 ---
 
@@ -265,31 +246,26 @@ directory when running playbooks manually (matches CI behavior).
 
 ### Backend
 
-All environments use DigitalOcean Spaces as the S3-compatible state backend:
+State is in the HCP Terraform organization `pausatf`; each root has a `cloud`
+block naming its workspace. Execution mode is local, so plan and apply run on
+your machine. Authenticate with `terraform login`. See
+[terraform/README.md](terraform/README.md#source-and-state).
 
-| Environment | State key |
-|-------------|-----------|
-| production | `production/terraform.tfstate` |
-| staging | `staging/terraform.tfstate` |
-| dev | `dev/terraform.tfstate` |
-| cloudflare | `cloudflare/terraform.tfstate` |
-| github | `github/terraform.tfstate` |
-
-Bucket: `pausatf-terraform-state` in `sfo2.digitaloceanspaces.com`.
-
-Backend credentials come from `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`
-environment variables (mapped to DO Spaces keys).
+| Root | Workspace |
+|------|-----------|
+| production | `pausatf-production` |
+| staging | `pausatf-staging` |
+| dev | `pausatf-dev` |
+| cloudflare | `pausatf-cloudflare` |
+| github | `pausatf-github` |
+| hcp | `pausatf-hcp` |
 
 ### Run plan and apply
 
 ```bash
-# Set credentials
-export AWS_ACCESS_KEY_ID=<spaces-key>
-export AWS_SECRET_ACCESS_KEY=<spaces-secret>
-export AWS_REGION=us-east-1
-export AWS_DEFAULT_REGION=us-east-1
-export DIGITALOCEAN_TOKEN=<do-token>
-export CLOUDFLARE_API_TOKEN=<cf-token>
+# Log in to HCP Terraform, then supply provider tokens from your secret store
+# as TF_VAR_do_token and TF_VAR_cloudflare_api_token.
+terraform login
 
 # Production
 cd terraform/environments/production
@@ -301,7 +277,7 @@ terraform apply tfplan
 cd terraform/environments/staging
 terraform init
 terraform plan
-terraform apply -auto-approve  # safe for staging only
+terraform apply
 
 # Cloudflare DNS
 cd terraform/environments/cloudflare
@@ -318,13 +294,8 @@ terraform apply
 
 ### Provider versions
 
-| Environment | Terraform | digitalocean | cloudflare | github |
-|-------------|-----------|--------------|------------|--------|
-| production | >= 1.10.0 | ~> 2.76 | ~> 5.17 | — |
-| staging | >= 1.6.0 | ~> 2.0 | ~> 5.15 | — |
-| dev | >= 1.6.0 | ~> 2.0 | ~> 5.15 | — |
-| cloudflare | >= 1.10.0 | — | ~> 5.17 | — |
-| github | >= 1.0 | — | — | ~> 6.0 |
+Each root declares its constraints and commits a `.terraform.lock.hcl` with the
+selected provider builds. Terraform 1.10 or later is required.
 
 ---
 
@@ -332,20 +303,19 @@ terraform apply
 
 ### Update plugins/themes via Ansible
 
-WP-CLI updates run as part of the `wordpress` role. To trigger an update pass
-against production:
+The `wordpress` role does not update plugins or themes unless asked, because a
+blanket update overwrites pinned versions. To run an update pass against
+production:
 
 ```bash
 cd ansible
 ansible-playbook -i inventory/hosts.yml site.yml -l production \
-  --tags wordpress --vault-password-file ../vault.pass
+  --tags wordpress --vault-password-file ../vault.pass \
+  -e wpcli_update_plugins=true -e wpcli_update_themes=true
 ```
 
-Plugins excluded from auto-update (premium/custom): `tablepress-premium`,
-`wp-file-manager-pro`.
-
-Themes excluded from auto-update: `TheSource-child`, `pausatf-oceanwp-child`,
-`pausatf-oceanwp-child-v2`, `pausatf-oceanwp-theme`.
+The pass skips `wpcli_exclude_plugins` and `wpcli_exclude_themes` from
+`ansible/group_vars/all.yml`.
 
 ### Capture production plugin/theme inventory
 
@@ -395,20 +365,15 @@ All DNS is managed via `terraform/environments/cloudflare/main.tf`.
 
 | Record | Type | Proxied | Purpose |
 |--------|------|---------|---------|
-| `@` | A | yes | Main site → production IP |
-| `www` | A | yes | WWW → production IP |
-| `ftp` | A | no | Direct server access (SSH, FTP) |
-| `mail` | A | no | Mail server |
-| `monitor` | A | no | Monitoring dashboard |
-| `stage` | A | no | Staging environment |
-| `staging` | A | no | Staging alias |
-| `prod` | CNAME | no | Production alias → `ftp.pausatf.org` |
-| `REDACTED_SENDGRID` | CNAME | no | SendGrid email delivery |
-| `s1._domainkey` | CNAME | no | SendGrid DKIM |
-| `s2._domainkey` | CNAME | no | SendGrid DKIM |
-| MX (5 records) | MX | — | Google Workspace email |
-| SPF | TXT | — | `include:_spf.google.com include:sendgrid.net ~all` |
-| DMARC | TXT | — | Monitoring mode (`p=none`) |
+| `@`, `www` | CNAME | yes | Main site, through the production Cloudflare tunnel |
+| `runners` | CNAME | yes | Runner webhook tunnel |
+| `ssh-v2`, `ssh-stage-v2` | CNAME | yes | SSH through Cloudflare Access |
+| `v2canary` | CNAME | yes | Production tunnel canary |
+| `em5172`, `51871933`, `url7068`, `url7741` | CNAME | no | SendGrid |
+| `s1._domainkey`, `s2._domainkey` | CNAME | no | SendGrid DKIM |
+| MX (5 records) | MX | n/a | Google Workspace email |
+| SPF | TXT | n/a | `include:_spf.google.com include:sendgrid.net -all` |
+| DMARC | TXT | n/a | `p=reject` |
 
 Zone ID is stored in `vault_cloudflare_zone_id`.
 
@@ -514,15 +479,19 @@ sudo -u www-data wp user list --role=administrator --path=/var/www/html
 
 ### Known past incidents
 
-- **Jan 2026 breach** — Unauthorized WP admin `mark_murray` (ID 46, created
-  2026-02-14) was created. Remediated via `security-remediation.yml`. Auth
+- **Jan 2026 breach**: An unauthorized WP admin account was
+  created on 2026-02-14. Remediated via `security-remediation.yml`. Auth
   keys/salts rotated. See issue history for full timeline.
 
 ---
 
-## Ubuntu 24.04 Rebuild (feat/ubuntu24-rebuild)
+## Ubuntu 24.04 Rebuild (historical)
 
-Full rebuild to Ubuntu 24.04: Apache event MPM + PHP 8.3-FPM + Redis object
+These steps record an earlier rebuild plan for the host-local stack. The current
+droplets run Ubuntu 26.04 with Docker; do not run these commands against them. See
+the [production runbook](docs/runbooks/production-operations.md).
+
+Full rebuild to Ubuntu 24.04: Apache event MPM + PHP 8.5-FPM + Redis object
 cache + Managed MySQL 8 + Certbot DNS-01 via Cloudflare + SSH via Tailscale
 only + Cloudflare Full (Strict) SSL.
 
@@ -565,10 +534,10 @@ ssh stage 'apachectl -V | grep MPM'
 # Expected: Server MPM: event
 
 # PHP-FPM config test
-ssh stage 'php-fpm8.3 -t'
+ssh stage 'php-fpm8.5 -t'
 
 # PHP-FPM socket
-ssh stage 'ls -la /run/php/php8.3-fpm.sock'
+ssh stage 'ls -la /run/php/php8.5-fpm.sock'
 
 # Redis
 ssh stage 'redis-cli ping'
@@ -661,7 +630,7 @@ terraform apply tfplan
 ssh pausatf-prod 'apachectl -V | grep MPM'
 
 # PHP-FPM
-ssh pausatf-prod 'php-fpm8.3 -t'
+ssh pausatf-prod 'php-fpm8.5 -t'
 
 # Redis
 ssh pausatf-prod 'redis-cli ping'

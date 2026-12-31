@@ -15,7 +15,7 @@ argument_specs:
         type: list
         elements: dict
         default: []
-        description: Authorized WordPress user list
+        description: Authorized WordPress user list, defined in the encrypted vault file; must be non-empty on an installed site
       wp_users_remove:
         type: list
         elements: dict

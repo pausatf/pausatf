@@ -12,4 +12,6 @@ if [[ ! -f "$MARKER" ]]; then
     exit 0
 fi
 
-/usr/local/bin/wp cron event run --due-now --path="$WP_PATH" --allow-root --quiet 2>/dev/null || true
+# WordPress code is writable by the web server user, so it must not run as root.
+cd "$WP_PATH"
+/usr/sbin/runuser -u www-data -- /usr/local/bin/wp cron event run --due-now --path="$WP_PATH" --quiet 2>/dev/null || true

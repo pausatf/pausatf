@@ -43,7 +43,9 @@ rm -f "$bootstrap_override"
 The 11.8 overrides use an authenticated TCP check because older volumes may lack
 the official image healthcheck account. Wait for database readiness, then verify `SELECT VERSION()` reports 11.8 before
 the backup steps below. The sync helper refuses any existing volume whose
-database is not running verified 13.0; perform this documented upgrade first.
+database is not running verified 13.1, the version the Compose file now runs;
+perform this documented upgrade first. For a volume already on 13.0, take a
+backup, then start the Compose stack once.
 
 ```bash
 set -euo pipefail
