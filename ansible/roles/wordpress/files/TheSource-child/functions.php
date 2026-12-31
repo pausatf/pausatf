@@ -25,8 +25,7 @@ function thesource_child_print_stylesheet() {
 	$href = add_query_arg( 'ver', (string) filemtime( get_stylesheet_directory() . '/style.css' ), get_stylesheet_uri() );
 
 	// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- See the function comment.
-	echo '<link rel="stylesheet" id="thesource-child-style-css" href="' . esc_url( $href ) . '" media="screen" />' . "
-";
+	echo '<link rel="stylesheet" id="thesource-child-style-css" href="' . esc_url( $href ) . '" media="screen" />' . "\n";
 }
 add_action( 'wp_head', 'thesource_child_print_stylesheet', 0 );
 
