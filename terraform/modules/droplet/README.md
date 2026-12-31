@@ -8,7 +8,7 @@ Cloud-init configuration templates for PAUSATF DigitalOcean droplets with pre-co
 |----------|----------|------------|-------------|-------------|
 | **cloud-init-base.yml** | Base configuration | None | N/A | All |
 | **cloud-init-ubuntu-24.yml** | Production WordPress | Apache 2.4 | PHP 8.x | Production |
-| **cloud-init-openlitespeed.yml** | Staging/Dev WordPress | OpenLiteSpeed 1.8 | PHP 8.4 | Staging/Dev |
+| **cloud-init-openlitespeed.yml** | Staging/Dev WordPress | OpenLiteSpeed 1.8 | PHP 8.5 | Staging/Dev |
 
 ## Features
 
@@ -41,7 +41,7 @@ Cloud-init configuration templates for PAUSATF DigitalOcean droplets with pre-co
 - Gzip compression and browser caching
 
 **PHP Configuration:**
-- PHP 8.x on Ubuntu 24.04
+- PHP 8.5 on Ubuntu 24.04 or later
 - OPcache enabled
 - 256 MB memory limit
 - 128 MB upload size
@@ -65,7 +65,7 @@ Cloud-init configuration templates for PAUSATF DigitalOcean droplets with pre-co
 - WebAdmin interface (port 7080)
 
 **PHP Configuration:**
-- PHP 8.4 (latest)
+- PHP 8.5 (latest)
 - LSPHP with OPcache
 - Enhanced performance settings
 - WordPress-optimized
@@ -79,7 +79,7 @@ Cloud-init configuration templates for PAUSATF DigitalOcean droplets with pre-co
   - LRU eviction policy
   - No persistence (cache only)
 - Both run as `nobody` user for OpenLiteSpeed compatibility
-- PHP extensions: lsphp84-memcached, lsphp84-redis
+- PHP extensions: lsphp85-memcached, lsphp85-redis
 
 **Features:**
 - Better performance than Apache
@@ -375,7 +375,7 @@ php -v
 sudo systemctl status php8*-fpm
 
 # Test LSPHP (OpenLiteSpeed)
-/usr/local/lsws/lsphp84/bin/php -v
+/usr/local/lsws/lsphp85/bin/php -v
 
 # Check PHP error log
 sudo tail -f /var/log/php_errors.log
@@ -432,10 +432,10 @@ sudo systemctl restart redis-server
 **Verify PHP Extensions:**
 ```bash
 # Check if memcached extension is loaded
-/usr/local/lsws/lsphp84/bin/php -m | grep memcached
+/usr/local/lsws/lsphp85/bin/php -m | grep memcached
 
 # Check if redis extension is loaded
-/usr/local/lsws/lsphp84/bin/php -m | grep redis
+/usr/local/lsws/lsphp85/bin/php -m | grep redis
 ```
 
 ## Performance Tuning
@@ -468,7 +468,7 @@ sudo systemctl restart apache2
 
 **Tune PHP OPcache:**
 ```bash
-# Edit /usr/local/lsws/lsphp84/etc/php/8.4/litespeed/conf.d/99-wordpress-optimization.ini
+# Edit /usr/local/lsws/lsphp85/etc/php/8.5/litespeed/conf.d/99-wordpress-optimization.ini
 opcache.memory_consumption = 512
 opcache.max_accelerated_files = 20000
 ```

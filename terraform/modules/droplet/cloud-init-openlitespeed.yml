@@ -3,7 +3,7 @@
 #
 # This template configures OpenLiteSpeed web server with:
 # - OpenLiteSpeed 1.8+
-# - LSPHP 8.4 (latest)
+# - LSPHP 8.5 (latest)
 # - Memcached (socket-based, 256MB)
 # - Redis (socket-based, 256MB)
 # - MySQL client
@@ -60,7 +60,7 @@ write_files:
       ENVIRONMENT=${environment}
       HOSTNAME=${hostname}
       WEB_SERVER=openlitespeed
-      PHP_VERSION=8.4
+      PHP_VERSION=8.5
     append: true
 
   # OpenLiteSpeed installation script
@@ -75,12 +75,12 @@ write_files:
       # Add OpenLiteSpeed repository
       wget -O - https://repo.litespeed.sh | bash
 
-      # Install OpenLiteSpeed and LSPHP 8.4
+      # Install OpenLiteSpeed and LSPHP 8.5
       apt-get update
-      apt-get install -y openlitespeed lsphp84 lsphp84-common lsphp84-mysql lsphp84-curl lsphp84-imagick lsphp84-imap lsphp84-intl lsphp84-redis lsphp84-memcached lsphp84-opcache lsphp84-pgsql lsphp84-sqlite3
+      apt-get install -y openlitespeed lsphp85 lsphp85-common lsphp85-mysql lsphp85-curl lsphp85-imagick lsphp85-imap lsphp85-intl lsphp85-redis lsphp85-memcached lsphp85-pgsql lsphp85-sqlite3
 
-      # Set PHP 8.4 as default
-      ln -sf /usr/local/lsws/lsphp84/bin/lsphp /usr/local/lsws/fcgi-bin/lsphp
+      # Set PHP 8.5 as default
+      ln -sf /usr/local/lsws/lsphp85/bin/lsphp /usr/local/lsws/fcgi-bin/lsphp
 
       # Generate random admin password at provision time
       OLS_PASS=$(openssl rand -base64 24)
@@ -120,7 +120,7 @@ write_files:
       }
 
       scripthandler  {
-        add                     lsapi:lsphp84 php
+        add                     lsapi:lsphp85 php
       }
 
       phpIniOverride  {
@@ -147,8 +147,8 @@ write_files:
 
       echo "OpenLiteSpeed installation completed!"
 
-  # PHP 8.4 optimization for WordPress
-  - path: /usr/local/lsws/lsphp84/etc/php/8.4/litespeed/conf.d/99-wordpress-optimization.ini
+  # PHP 8.5 optimization for WordPress
+  - path: /usr/local/lsws/lsphp85/etc/php/8.5/litespeed/conf.d/99-wordpress-optimization.ini
     content: |
       ; WordPress optimizations
       max_execution_time = 300
@@ -331,7 +331,7 @@ runcmd:
   # Log completion
   - echo "OpenLiteSpeed + WordPress cloud-init completed at $(date)" > /var/log/cloud-init-openlitespeed.log
   - echo "PHP Version:" >> /var/log/cloud-init-openlitespeed.log
-  - /usr/local/lsws/lsphp84/bin/php -v >> /var/log/cloud-init-openlitespeed.log
+  - /usr/local/lsws/lsphp85/bin/php -v >> /var/log/cloud-init-openlitespeed.log
   - echo "OpenLiteSpeed Version:" >> /var/log/cloud-init-openlitespeed.log
   - /usr/local/lsws/bin/openlitespeed -v >> /var/log/cloud-init-openlitespeed.log
   - echo "Memcached Status:" >> /var/log/cloud-init-openlitespeed.log
@@ -355,7 +355,7 @@ final_message: |
   Environment: ${environment}
   Hostname: ${hostname}
   Web Server: OpenLiteSpeed 1.8+
-  PHP Version: 8.4
+  PHP Version: 8.5
   Caching: Memcached + Redis (socket-based)
 
   OpenLiteSpeed Admin:
