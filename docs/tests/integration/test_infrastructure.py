@@ -77,7 +77,9 @@ class TestInfrastructure:
         for name, host in droplet_info.items():
             status = self._run(
                 host,
-                "bash -lc 'if systemctl list-unit-files | grep -q \"^php8.4-fpm\"; then "
+                "bash -lc 'if systemctl list-unit-files | grep -q \"^php8.5-fpm\"; then "
+                "systemctl is-active php8.5-fpm; "
+                "elif systemctl list-unit-files | grep -q \"^php8.4-fpm\"; then "
                 "systemctl is-active php8.4-fpm; "
                 "elif systemctl list-unit-files | grep -q \"^php8.3-fpm\"; then "
                 "systemctl is-active php8.3-fpm; "

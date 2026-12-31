@@ -47,7 +47,7 @@ pausatf-prod:
   wordpress_path: /var/www/html
   legacy_path: /var/www/legacy/public_html
   web_server: apache
-  php_version: "8.4"
+  php_version: "8.5"
 ```
 
 **Production Access:**
@@ -64,7 +64,7 @@ pausatf-stage:
   ansible_python_interpreter: /usr/bin/python3
   wordpress_path: /var/www/html
   web_server: openlitespeed
-  php_version: "8.4"
+  php_version: "8.5"
 ```
 
 ### Development Environment
@@ -75,7 +75,7 @@ pausatf-dev:
   ansible_python_interpreter: /usr/bin/python3
   wordpress_path: /var/www/html
   web_server: apache
-  php_version: "8.4"
+  php_version: "8.5"
 ```
 
 ## Required GitHub Secrets

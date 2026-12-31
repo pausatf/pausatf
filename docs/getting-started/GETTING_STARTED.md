@@ -38,7 +38,7 @@ infrastructure-as-code/
 
 ✅ **Server Configuration**
 - Nginx web server
-- PHP 8.3 with required extensions
+- PHP 8.5 with required extensions
 - WordPress configuration
 - Security hardening (fail2ban, UFW, SSH)
 - Automatic security updates
@@ -233,7 +233,7 @@ dig pausatf.org
 1. **Verify functionality**
    ```bash
    curl -I https://pausatf.org
-   ssh root@pausatf-prod "systemctl status nginx php8.3-fpm"
+   ssh root@pausatf-prod "systemctl status nginx php8.5-fpm"
    ```
 
 2. **Check monitoring** for any alerts

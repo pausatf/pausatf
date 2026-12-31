@@ -491,7 +491,7 @@ These steps record an earlier rebuild plan for the host-local stack. The current
 droplets run Ubuntu 26.04 with Docker; do not run these commands against them. See
 the [production runbook](docs/runbooks/production-operations.md).
 
-Full rebuild to Ubuntu 24.04: Apache event MPM + PHP 8.3-FPM + Redis object
+Full rebuild to Ubuntu 24.04: Apache event MPM + PHP 8.5-FPM + Redis object
 cache + Managed MySQL 8 + Certbot DNS-01 via Cloudflare + SSH via Tailscale
 only + Cloudflare Full (Strict) SSL.
 
@@ -537,7 +537,7 @@ ssh stage 'apachectl -V | grep MPM'
 ssh stage 'php-fpm8.3 -t'
 
 # PHP-FPM socket
-ssh stage 'ls -la /run/php/php8.3-fpm.sock'
+ssh stage 'ls -la /run/php/php8.5-fpm.sock'
 
 # Redis
 ssh stage 'redis-cli ping'

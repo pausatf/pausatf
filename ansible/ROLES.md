@@ -120,7 +120,7 @@ Installs PHP, deploys `php.ini`, CLI settings, security hardening ini files and
 OPcache settings, enables OPcache, sets the default CLI version and creates the
 session directory.
 
-- Variables: `php_version` (`8.3`), `php_open_basedir`
+- Variables: `php_version` (`8.5`), `php_open_basedir`
   (`/var/www/html:/tmp:/var/tmp:/usr/share/php`), `php_disable_functions`
   (`exec,passthru,shell_exec,system,proc_open,popen,parse_ini_file,show_source`).
 - Used by: `site.yml` when `web_server` is `apache` and `use_php_fpm` is false;
@@ -134,8 +134,8 @@ PHP-FPM from the Ondrej PPA. Removes `mod_php` if present, deploys the FPM pool
 directory and starts `php<version>-fpm`. It detects Docker and skips service
 management there.
 
-- Variables: `php_version` (`8.3`), `php_fpm_socket`
-  (`/run/php/php8.3-fpm.sock`), `php_fpm_max_children` (15),
+- Variables: `php_version` (`8.5`), `php_fpm_socket`
+  (`/run/php/php8.5-fpm.sock`), `php_fpm_max_children` (15),
   `php_fpm_start_servers` (3), `php_fpm_min_spare` (2), `php_fpm_max_spare` (5),
   `php_fpm_max_requests` (500), `php_memory_limit` (`256M`),
   `php_upload_max_filesize` and `php_post_max_size` (`64M`),
@@ -152,7 +152,7 @@ LiteSpeed PHP (`lsphp<version>`) for OpenLiteSpeed hosts. Adds the LiteSpeed
 apt repository, installs the lsphp packages and CLI settings, and gracefully
 restarts `lshttpd`. Details in `roles/lsphp/README.md`.
 
-- Variables: `php_version` (`8.3`; staging overrides it to `8.4`).
+- Variables: `php_version` (`8.5`).
 - Used by: `site.yml` and `playbooks/webserver.yml` when `web_server` is
   `openlitespeed`.
 - Tags: none (`php` in `playbooks/webserver.yml`).
@@ -533,14 +533,14 @@ requirements file lists `community.general`, `ansible.mysql` and
 **`group_vars/`** (also reachable as `inventory/group_vars`, which is a symlink):
 
 - `all.yml` (`all.yml.example` is the template): shared defaults for every
-  environment, including Cloudflare, Redis, Apache, PHP 8.3 with FPM, the
+  environment, including Cloudflare, Redis, Apache, PHP 8.5 with FPM, the
   Managed MySQL connection (`managed_db_*`, read from `vault_*`), the
   `wordpress_install_defaults` (`active_theme: TheSource-child`), WP-CLI
   update policy, SSL and CSP settings, UFW ports, New Relic, monit, health
   check and backup settings.
-- `staging.yml`: `web_server: openlitespeed`, PHP 8.4, `is_active_web: false`,
+- `staging.yml`: `web_server: openlitespeed`, PHP 8.5, `is_active_web: false`,
   Cloudflare Origin CA certificate, debug logging, and its `wordpress_installs`.
-- `dev.yml`: Apache with event MPM and FPM, PHP 8.4, `mysql_managed: true`,
+- `dev.yml`: Apache with event MPM and FPM, PHP 8.5, `mysql_managed: true`,
   `is_active_web: false`, Origin CA certificate, and its `wordpress_installs`.
 - `production/main.yml`: droplet facts, Cloudflare DNS records, Apache and
   ModSecurity settings, Managed MySQL, Redis, AppArmor enforcement, Let's

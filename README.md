@@ -88,7 +88,7 @@ For full operational procedures see [RUNBOOK.md](RUNBOOK.md).
 
 This table describes the tracked inventory and roles, not a fresh production inventory. The tracked Ansible path now
 selects host Apache with event MPM/PHP-FPM for production and dev, and host OpenLiteSpeed for staging.
-All three inventories select PHP 8.4 and SSH user `somethingwithproof`.
+All three inventories select PHP 8.5 and SSH user `somethingwithproof`.
 
 On 2026-11-10 all three droplets (`pausatf-prod-v2`, `pausatf-stage-v2`, `pausatf-dev-v2`, Ubuntu 26.04) ran the
 Docker stack from pausatf-deployment (`pausatf/pausatf-deployment`, private repository), not the host roles above.

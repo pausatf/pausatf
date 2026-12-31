@@ -479,7 +479,7 @@ pausatf-prod:
   wordpress_path: /var/www/html
   legacy_path: /var/www/legacy/public_html
   web_server: apache
-  php_version: "7.4"
+  php_version: "8.5"
 ```
 
 **Step 4: Restore to New Droplet**
