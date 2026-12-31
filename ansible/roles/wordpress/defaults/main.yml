@@ -23,6 +23,10 @@ php_memory_limit: "256M"
 # Nginx configuration
 nginx_client_max_body_size: "100M"
 
+# Blanket updates are opt-in: they overwrite pinned versions.
+wpcli_update_plugins: false
+wpcli_update_themes: false
+
 # WordPress user management
 # List of user IDs or logins to remove (e.g. breach-created accounts)
 wp_users_remove: []

@@ -286,8 +286,9 @@ WordPress application management through WP-CLI, driven by
 `tasks/manage-install.yml` as `wp_site`). Per site it:
 
 - writes `.htaccess`, downloads and checksum-verifies core when missing, updates
-  core, database, plugins and themes (honoring `wpcli_exclude_plugins` and
-  `wpcli_exclude_themes`);
+  core and database; updates all plugins and themes only when
+  `wpcli_update_plugins` or `wpcli_update_themes` is true (default false),
+  skipping `wpcli_exclude_plugins` and `wpcli_exclude_themes`;
 - installs and activates `redis-cache` and enables the object-cache drop-in, and
   installs LiteSpeed Cache on stage and dev;
 - sets ownership and permissions, blocks PHP execution in `uploads/`;

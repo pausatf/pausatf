@@ -264,8 +264,10 @@ wpcli_path: "/usr/local/bin/wp"
 wpcli_auto_update: true
 
 # WP-CLI update settings
-wpcli_update_plugins: true
-wpcli_update_themes: true
+# Updating every plugin or theme overwrites pinned versions, so a deploy does it
+# only when asked, for example -e wpcli_update_plugins=true.
+wpcli_update_plugins: false
+wpcli_update_themes: false
 wpcli_update_core: "minor" # false, true, or "minor"
 wpcli_update_schedule: "weekly" # daily, weekly, monthly
 
@@ -376,7 +378,7 @@ ufw_enabled: true
 # Override via --extra-vars or CI environment.
 allowed_ssh_networks: "{{ vault_allowed_ssh_networks | default([]) }}"
 
-# Fail2ban ignoreip sourced from GitHub Secret: FAIL2BAN_IGNOREIP
+# Fail2ban ignoreip sourced from GitHub Secret: FAIL2BAN_IGNOREIP # gitleaks:allow
 fail2ban_ignoreip: "{{ vault_fail2ban_ignoreip | default('') }}"
 ufw_allowed_ports:
   - "22/tcp"

@@ -332,20 +332,19 @@ terraform apply
 
 ### Update plugins/themes via Ansible
 
-WP-CLI updates run as part of the `wordpress` role. To trigger an update pass
-against production:
+The `wordpress` role does not update plugins or themes unless asked, because a
+blanket update overwrites pinned versions. To run an update pass against
+production:
 
 ```bash
 cd ansible
 ansible-playbook -i inventory/hosts.yml site.yml -l production \
-  --tags wordpress --vault-password-file ../vault.pass
+  --tags wordpress --vault-password-file ../vault.pass \
+  -e wpcli_update_plugins=true -e wpcli_update_themes=true
 ```
 
-Plugins excluded from auto-update (premium/custom): `tablepress-premium`,
-`wp-file-manager-pro`.
-
-Themes excluded from auto-update: `TheSource-child`, `pausatf-oceanwp-child`,
-`pausatf-oceanwp-child-v2`, `pausatf-oceanwp-theme`.
+The pass skips `wpcli_exclude_plugins` and `wpcli_exclude_themes` from
+`ansible/group_vars/all.yml`.
 
 ### Capture production plugin/theme inventory
 
