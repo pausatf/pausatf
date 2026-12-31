@@ -72,11 +72,12 @@ class Scorer_upload {
 
 	private function get_salt() {
 		$salt_file = '/etc/pausatf/scorer-salt';
-		if (is_file($salt_file)) {
-			return trim(file_get_contents($salt_file));
+		$salt = is_file($salt_file) ? trim((string) file_get_contents($salt_file)) : '';
+		if ($salt === '') {
+			http_response_code(500);
+			die('Salt not configured');
 		}
-		// Fallback for backwards compatibility during migration
-		return "ju75f34M9";
+		return $salt;
 	}
 
 	private function get_year() {

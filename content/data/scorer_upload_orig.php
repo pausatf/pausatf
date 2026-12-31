@@ -14,11 +14,12 @@
 class Scorer_upload {
 
 	private $md5_hashes = [];   // md5 hash of each file
-	private $salt = "ju75f34M9";  // salt for md5
+	private $salt;  // salt for md5
 	private $year;  // directory for storing uploaded files
 	public $report;  // message to display on successful upload.  Starts with "success"
 
 	function __construct() {
+		$this->salt = $this->load_salt();
 		$this->year = $this->get_year();
 		$form_hash = $this->get_form_hash();
 		$files_hash = $this->get_files_hash();
@@ -30,6 +31,16 @@ class Scorer_upload {
 			. implode("', '", $files_uploaded) . "'\n"
 			. "form_hash ='$form_hash'\nfiles_hash='$files_hash'";
 		$this->report = $msg;
+	}
+
+	private function load_salt() {
+		$salt_file = '/etc/pausatf/scorer-salt';
+		$salt = is_file($salt_file) ? trim((string) file_get_contents($salt_file)) : '';
+		if ($salt === '') {
+			http_response_code(500);
+			die('Salt not configured');
+		}
+		return $salt;
 	}
 
 	private function get_year() {
