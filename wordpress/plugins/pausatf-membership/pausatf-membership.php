@@ -8,7 +8,7 @@
  *               [pausatf_members], and [pausatf_scoresheet] shortcodes, two
  *               Gutenberg blocks, and a WP-Cron stub for future USATF sync.
  * Version:      0.1.0
- * Requires PHP: 7.4
+ * Requires PHP: 8.5
  * Author:       PAUSATF
  * License:      GPL-2.0-or-later
  * License URI:  https://www.gnu.org/licenses/gpl-2.0.html
