@@ -73,7 +73,7 @@ Files such as `wp-config.php.bak`, `wp-config.php.backup` had 644 permissions in
 
 ### WordPress Admin Audit (Completed)
 
-- [x] Account ID 46 confirmed as attacker backdoor — removed
+- [x] Account ID 46 confirmed as attacker backdoor, removed
 - [x] Remaining admin accounts audited and confirmed legitimate
 - [x] Admin password resets recommended for all accounts (manual step)
 - [x] Jetpack login notifications enabled (if Jetpack active)
@@ -99,7 +99,7 @@ Location: `/root/forensics/20260221/` on `ftp.pausatf.org`
 |------|-------|-------|
 | File | `/var/www/html/wp-load.php` | Modified — webshell loader appended |
 | File | `/var/www/html/wp-admin/includes/client.php` | Webshell (PHP) — deleted |
-| User | ID 46 (name redacted) | Backdoor admin — removed |
+| User | ID 46 (name redacted) | Backdoor admin, removed |
 
 ---
 
