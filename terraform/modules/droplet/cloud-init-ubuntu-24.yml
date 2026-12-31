@@ -58,7 +58,7 @@ packages:
   - php8.5-cli
 
   # MySQL client only - database is DO Managed MySQL
-  - mysql-client-8.0
+  - mysql-client
 
   # Redis (local object cache)
   - redis-server
