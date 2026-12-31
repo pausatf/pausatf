@@ -72,6 +72,8 @@ During an outage, snapshot the firewall first. Add or remove only the individual
 
 The five-minute health timer tests each IPv4 address returned for `api.cloudflare.com` inside WordPress. It retries a failed address once and reports persistent failures through the existing operations email. To review a DNS change, compare production answers with the `cloudflare_api` entry. The Terraform plan also checks the timer and the deployed monitor hashes. When updating the monitor in `pausatf-deployment`, review its hashes here and verify the deployed readback.
 
+The `private_database` entry allows port 25060 to the whole private network, not to one address. DigitalOcean replaces the managed database's machine during maintenance and its private address changes. On December 27, 2026 a rule for the old address took the site down from about 02:13 to 03:21 UTC. DigitalOcean still reported the cluster as online. If pages hang while static files load, compare the address of the private database hostname with this entry before suspecting the database.
+
 The maintenance monitor reads a copy of the reviewed production `firewall-egress.json` at `/etc/pausatf/firewall-egress.json`. Install the matching policy with the deployment repository’s `scripts/install-health-monitor.sh /path/to/firewall-egress.json` after a firewall change. The production CI report compares the installed policy digest with the repository copy.
 
 Every five minutes, the monitor checks each maintenance hostname’s IPv4 addresses with TLS hostname verification. It logs uncovered DNS answers to the health service journal. The weekly crawler fetch uses the reviewed Google, Bing, and Apple addresses and keeps the previous cache when a feed fails. An eight-day-old cache or loss of all reviewed addresses for any feed triggers the health alert. Inspect the service journal before updating the Terraform destinations.
@@ -582,7 +584,7 @@ ssh deploy@ftp.pausatf.org \
 
 # Cloudflare cache
 curl -X POST "https://api.cloudflare.com/client/v4/zones/67b87131144a68ad5ed43ebfd4e6d811/purge_cache" \
-  -H "Authorization: Bearer YOUR_CF_TOKEN" \
+  -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
   -H "Content-Type: application/json" \
   --data '{"purge_everything":true}'
 ```
