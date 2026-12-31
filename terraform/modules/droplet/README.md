@@ -7,7 +7,7 @@ Cloud-init configuration templates for PAUSATF DigitalOcean droplets with pre-co
 | Template | Use Case | Web Server | PHP Version | Environment |
 |----------|----------|------------|-------------|-------------|
 | **cloud-init-base.yml** | Base configuration | None | N/A | All |
-| **cloud-init-ubuntu-24.yml** | Production WordPress | Apache 2.4 | PHP 8.x | Production |
+| **cloud-init-ubuntu-24.yml** | Production WordPress | Apache 2.4 | PHP 8.5 | Production |
 | **cloud-init-openlitespeed.yml** | Staging/Dev WordPress | OpenLiteSpeed 1.8 | PHP 8.5 | Staging/Dev |
 
 ## Features

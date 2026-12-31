@@ -84,7 +84,7 @@ write_files:
       ENVIRONMENT=${environment}
       HOSTNAME=${hostname}
       WEB_SERVER=apache
-      PHP_VERSION=8.4
+      PHP_VERSION=8.5
     append: true
 
   # Apache security hardening
