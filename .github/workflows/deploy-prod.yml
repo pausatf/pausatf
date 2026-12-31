@@ -1,10 +1,13 @@
 name: Deploy to Production
 
+# Manual only: a push to main must not deploy production.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      healthcheck_host:
+        description: "SSH target for the post-deploy healthcheck (user@host)"
+        required: true
+        type: string
 
 concurrency:
   group: deploy-production
@@ -87,7 +90,7 @@ jobs:
       environment: production
       ansible_limit: pausatf-prod
       host_env_name: PROD_SERVER_IP
-      healthcheck_host: "github-deploy@REDACTED_PROD_NEW_IP"
+      healthcheck_host: ${{ inputs.healthcheck_host }}
     secrets:
       SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
       TARGET_SERVER_IP: ${{ secrets.PROD_SERVER_IP }}

@@ -5,8 +5,7 @@
 The October 1, 2026 merges add recovery-set receipts/retention safeguards, the MySQL 8.4 target, TLS synchronization,
 Prometheus 3.15.0, local OpenLiteSpeed MariaDB 13.0, and updated documentation tooling.
 Repository merges do not establish live deployment or recoverability. Production deployment runs from those merges
-were cancelled before any jobs started. `deploy-prod.yml` still queues on every push to main, including docs changes;
-retain environment gates and cancel unintended runs. A staging check-mode run is not a staged production rollout.
+were cancelled before any jobs started. `deploy-prod.yml` runs only by manual dispatch; retain environment gates. A staging check-mode run is not a staged production rollout.
 
 - [Database upgrade gates](docs/runbooks/database-upgrades.md)
 - [TLS ownership and retry behavior](docs/runbooks/tls-certificates.md)
@@ -56,7 +55,7 @@ Central repository for all PAUSATF infrastructure, configuration, automation scr
 
 ```bash
 # After production deployment authorization and operational gates
-gh workflow run deploy-prod.yml
+gh workflow run deploy-prod.yml -f healthcheck_host=user@host
 
 # Deploy to dev (or push to dev branch)
 gh workflow run deploy-dev.yml
@@ -112,7 +111,7 @@ target before deployment.
 
 | Workflow file | Trigger | Purpose |
 |---------------|---------|---------|
-| `deploy-prod.yml` | Push to `main`, manual dispatch | Runs `site.yml` against production; healthchecks `https://www.pausatf.org` |
+| `deploy-prod.yml` | Manual dispatch with `healthcheck_host` | Runs `site.yml` against production; healthchecks the origin over SSH |
 | `deploy-staging.yml` | Push to `staging` branch | Runs `site.yml` against staging; healthchecks `https://stage.pausatf.org` |
 | `deploy-dev.yml` | Push to `dev` branch, manual dispatch | Runs `site.yml` against dev |
 | `do-nightly-snapshot.yml` | Daily 02:00 Pacific, manual dispatch | Creates timestamped DigitalOcean snapshot of prod droplet |

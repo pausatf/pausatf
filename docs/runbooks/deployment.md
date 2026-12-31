@@ -6,11 +6,10 @@ Follow the [current-head review policy](../../CONTRIBUTING.md#review-process): C
 must be resolved, and the required maintainer decision must identify the reviewed revision.
 Repository approval is separate from production authorization.
 
-`deploy-prod.yml` is disabled in the repository's Actions settings (state `disabled_manually`), so neither its push to
-`main` trigger nor manual dispatch runs it. The file still declares both. Re-enabling it would queue a production
-deployment on every push to `main`, including docs changes. It runs a staging job in Ansible check mode and then calls
-`deploy.yml`; that check is not evidence that the same production artifact was deployed and tested in staging. Its
-post-deploy health check passes a placeholder host. Treat production deployment as a manual, authorized operation, and
+`deploy-prod.yml` is disabled in the repository's Actions settings (state `disabled_manually`). The file declares only
+manual dispatch, with a required `healthcheck_host` input. It runs a staging job in Ansible check mode and then calls
+`deploy.yml`; that check is not evidence that the same production artifact was deployed and tested in staging. No tunnel
+step connects a hosted runner to the origin. Treat production deployment as a manual, authorized operation, and
 see [GITHUB-ACTIONS.md](../governance/GITHUB-ACTIONS.md) for what each deploy workflow does.
 
 Terraform apply is manual. No workflow applies Terraform; `infra-staging.yml` only produces a plan.

@@ -34,7 +34,7 @@ applying the `common`, `wordpress`, and `monitoring` roles.
 
 | Environment | Trigger | Workflow |
 |-------------|---------|----------|
-| Production | Push to `main` or manual dispatch | `deploy-prod.yml` |
+| Production | Manual dispatch (currently disabled in repository settings) | `deploy-prod.yml` |
 | Staging | Push to `staging` branch | `deploy-staging.yml` |
 | Dev | Push to `dev` branch or manual dispatch | `deploy-dev.yml` |
 
@@ -42,7 +42,7 @@ Manual dispatch via GitHub CLI:
 
 ```bash
 # Production
-gh workflow run deploy-prod.yml
+gh workflow run deploy-prod.yml -f healthcheck_host=user@host
 
 # Dev
 gh workflow run deploy-dev.yml
@@ -69,8 +69,9 @@ gh run list --repo pausatf/pausatf --workflow deploy-prod.yml
 gh run watch --repo pausatf/pausatf
 ```
 
-The production deploy ends with a healthcheck against `https://www.pausatf.org`.
-A non-2xx response fails the workflow.
+The production deploy ends with a healthcheck that connects to `healthcheck_host`
+over SSH and requests `http://localhost/`. A response other than 200, 301 or 302
+fails the workflow.
 
 ---
 
