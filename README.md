@@ -28,7 +28,7 @@ Central repository for all PAUSATF infrastructure, configuration, automation scr
 
 ### Prerequisites
 
-- [Terraform](https://www.terraform.io/downloads) ~1.6
+- [Terraform](https://www.terraform.io/downloads) 1.10 or later
 - [Ansible](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html)
 - [GitHub CLI](https://cli.github.com/)
 - DigitalOcean account with API token
@@ -103,7 +103,7 @@ target before deployment.
 - **CDN/DNS**: Cloudflare (free plan, full SSL, aggressive caching)
 - **CMS**: WordPress; version/theme observations require a dated inventory capture before deployment
 - **Config management**: Ansible with ansible-vault for secrets
-- **IaC**: Terraform ~1.6–1.10, state in DO Spaces (`pausatf-terraform-state`)
+- **IaC**: Terraform 1.10 or later, state in HCP Terraform (organization `pausatf`)
 - **Monitoring**: New Relic APM + infrastructure agent, Monit, sysstat
 - **Security**: Fail2ban (SSH, Apache, WordPress jails), Cloudflare proxy
 
@@ -118,7 +118,7 @@ target before deployment.
 | `do-weekly-stage-snapshot.yml` | Weekly Sunday 11:00 UTC, manual dispatch | Creates a completed DigitalOcean staging snapshot and retains the two newest |
 | systemd `pausatf-db-backup.timer` | 09:20 UTC daily + up to 20 minutes jitter | Tracked recovery drop-in adds encrypted deployment/configuration archives, image references and a manifest; verify installed service before relying on it |
 | `wordpress-update-check.yml` | Daily 09:17 UTC, manual dispatch | Reads installed core and plugin versions over a forced-command SSH key ([`ops/ci-readonly`](ops/ci-readonly/README.md)), compares them with wordpress.org, and opens or closes a tracking issue without applying updates |
-| `infra-staging.yml` | Manual dispatch | Terraform plan + apply for staging environment |
+| `infra-staging.yml` | Manual dispatch | Terraform plan for the staging environment; apply stays manual |
 | `terraform-plan.yml` | Push to `main` touching `terraform/`, weekly, manual dispatch | Plans the `cloudflare`, `staging` and `dev` HCP workspaces; apply stays manual |
 | `ci.yml` | PR and push to `main` | Ansible/YAML, Terraform, ShellCheck/Bash, Markdown/link and maintenance safety checks |
 | `codeql.yml` | See workflow triggers | CodeQL analysis of Actions and JavaScript |

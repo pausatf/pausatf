@@ -131,18 +131,10 @@ and the [encrypted recovery backup](scripts/backup/README.md).
 - [ ] Confirm New Relic reports the new host
 - [ ] Confirm Fail2ban is active: `fail2ban-client status`
 
-### Rollback
+### Rollback (historical)
 
-If the new droplet is unhealthy, update the Cloudflare A record for `@` and
-`www` back to the original production IP:
-
-```bash
-cd terraform/environments/cloudflare
-# Edit variables.tf or terraform.tfvars to restore old IP, then:
-terraform apply
-```
-
-DNS propagation through Cloudflare proxy is near-instant.
+`@` and `www` are now CNAMEs to a Cloudflare tunnel, so restoring an old A record
+no longer applies.
 
 ---
 
@@ -254,31 +246,26 @@ directory when running playbooks manually (matches CI behavior).
 
 ### Backend
 
-All environments use DigitalOcean Spaces as the S3-compatible state backend:
+State is in the HCP Terraform organization `pausatf`; each root has a `cloud`
+block naming its workspace. Execution mode is local, so plan and apply run on
+your machine. Authenticate with `terraform login`. See
+[terraform/README.md](terraform/README.md#source-and-state).
 
-| Environment | State key |
-|-------------|-----------|
-| production | `production/terraform.tfstate` |
-| staging | `staging/terraform.tfstate` |
-| dev | `dev/terraform.tfstate` |
-| cloudflare | `cloudflare/terraform.tfstate` |
-| github | `github/terraform.tfstate` |
-
-Bucket: `pausatf-terraform-state` in `sfo2.digitaloceanspaces.com`.
-
-Backend credentials come from `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`
-environment variables (mapped to DO Spaces keys).
+| Root | Workspace |
+|------|-----------|
+| production | `pausatf-production` |
+| staging | `pausatf-staging` |
+| dev | `pausatf-dev` |
+| cloudflare | `pausatf-cloudflare` |
+| github | `pausatf-github` |
+| hcp | `pausatf-hcp` |
 
 ### Run plan and apply
 
 ```bash
-# Set credentials
-export AWS_ACCESS_KEY_ID=<spaces-key>
-export AWS_SECRET_ACCESS_KEY=<spaces-secret>
-export AWS_REGION=us-east-1
-export AWS_DEFAULT_REGION=us-east-1
-export DIGITALOCEAN_TOKEN=<do-token>
-export CLOUDFLARE_API_TOKEN=<cf-token>
+# Log in to HCP Terraform, then supply provider tokens from your secret store
+# as TF_VAR_do_token and TF_VAR_cloudflare_api_token.
+terraform login
 
 # Production
 cd terraform/environments/production
@@ -290,7 +277,7 @@ terraform apply tfplan
 cd terraform/environments/staging
 terraform init
 terraform plan
-terraform apply -auto-approve  # safe for staging only
+terraform apply
 
 # Cloudflare DNS
 cd terraform/environments/cloudflare
@@ -307,13 +294,8 @@ terraform apply
 
 ### Provider versions
 
-| Environment | Terraform | digitalocean | cloudflare | github |
-|-------------|-----------|--------------|------------|--------|
-| production | >= 1.10.0 | ~> 2.76 | ~> 5.17 | — |
-| staging | >= 1.6.0 | ~> 2.0 | ~> 5.15 | — |
-| dev | >= 1.6.0 | ~> 2.0 | ~> 5.15 | — |
-| cloudflare | >= 1.10.0 | — | ~> 5.17 | — |
-| github | >= 1.0 | — | — | ~> 6.0 |
+Each root declares its constraints and commits a `.terraform.lock.hcl` with the
+selected provider builds. Terraform 1.10 or later is required.
 
 ---
 
@@ -383,20 +365,15 @@ All DNS is managed via `terraform/environments/cloudflare/main.tf`.
 
 | Record | Type | Proxied | Purpose |
 |--------|------|---------|---------|
-| `@` | A | yes | Main site → production IP |
-| `www` | A | yes | WWW → production IP |
-| `ftp` | A | no | Direct server access (SSH, FTP) |
-| `mail` | A | no | Mail server |
-| `monitor` | A | no | Monitoring dashboard |
-| `stage` | A | no | Staging environment |
-| `staging` | A | no | Staging alias |
-| `prod` | CNAME | no | Production alias → `ftp.pausatf.org` |
-| `REDACTED_SENDGRID` | CNAME | no | SendGrid email delivery |
-| `s1._domainkey` | CNAME | no | SendGrid DKIM |
-| `s2._domainkey` | CNAME | no | SendGrid DKIM |
-| MX (5 records) | MX | — | Google Workspace email |
-| SPF | TXT | — | `include:_spf.google.com include:sendgrid.net ~all` |
-| DMARC | TXT | — | Monitoring mode (`p=none`) |
+| `@`, `www` | CNAME | yes | Main site, through the production Cloudflare tunnel |
+| `runners` | CNAME | yes | Runner webhook tunnel |
+| `ssh-v2`, `ssh-stage-v2` | CNAME | yes | SSH through Cloudflare Access |
+| `v2canary` | CNAME | yes | Production tunnel canary |
+| `em5172`, `51871933`, `url7068`, `url7741` | CNAME | no | SendGrid |
+| `s1._domainkey`, `s2._domainkey` | CNAME | no | SendGrid DKIM |
+| MX (5 records) | MX | n/a | Google Workspace email |
+| SPF | TXT | n/a | `include:_spf.google.com include:sendgrid.net -all` |
+| DMARC | TXT | n/a | `p=reject` |
 
 Zone ID is stored in `vault_cloudflare_zone_id`.
 
@@ -508,7 +485,11 @@ sudo -u www-data wp user list --role=administrator --path=/var/www/html
 
 ---
 
-## Ubuntu 24.04 Rebuild (feat/ubuntu24-rebuild)
+## Ubuntu 24.04 Rebuild (historical)
+
+These steps record an earlier rebuild plan for the host-local stack. The current
+droplets run Ubuntu 26.04 with Docker; do not run these commands against them. See
+the [production runbook](docs/runbooks/production-operations.md).
 
 Full rebuild to Ubuntu 24.04: Apache event MPM + PHP 8.3-FPM + Redis object
 cache + Managed MySQL 8 + Certbot DNS-01 via Cloudflare + SSH via Tailscale
