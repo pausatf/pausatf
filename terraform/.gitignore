@@ -14,7 +14,6 @@ terraform.rc
 
 # Terraform Directories
 .terraform/
-.terraform.lock.hcl
 **/.terraform/*
 
 # Variable Files (contain secrets)
