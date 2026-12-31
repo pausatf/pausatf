@@ -73,25 +73,23 @@ function thesource_child_enqueue_scripts() {
 	wp_add_inline_script(
 		'superfish',
 		'jQuery(document).ready(function($) {
-            setTimeout(function() {
-                try {
-                    $("ul.superfish, ul.nav").superfish({
-                        delay: 200,
-                        animation: {opacity:"show",height:"show"},
-                        speed: "fast",
-                        autoArrows: true,
-                        dropShadows: false,
-                        disableHI: false,
-                        onBeforeShow: function() {
-                            $(this).css("display", "none").show();
-                        }
-                    });
-                    // Menu items with a dropdown get room for the arrow.
-                    $("ul.nav > li > a.sf-with-ul").parent("li").addClass("sf-ul");
-                } catch(e) {
-                    console.error("Error initializing superfish: " + e.message);
-                }
-            }, 500);
+            try {
+                $("ul.superfish, ul.nav").superfish({
+                    delay: 200,
+                    animation: {opacity:"show",height:"show"},
+                    speed: "fast",
+                    autoArrows: true,
+                    dropShadows: false,
+                    disableHI: false,
+                    onBeforeShow: function() {
+                        $(this).css("display", "none").show();
+                    }
+                });
+                // Menu items with a dropdown get room for the arrow.
+                $("ul.nav > li > a.sf-with-ul").parent("li").addClass("sf-ul");
+            } catch(e) {
+                console.error("Error initializing superfish: " + e.message);
+            }
         });'
 	);
 }

@@ -244,23 +244,28 @@
         overflow-wrap: anywhere;
     }
 
-    /* A table row that holds an embedded frame is page layout, not data: stack its cells so the frame gets the full width. */
-    #main-content table:has(iframe) > thead,
-    #main-content table:has(iframe) > tbody,
-    #main-content tr:has(iframe),
-    #main-content tr:has(iframe) > td {
+    /*
+     * A table row that holds an embedded frame is page layout, not data: stack
+     * its cells so the frame gets the full width. Child selectors keep a data
+     * table nested inside such a layout untouched.
+     */
+    #main-content table:has(> tbody > tr > td iframe) > thead,
+    #main-content table:has(> tbody > tr > td iframe) > tbody,
+    #main-content table > tbody > tr:has(> td iframe),
+    #main-content table > tbody > tr:has(> td iframe) > td {
         display: block;
         width: 100% !important;
         box-sizing: border-box;
     }
 
-    #main-content table:has(iframe) tr:not(:has(iframe)) {
+    #main-content table:has(> tbody > tr > td iframe) > thead > tr,
+    #main-content table:has(> tbody > tr > td iframe) > tbody > tr:not(:has(> td iframe)) {
         display: table;
         width: 100%;
         table-layout: fixed;
     }
 
-    #main-content tr:has(iframe) iframe {
+    #main-content table > tbody > tr:has(> td iframe) > td iframe {
         width: 100%;
     }
 
