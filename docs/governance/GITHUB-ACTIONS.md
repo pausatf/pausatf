@@ -74,6 +74,7 @@ These playbook runs configure the host web stack. The Docker stack that runs on 
 | `do-nightly-snapshot.yml` | Sundays 10:00 UTC; manual | Snapshots the production droplet with `doctl` and keeps the four newest. |
 | `do-weekly-stage-snapshot.yml` | Sundays 11:00 UTC; manual | Snapshots the staging droplet and keeps the two newest. |
 | `sync-jetpack-ips.yml` | Mondays 07:00 UTC; manual | Fetches Jetpack's published IPv4 ranges, rewrites the `jetpack_ip_ranges` list when it changed, and opens a pull request. Uses the built-in `GITHUB_TOKEN` with `contents`, `pull-requests` and `issues` write access. |
+| `sync-provider-addresses.yml` | Daily 06:20 UTC; manual | Resolves the hostnames listed in `scripts/sync_provider_addresses.py` and fetches Cloudflare's published ranges. Opens or updates a pull request when `firewall-egress.json` or the Cloudflare lists in `ansible/group_vars/all.yml` are outdated. It adds verified firewall addresses, never removes one, and does not change the live firewall. Close and reopen its pull request to start the required checks. The job may rebuild that branch, so do not add commits to it. Uses the built-in `GITHUB_TOKEN` with `contents`, `pull-requests` and `issues` write access. |
 | `wordpress-update-check.yml` | Daily 09:17 UTC; manual | Reads installed WordPress core and plugin versions from production and compares them with wordpress.org on the runner. Opens, refreshes or closes one tracking issue labelled `wordpress`, `dependencies` and `ops`. It applies no updates. |
 | `integration-tests.yml` | Mondays 07:00 UTC; manual (input `environment`) | Runs the HTTP and DNS classes of `docs/tests/integration/test_infrastructure.py` against `www.pausatf.org`. It needs no secrets and has no SSH access. |
 
@@ -140,6 +141,7 @@ Names only. Where the value lives is noted under [Where values are stored](#wher
 | `do-nightly-snapshot.yml` | `DO_SNAPSHOT_TOKEN` or `DO_TOKEN`; `DO_PROD_DROPLET_ID` optional | none |
 | `do-weekly-stage-snapshot.yml` | `DO_SNAPSHOT_TOKEN` or `DO_TOKEN`; `DO_STAGE_DROPLET_ID` optional | none |
 | `sync-jetpack-ips.yml` | built-in `GITHUB_TOKEN` | none |
+| `sync-provider-addresses.yml` | built-in `GITHUB_TOKEN` | none |
 | `wordpress-update-check.yml` | `PROD_CI_SSH_KEY`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | `PROD_HOST`, `PROD_SSH_KNOWN_HOSTS` |
 | `integration-tests.yml`, `ci.yml`, `codeql.yml`, `molecule.yml`, `php-quality.yml` | none | none |
 
@@ -170,7 +172,7 @@ Every workflow follows the hardening in the merged Actions hardening change and 
 - Third-party actions are pinned to a commit SHA with the version in a trailing comment. Dependabot proposes the bumps.
 - `permissions: contents: read` at the top level; a job asks for more only where it needs it (CodeQL, issue and pull
   request writers).
-- `actions/checkout` runs with `persist-credentials: false`, except in `sync-jetpack-ips`, which pushes a branch.
+- `actions/checkout` runs with `persist-credentials: false`, except in `sync-jetpack-ips` and `sync-provider-addresses`, which push a branch.
 - Jobs set `timeout-minutes` and run on `ubuntu-24.04`, not `ubuntu-latest`.
 - User-controlled input reaches shell steps through `env:`, not through `${{ }}` interpolation in `run:`.
 

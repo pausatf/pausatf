@@ -25,7 +25,7 @@ line. The workflow-by-workflow mapping is in [GITHUB-ACTIONS.md](GITHUB-ACTIONS.
 | `CLOUDFLARE_API_TOKEN` | `infra-staging`, `terraform-plan` | Cloudflare API token for Terraform plans. |
 | `HCP_TERRAFORM_API_TOKEN` | `infra-staging`, `terraform-plan` | HCP Terraform token, exported as `TF_TOKEN_app_terraform_io`. |
 | `TF_VAR_SSH_ALLOWED_IPS` | `infra-staging`, `terraform-plan` | Value for the Terraform `ssh_allowed_ips` variable. |
-| `GITHUB_TOKEN` | `sync-jetpack-ips` and workflows that call the API | Built in. Not stored by anyone. |
+| `GITHUB_TOKEN` | `sync-jetpack-ips`, `sync-provider-addresses` and workflows that call the API | Built in. Not stored by anyone. |
 
 ## Variables
 
