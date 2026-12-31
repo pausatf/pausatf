@@ -78,7 +78,6 @@ DB_PASS=$(echo "$DB_INFO" | awk '{print $4}')
 echo "  Host: $DB_HOST"
 echo "  Port: $DB_PORT"
 echo "  User: $DB_USER"
-echo "  Pass: ***${DB_PASS: -4}"
 
 # --- Write vault file ---
 
