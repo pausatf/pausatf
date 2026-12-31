@@ -82,9 +82,9 @@ For full operational procedures see [RUNBOOK.md](RUNBOOK.md).
 
 | Environment | Host | Web server | PHP | Ansible user |
 |-------------|------|------------|-----|--------------|
-| Production | `PROD_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.4 | `somethingwithproof` |
-| Staging | `STAGE_SERVER_IP` | Host OpenLiteSpeed | 8.4 | `somethingwithproof` |
-| Dev | `DEV_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.4 | `somethingwithproof` |
+| Production | `PROD_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.5 | `somethingwithproof` |
+| Staging | `STAGE_SERVER_IP` | Host OpenLiteSpeed | 8.5 | `somethingwithproof` |
+| Dev | `DEV_SERVER_IP` | Host Apache, event MPM/PHP-FPM | 8.5 | `somethingwithproof` |
 
 This table describes the tracked inventory and roles, not a fresh production inventory. The tracked Ansible path now
 selects host Apache with event MPM/PHP-FPM for production and dev, and host OpenLiteSpeed for staging.

@@ -215,7 +215,7 @@ bash -n your-script.sh  # Syntax check
 
 - Start each maintained PHP source file with a file-level PHPDoc block that briefly identifies its role and declares an `@package`. Keep PHPDoc inside PHP tags so it produces no output. Exclude generated files, upstream parent-theme/vendor code, empty files, and `.php` files containing only static HTML or JavaScript.
 - WordPress Coding Standards and PHPCompatibility run on changed PHP files. The check compares findings with the base version so existing legacy violations do not block changes; newly introduced violations remain blocking.
-- PHP versions: 8.0–8.3 (project target)
+- PHP version: 8.5 (project floor)
 - Install PHPCS + WPCS locally (optional, CI enforces it):
 
 ```bash

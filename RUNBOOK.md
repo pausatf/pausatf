@@ -534,7 +534,7 @@ ssh stage 'apachectl -V | grep MPM'
 # Expected: Server MPM: event
 
 # PHP-FPM config test
-ssh stage 'php-fpm8.3 -t'
+ssh stage 'php-fpm8.5 -t'
 
 # PHP-FPM socket
 ssh stage 'ls -la /run/php/php8.5-fpm.sock'
@@ -630,7 +630,7 @@ terraform apply tfplan
 ssh pausatf-prod 'apachectl -V | grep MPM'
 
 # PHP-FPM
-ssh pausatf-prod 'php-fpm8.3 -t'
+ssh pausatf-prod 'php-fpm8.5 -t'
 
 # Redis
 ssh pausatf-prod 'redis-cli ping'

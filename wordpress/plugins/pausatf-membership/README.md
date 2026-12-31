@@ -108,7 +108,7 @@ wordpress/plugins/pausatf-membership/
 
 ## Development Notes
 
-- PHP 7.4+ required.
+- PHP 8.5+ required.
 - No build step required — the block `index.js` files use the global
   `wp.*` variables provided by WordPress core.  Add a build pipeline
   (webpack / @wordpress/scripts) when JSX or tree-shaking is needed.
