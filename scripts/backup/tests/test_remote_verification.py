@@ -17,6 +17,19 @@ NEW_IMAGE = f"image-{WORDPRESS}.tar.gz.age"
 CACHED_IMAGE = f"image-{MAIL}.tar.gz.age"
 DATABASE = "prod-db-20261214T235959Z.sql.gz.age"
 LEGACY = "prod-legacy-20261214T235959Z.tar.gz.age"
+
+
+def gnu_coreutils():
+    # Linux, including CI, always runs these tests.
+    probes = (["stat", "-c%s", os.devnull], ["head", "-n", "-1", os.devnull])
+    return sys.platform.startswith("linux") or all(
+        subprocess.run(probe, capture_output=True).returncode == 0 for probe in probes)
+
+
+needs_gnu_coreutils = unittest.skipUnless(
+    gnu_coreutils(), "needs GNU coreutils (stat -c and head with a negative count)")
+
+
 FIXTURE = r"""
 set -euo pipefail
 DEST=s3://pausatf/backups/recovery
@@ -142,6 +155,7 @@ class PublicationTests(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 self.exercise(invalid=invalid)
 
+    @needs_gnu_coreutils
     def test_verified_uploads_publish_manifest_and_reuse_cached_image(self):
         self.exercise()
 

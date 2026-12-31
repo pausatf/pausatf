@@ -3,11 +3,23 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "pausatf-db-backup.sh"
 DEST = "s3://fixture/prod"
 STAMP = "20261203T120000Z"
+
+
+def gnu_coreutils():
+    # Linux, including CI, always runs these tests.
+    probes = (["stat", "-c%s", os.devnull], ["head", "-n", "-1", os.devnull])
+    return sys.platform.startswith("linux") or all(
+        subprocess.run(probe, capture_output=True).returncode == 0 for probe in probes)
+
+
+needs_gnu_coreutils = unittest.skipUnless(
+    gnu_coreutils(), "needs GNU coreutils (stat -c and head with a negative count)")
 
 
 def objects(day):
@@ -36,6 +48,7 @@ s3cmd() {
 
 
 class RetentionTests(unittest.TestCase):
+    @needs_gnu_coreutils
     def test_only_exact_distinct_direct_children_count(self):
         db, legacy = objects(3)
         unrelated = [db + ".copy", legacy + " notes", db.replace("/prod/", "/prod/sub/"),
@@ -57,6 +70,7 @@ class RetentionTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn(DEST, result.stderr)
 
+    @needs_gnu_coreutils
     def test_current_pair_survives_later_timestamps(self):
         result = prune(objects(3) + objects(4), keep="1")
         self.assertEqual(result.returncode, 0)
